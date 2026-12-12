@@ -276,7 +276,7 @@ def compute_stats(
             "confidence": confidence_for(total_available, 1.0) if total_available > 0 else "Low",
             "data": {"total_available": total_available, "sampled": n_unique},
             "default_text": (
-                f"Adzuna reports {total_available:,} total open postings matching this search ({n_unique} sampled)."
+                f"About {total_available:,} postings match this search on Adzuna ({n_unique} sampled)."
                 if total_available > 0
                 else f"Sampled {n_unique} unique postings (total market count unavailable)."
             ),

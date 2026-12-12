@@ -45,7 +45,7 @@ Strict rules:
 - Use ONLY numbers that appear in FACTS, written exactly as given. Never invent or recalculate numbers.
 - Format money amounts with thousands separators and no decimals (e.g., 1,650,000 INR or 141,000 USD).
 - Do NOT mention skills or employers that are not in FACTS.
-- summary: 2-3 clear sentences on the market for this role and location.
+- summary: 2-3 clear sentences on the market for this role and location. When citing market_size, phrase it as "about N postings match this search on Adzuna" (do NOT say "open postings").
 - insights: return one InsightText(id, text) for each fact id in FACTS.
 - suggested_title: choose the best job title from candidate_titles.
 - Reflect any caveats (thin data, low pay disclosure, broadened search) honestly.

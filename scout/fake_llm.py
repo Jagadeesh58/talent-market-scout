@@ -184,9 +184,16 @@ class FakeLLM:
         suggested = candidates[0] if candidates else role
 
         demand_fact = next((f for f in facts if f.get("id") == "demand"), {})
+        ms_fact = next((f for f in facts if f.get("id") == "market_size"), {})
         rel_count = demand_fact.get("data", {}).get("relevant", 0)
+        total_avail = ms_fact.get("data", {}).get("total_available", 0)
+        size_phrase = (
+            f"About {total_avail:,} postings match this search on Adzuna, with {rel_count} relevant in the sample"
+            if total_avail > 0
+            else f"The {role} market in {location} shows {rel_count} relevant active postings"
+        )
         summary = (
-            f"The {role} market in {location} shows {rel_count} relevant active postings. "
+            f"{size_phrase} for {role} in {location}. "
             f"Use the verified pay band and top skills below to benchmark your job description."
         )
         insights = [

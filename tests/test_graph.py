@@ -311,3 +311,13 @@ def test_thin_data_adds_caveat_to_summary_and_run_notes(monkeypatch, fake, graph
     assert vals["stats"]["counts"]["relevant"] < 30
     assert "directional" in vals["brief"]["summary"].lower()
     assert any("directional" in n.lower() for n in vals["brief"]["run_notes"]["logs"])
+
+
+def test_summary_uses_about_postings_match_adzuna_wording(fake, graph) -> None:
+    """Brief summary phrases market size as 'about N postings match this search on Adzuna'."""
+    cfg = new_config("adzuna-wording")
+    advance(graph, initial_state({"role": "Data Analyst", "location": "Bangalore"}, use_mock_jobs=True), cfg)
+    summary = graph.get_state(cfg).values["brief"]["summary"].lower()
+    assert "about " in summary
+    assert "postings match this search on adzuna" in summary
+    assert "open postings" not in summary

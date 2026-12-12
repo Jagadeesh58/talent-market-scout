@@ -650,8 +650,12 @@ def write_brief(state: AgentState) -> dict:
         notes_log.append("write_brief: 0 relevant postings; produced honest empty-data brief without LLM call")
     else:
         allowed_nums = set(_extract_numbers(json.dumps(facts)))
+        total_avail = int(stats.get("counts", {}).get("total_available", 0))
         template_summary = (
-            f"Analysis of {relevant_count} relevant {role} postings in {location or country.upper()} "
+            f"About {total_avail:,} postings match this search on Adzuna for {role} in {location or country.upper()} "
+            f"({relevant_count} relevant in sample), indicating a {hiring_outlook.label.lower()} hiring market."
+            if total_avail > 0
+            else f"Analysis of {relevant_count} relevant {role} postings in {location or country.upper()} "
             f"shows a {hiring_outlook.label.lower()} hiring market."
         )
         narrative_by_id: dict[str, str] = {}
