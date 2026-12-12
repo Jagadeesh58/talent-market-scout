@@ -373,3 +373,42 @@ def guess_work_mode(title: str, description: str = "", location: str = "") -> st
 def default_currency_for_country(country: str) -> str:
     """Return local ISO currency code for an Adzuna country code."""
     return COUNTRY_CURRENCY.get(country.lower(), "USD")
+
+
+_GIG_COMPANIES = (
+    "dataannotation",
+    "data annotation",
+    "remotasks",
+    "outlier",
+    "scale ai",
+    "appen",
+    "telus international",
+    "lionbridge",
+    "clickworker",
+    "alignerr",
+    "mercor",
+)
+
+_GIG_PHRASES = (
+    "ai trainer",
+    "ai model trainer",
+    "data annotator",
+    "data annotation",
+    "crowd work",
+    "crowd-work",
+    "crowdwork",
+    "paid survey",
+    "paid surveys",
+    "part-time work from home",
+    "part time work from home",
+    "work from home gig",
+)
+
+
+def is_gig_or_crowd_work(title: str, company: str = "", description: str = "") -> bool:
+    """Return True if a posting is crowd-work, AI-trainer, or a part-time WFH gig."""
+    comp = company.lower()
+    if any(c in comp for c in _GIG_COMPANIES):
+        return True
+    text = f"{title} {description}".lower()
+    return any(p in text for p in _GIG_PHRASES)

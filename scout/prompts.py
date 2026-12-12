@@ -32,7 +32,7 @@ Stop calling tools once you have enough postings, a page returns 0 results, or a
 BATCH_SYSTEM = """You are extracting structured attributes from a batch of job postings.
 For EVERY posting in the input list, return a PostingExtraction item with:
 - id: exact posting id from the input (NEVER invent or alter ids).
-- relevant: true if the posting matches the target role / title_variants, else false.
+- relevant: true if the posting matches the target role / title_variants, else false. Mark relevant=false for crowd-work, AI-trainer/data-annotation, paid-survey, or part-time work-from-home gig postings (e.g., Outlier, Scale AI, Remotasks, DataAnnotation, Appen, TELUS International, Lionbridge, "AI trainer", "data annotator").
 - skills: list ONLY concrete tools, technologies, programming languages, frameworks, platforms, and certifications mentioned (e.g., Python, SQL, Tableau, Power BI, AWS, Docker, .NET, PMP, CPA). Do NOT extract generic soft skills or broad job functions (e.g., communication, teamwork, reporting, leadership, problem solving).
 - seniority: one of intern, junior, mid, senior, lead, executive, unknown.
 - work_mode: one of remote, hybrid, onsite, unknown.

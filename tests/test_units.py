@@ -308,3 +308,24 @@ def test_outlook_estimated_relevant_market_and_low_evidence_cap() -> None:
     capped = compute_outlook(12, 0.9, 6, 0.8, total_available=500, low_evidence=True)
     assert capped["label"] == "Competitive"
     assert "low evidence (n=12)" in capped["reason"].lower()
+
+
+def test_gig_and_ai_trainer_postings_excluded() -> None:
+    """Crowd-work, AI-trainer, and part-time WFH gig postings are excluded from relevant counts."""
+    from scout.normalize import is_gig_or_crowd_work
+    from scout.prompts import BATCH_SYSTEM
+
+    assert "ai-trainer" in BATCH_SYSTEM.lower() or "ai trainer" in BATCH_SYSTEM.lower()
+    assert is_gig_or_crowd_work("Software Engineer - AI Trainer", "Outlier", "") is True
+    assert is_gig_or_crowd_work("Data Analyst", "Acme Corp", "Part-time work from home survey gig") is True
+    assert is_gig_or_crowd_work("Software Engineer", "Stripe", "Full-time backend systems") is False
+
+    posts = [
+        {"id": "1", "title": "Software Engineer", "company": "Stripe", "description": "Backend APIs", "created": "2026-12-10T00:00:00Z", "country": "us"},
+        {"id": "2", "title": "Software Engineer - AI Trainer", "company": "Outlier", "description": "Train AI models", "created": "2026-12-10T00:00:00Z", "country": "us"},
+        {"id": "3", "title": "Software Engineer", "company": "DataAnnotation", "description": "Crowd work", "created": "2026-12-10T00:00:00Z", "country": "us"},
+    ]
+    exts = [{"id": str(i), "relevant": True, "skills": []} for i in (1, 2, 3)]
+    st = compute_stats(posts, exts, title_variants=["Software Engineer"])
+    assert st["counts"]["relevant"] == 1
+    assert st["top_employers"] == [{"name": "Stripe", "count": 1, "share": 1.0}]

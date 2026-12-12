@@ -17,6 +17,7 @@ from scout.normalize import (
     canon_skill,
     convert,
     default_currency_for_country,
+    is_gig_or_crowd_work,
     title_relevant,
 )
 
@@ -130,7 +131,12 @@ def compute_stats(
         pid = str(p.get("id", ""))
         ext = ext_by_id.get(pid)
         llm_rel = bool(ext.get("relevant", True)) if ext is not None else True
-        is_rel = llm_rel and (title_relevant(p.get("title", ""), variants) if variants else True)
+        not_gig = not is_gig_or_crowd_work(
+            str(p.get("title", "")),
+            str(p.get("company", "")),
+            str(p.get("description", "")),
+        )
+        is_rel = llm_rel and not_gig and (title_relevant(p.get("title", ""), variants) if variants else True)
         if is_rel:
             relevant_posts.append(p)
 

@@ -22,6 +22,7 @@ from scout.normalize import (
     guess_seniority,
     guess_country,
     guess_work_mode,
+    is_gig_or_crowd_work,
     scan_skills,
     strip_seniority,
     title_relevant,
@@ -380,7 +381,16 @@ def fetch_postings(state: AgentState) -> dict:
 
     combined = list(state.get("postings", [])) + newly_fetched
     unique_posts, removed = dedupe(combined)
-    n_relevant = sum(1 for p in unique_posts if title_relevant(p.get("title", ""), variants))
+    n_relevant = sum(
+        1
+        for p in unique_posts
+        if title_relevant(p.get("title", ""), variants)
+        and not is_gig_or_crowd_work(
+            str(p.get("title", "")),
+            str(p.get("company", "")),
+            str(p.get("description", "")),
+        )
+    )
     api_failed = had_error and len(unique_posts) == 0
     n_raw = state.get("n_raw_fetched", 0) + len(newly_fetched)
 
@@ -457,9 +467,10 @@ def _fallback_extraction(p: dict[str, Any], variants: list[str]) -> dict[str, An
     """Deterministic keyword/title fallback for a single posting."""
     title = str(p.get("title", ""))
     desc = str(p.get("description", ""))
+    comp = str(p.get("company", ""))
     return PostingExtraction(
         id=str(p.get("id", "")),
-        relevant=title_relevant(title, variants),
+        relevant=title_relevant(title, variants) and not is_gig_or_crowd_work(title, comp, desc),
         skills=scan_skills(f"{title} {desc}"),
         seniority=guess_seniority(title, desc),
         work_mode=guess_work_mode(title, desc, str(p.get("location", ""))),
