@@ -213,3 +213,47 @@ def test_relevance_requires_both_llm_and_title_relevant() -> None:
     st = compute_stats(postings, extractions, title_variants=["Data Analyst"])
     assert st["counts"]["relevant"] == 1
     assert st["top_employers"] == [{"name": "A", "count": 1, "share": 1.0}]
+
+
+def test_render_formats_money_and_suppresses_thin_salary() -> None:
+    """render_markdown formats money with commas/no decimals and suppresses band when salary_band is None."""
+    from scout.render import render_markdown
+    from scout.schemas import HiringOutlook, MarketBrief, Recommendations, RunNotes, SalaryBand
+
+    brief_with_pay = MarketBrief(
+        role="Data Analyst",
+        location="Bangalore",
+        country="in",
+        summary="Test summary.",
+        insights=[],
+        recommendations=Recommendations(
+            suggested_title="Data Analyst",
+            salary_band=SalaryBand(
+                currency="INR",
+                p25=1280000.0,
+                median=1650000.0,
+                p75=1900000.0,
+                disclosed_count=10,
+                disclosure_rate=0.4,
+            ),
+            top_skills=["SQL"],
+        ),
+        hiring_outlook=HiringOutlook(label="Competitive", reason="Score 4/8."),
+        run_notes=RunNotes(),
+        evidence={},
+    )
+    md = render_markdown(brief_with_pay)
+    assert "1,650,000" in md
+    assert "1650000.0" not in md
+
+    brief_suppressed = brief_with_pay.model_copy(
+        update={
+            "recommendations": Recommendations(
+                suggested_title="Data Analyst",
+                salary_band=None,
+                top_skills=["SQL"],
+            )
+        }
+    )
+    md_sup = render_markdown(brief_suppressed)
+    assert "Suppressed (fewer than 5 postings disclosed pay)" in md_sup

@@ -301,16 +301,21 @@ def compute_stats(
             "confidence": confidence_for(disclosed_count, sal_agreement),
             "data": {
                 "currency": target_currency,
-                "p25": p25,
-                "median": med_sal,
-                "p75": p75,
+                "p25": round(p25) if p25 is not None else None,
+                "median": round(med_sal) if med_sal is not None else None,
+                "p75": round(p75) if p75 is not None else None,
                 "disclosure_pct": round(disclosure_rate * 100, 1),
             },
             "default_text": (
                 f"Disclosed pay ({round(disclosure_rate * 100, 1)}% of postings) has a median of "
-                f"{med_sal} {target_currency} (middle 50%: {p25}-{p75} {target_currency})."
-                if disclosed_count
-                else "No real disclosed salary data was available in these postings."
+                f"{round(med_sal):,} {target_currency} (middle 50%: {round(p25):,}-{round(p75):,} {target_currency})."
+                if disclosed_count >= 5 and med_sal is not None and p25 is not None and p75 is not None
+                else (
+                    f"Only {disclosed_count} postings disclosed pay ({round(disclosure_rate * 100, 1)}%), "
+                    f"which is too few (<5) for a recommended salary band."
+                    if disclosed_count > 0
+                    else "No real disclosed salary data was available in these postings."
+                )
             ),
         },
         {

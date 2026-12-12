@@ -234,3 +234,42 @@ def test_total_available_captured_in_brief(fake, graph) -> None:
     assert vals["stats"]["counts"]["total_available"] == 140
     assert any(i["id"] == "market_size" for i in vals["brief"]["insights"])
     assert "Total Open Postings in Market" in vals["brief_markdown"]
+
+
+def test_write_brief_suppresses_salary_band_below_5_disclosed(fake, graph) -> None:
+    """write_brief sets recommendations.salary_band to None when fewer than 5 postings disclose pay."""
+    from scout.nodes import write_brief
+
+    out = write_brief(
+        {
+            "request": {"role": "Data Analyst", "location": "Bangalore", "country": "in"},
+            "stats": {
+                "counts": {"relevant": 10, "unique": 10, "raw_fetched": 10, "total_available": 10},
+                "salary": {
+                    "currency": "INR",
+                    "period": "annual",
+                    "p25": 1000000.0,
+                    "median": 1200000.0,
+                    "p75": 1400000.0,
+                    "disclosed_count": 3,
+                    "disclosure_rate": 0.3,
+                },
+                "skills": [],
+                "top_titles": [{"title": "Data Analyst", "count": 10}],
+                "facts": [
+                    {
+                        "id": "compensation",
+                        "n_postings": 3,
+                        "agreement": 0.5,
+                        "confidence": "Low",
+                        "data": {"disclosed": 3},
+                        "default_text": "Only 3 postings disclosed pay.",
+                    }
+                ],
+                "evidence": {},
+                "outlook": {"label": "Competitive", "reason": "Score 3/8."},
+            },
+        }
+    )
+    assert out["brief"]["recommendations"]["salary_band"] is None
+    assert "Suppressed (fewer than 5 postings disclosed pay)" in out["brief_markdown"]

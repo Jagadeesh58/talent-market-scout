@@ -587,16 +587,21 @@ def write_brief(state: AgentState) -> dict:
     new_notes: list[str] = []
 
     sal_data = stats.get("salary", {})
-    salary_band = SalaryBand(
-        currency=str(sal_data.get("currency", default_currency_for_country(country))),
-        period=str(sal_data.get("period", "annual")),
-        p25=sal_data.get("p25"),
-        median=sal_data.get("median"),
-        p75=sal_data.get("p75"),
-        min_val=sal_data.get("min_val"),
-        max_val=sal_data.get("max_val"),
-        disclosed_count=int(sal_data.get("disclosed_count", 0)),
-        disclosure_rate=float(sal_data.get("disclosure_rate", 0.0)),
+    disclosed_count = int(sal_data.get("disclosed_count", 0))
+    salary_band = (
+        SalaryBand(
+            currency=str(sal_data.get("currency", default_currency_for_country(country))),
+            period=str(sal_data.get("period", "annual")),
+            p25=sal_data.get("p25"),
+            median=sal_data.get("median"),
+            p75=sal_data.get("p75"),
+            min_val=sal_data.get("min_val"),
+            max_val=sal_data.get("max_val"),
+            disclosed_count=disclosed_count,
+            disclosure_rate=float(sal_data.get("disclosure_rate", 0.0)),
+        )
+        if disclosed_count >= 5
+        else None
     )
     top_skills = [str(s.get("skill", "")) for s in stats.get("skills", [])[:10] if s.get("skill")]
     candidate_titles = [t["title"] for t in stats.get("top_titles", []) if t.get("title")] or [role]

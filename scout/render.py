@@ -5,6 +5,13 @@ from typing import Any
 from scout.schemas import MarketBrief
 
 
+def _fmt_money(val: float | int | None) -> str:
+    """Format a salary figure with thousands separators and no decimals."""
+    if val is None:
+        return "N/A"
+    return f"{round(float(val)):,}"
+
+
 def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
     """Render a MarketBrief model or dict as clean, client-ready Markdown."""
     data = brief.model_dump() if isinstance(brief, MarketBrief) else brief
@@ -32,18 +39,18 @@ def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
         lines.append(f"| {text} | {ins.get('confidence', 'Low')} | {ins.get('n_postings', 0)} |")
 
     rec = data.get("recommendations", {})
-    sal = rec.get("salary_band", {})
-    cur = sal.get("currency", "USD")
+    sal = rec.get("salary_band")
     lines.extend(["", "## Recommendations"])
     lines.append(f"- **Suggested Job Title**: {rec.get('suggested_title', role)}")
-    if sal.get("median") is not None:
+    if isinstance(sal, dict) and sal.get("median") is not None:
+        cur = sal.get("currency", "USD")
         lines.append(
             f"- **Salary Band ({cur}, {sal.get('period', 'annual')})**: "
-            f"Median {sal['median']} (Middle 50%: {sal.get('p25')} – {sal.get('p75')}; "
+            f"Median {_fmt_money(sal['median'])} (Middle 50%: {_fmt_money(sal.get('p25'))} – {_fmt_money(sal.get('p75'))}; "
             f"disclosed in {sal.get('disclosed_count', 0)} postings, {round(sal.get('disclosure_rate', 0.0) * 100, 1)}%)"
         )
     else:
-        lines.append(f"- **Salary Band ({cur}, {sal.get('period', 'annual')})**: Insufficient disclosed pay data")
+        lines.append("- **Salary Band**: Suppressed (fewer than 5 postings disclosed pay)")
     top_skills = rec.get("top_skills", [])
     lines.append(f"- **Top Skills to Lead With**: {', '.join(top_skills) if top_skills else 'None extracted'}")
 

@@ -164,7 +164,7 @@ class Recommendations(BaseModel):
     """Actionable hiring recommendations for the client."""
 
     suggested_title: str
-    salary_band: SalaryBand
+    salary_band: SalaryBand | None = None
     top_skills: list[str] = Field(default_factory=list)
 
 
