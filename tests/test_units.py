@@ -419,3 +419,16 @@ def test_compensation_fact_omits_median_below_5_disclosures() -> None:
     assert comp["data"]["p75"] is None
     assert "1,650,000" not in comp["default_text"]
     assert "1650000" not in comp["default_text"]
+
+
+def test_demand_text_has_no_duplicated_postings_listings() -> None:
+    """demand default_text avoids duplicated 'postings unique listings' phrasing."""
+    posts = [
+        {"id": str(i), "title": "Data Analyst", "company": f"Co{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
+        for i in range(10)
+    ]
+    exts = [{"id": str(i), "relevant": i < 4, "skills": []} for i in range(10)]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"])
+    demand_text = next(f["default_text"] for f in st["facts"] if f["id"] == "demand")
+    assert "Found 4 postings relevant to the role out of 10 unique listings fetched." == demand_text
+    assert "postings unique listings" not in demand_text

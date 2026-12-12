@@ -303,7 +303,10 @@ def compute_stats(
             "agreement": round(demand_agreement, 3),
             "confidence": confidence_for(n_unique, demand_agreement),
             "data": {"raw_fetched": raw_count, "unique": n_unique, "relevant": n_rel},
-            "default_text": f"Found {_n_postings(n_rel)} relevant out of {_n_postings(n_unique)} unique listings fetched.",
+            "default_text": (
+                f"Found {_n_postings(n_rel)} relevant to the role out of "
+                f"{n_unique:,} unique {'listing' if n_unique == 1 else 'listings'} fetched."
+            ),
         },
         {
             "id": "recency",
