@@ -5,6 +5,7 @@ import re
 from typing import Any, TypedDict
 
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
+from langgraph.store.base import BaseStore
 from langgraph.types import Send, interrupt
 
 from pydantic import ValidationError
@@ -17,6 +18,7 @@ from scout.config import (
     MIN_RELEVANT_POSTINGS,
 )
 from scout.llm import get_llm, structured_chain, throttle
+from scout.memory import load_prefs, save_prefs
 from scout.normalize import (
     dedupe,
     default_currency_for_country,
@@ -142,19 +144,29 @@ def _fix_country(request: dict, raw: dict) -> dict:
     return {**request, "country": country}
 
 
-def intake(state: AgentState) -> dict:
+def intake(state: AgentState, *, store: BaseStore | None = None) -> dict:
     """Validate the hiring request and ask 1-3 clarifying questions only if truly ambiguous."""
     raw = state.get("raw_request", {})
     location = str(raw.get("location", "")).strip()
     typed_country = str(raw.get("country", "")).strip().lower()
     inferred_country = typed_country or guess_country(location, "us")
+
+    mem_notes: list[str] = []
+    explicit_currency = str(raw.get("currency", "")).strip().upper()
+    saved_currency = ""
+    if not explicit_currency and store is not None:
+        prefs = load_prefs(store, str(state.get("user_id", "")), notes=mem_notes)
+        saved_currency = str(prefs.get("currency", "")).strip().upper()
+        if saved_currency:
+            mem_notes.append(f"Applied saved currency preference ({saved_currency}) from long-term memory.")
+
     req = HiringRequest(
         role=str(raw.get("role", "")).strip(),
         location=location,
         country=inferred_country,
         seniority=str(raw.get("seniority", "")).strip(),
         work_mode=str(raw.get("work_mode", "any")).strip() or "any",
-        currency=str(raw.get("currency", "")).strip(),
+        currency=explicit_currency or saved_currency,
     )
 
     missing_questions: list[str] = []
@@ -168,7 +180,7 @@ def intake(state: AgentState) -> dict:
             "needs_clarification": True,
             "questions": missing_questions,
             "clarification_rounds": state.get("clarification_rounds", 0),
-            "run_notes": ["intake: missing role or location; asking fixed question(s)"],
+            "run_notes": [*mem_notes, "intake: missing role or location; asking fixed question(s)"],
         }
 
     try:
@@ -179,13 +191,16 @@ def intake(state: AgentState) -> dict:
             ]
         )
         questions = _filter_optional_questions(assessment.questions)[:3] if not assessment.is_clear else []
+        req_out = _fix_country(assessment.request.model_dump(), raw)
+        if not req_out.get("currency") and (explicit_currency or saved_currency):
+            req_out["currency"] = explicit_currency or saved_currency
         return {
-            "request": _fix_country(assessment.request.model_dump(), raw),
+            "request": req_out,
             "needs_clarification": not assessment.is_clear and bool(questions),
             "questions": questions,
             "clarification_rounds": state.get("clarification_rounds", 0),
             "assumptions": assessment.assumptions,
-            "run_notes": [f"intake: clear={assessment.is_clear}"],
+            "run_notes": [*mem_notes, f"intake: clear={assessment.is_clear}"],
         }
     except Exception as exc:
         return {
@@ -193,7 +208,7 @@ def intake(state: AgentState) -> dict:
             "needs_clarification": False,
             "questions": [],
             "clarification_rounds": state.get("clarification_rounds", 0),
-            "run_notes": [f"intake: LLM failed ({exc}); proceeding with typed request"],
+            "run_notes": [*mem_notes, f"intake: LLM failed ({exc}); proceeding with typed request"],
         }
 
 
@@ -668,7 +683,7 @@ def _numbers_allowed(text: str, allowed: set[float]) -> bool:
     return True
 
 
-def write_brief(state: AgentState) -> dict:
+def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
     """Generate the structured MarketBrief (with number guard) and Markdown rendering."""
     req = state.get("request", {})
     role = str(req.get("role", "Target Role")).strip() or "Target Role"
@@ -812,6 +827,18 @@ def write_brief(state: AgentState) -> dict:
     evidence_models: dict[str, list[PostingRef]] = {
         k: [PostingRef(**ref) for ref in refs] for k, refs in raw_evidence.items()
     }
+
+    explicit_currency = str(state.get("raw_request", {}).get("currency", "")).strip().upper()
+    if explicit_currency and store is not None:
+        save_notes: list[str] = []
+        save_prefs(store, str(state.get("user_id", "")), {"currency": explicit_currency}, notes=save_notes)
+        if save_notes:
+            new_notes.extend(save_notes)
+            notes_log.extend(save_notes)
+        else:
+            msg = f"Saved currency preference ({explicit_currency}) to long-term memory."
+            new_notes.append(msg)
+            notes_log.append(msg)
 
     brief_model = MarketBrief(
         role=role,
