@@ -250,7 +250,11 @@ def compute_stats(
         }
         for sk, cnt in skill_counts.most_common(15)
     ]
-    skills_over_35_pct = sum(1 for s in top_skills if s["share"] >= 0.35)
+    skills_over_35_pct = (
+        sum(1 for s in top_skills if (s["count"] / posts_with_skills) >= 0.35)
+        if posts_with_skills > 0
+        else 0
+    )
 
     # Work mode & Seniority shares among postings that state them
     wm_counter: Counter[str] = Counter()

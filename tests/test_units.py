@@ -379,3 +379,18 @@ def test_outlook_prints_capped_only_when_downgraded() -> None:
     assert downgraded["label"] == "Competitive"
     assert "capped" in downgraded["reason"].lower()
     assert "low evidence (n=20)" in downgraded["reason"].lower()
+
+
+def test_skill_stack_uses_skill_bearing_postings_denominator() -> None:
+    """skill_stack measures prevalence among postings where >=1 skill was extracted."""
+    posts = [
+        {"id": str(i), "title": "Data Analyst", "company": f"C{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
+        for i in range(30)
+    ]
+    # Only 10 postings mention skills; 4 of those 10 (40% >= 35%) mention SQL, Python, Tableau (3 skills -> skill_stack=1/2)
+    exts = [
+        {"id": str(i), "relevant": True, "skills": ["SQL", "Python", "Tableau"] if i < 4 else (["Excel"] if i < 10 else [])}
+        for i in range(30)
+    ]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"], total_available=50)
+    assert "skill_stack=1/2" in st["outlook"]["reason"]
