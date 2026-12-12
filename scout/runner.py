@@ -1,5 +1,6 @@
 """Graph runner helpers for starting, inspecting, and resuming runs on the same thread_id."""
 
+import re
 import uuid
 from typing import Any, Callable
 
@@ -73,3 +74,37 @@ def resume(
 ) -> dict[str, Any] | None:
     """Resume a paused graph on the SAME config/thread_id using Command(resume=...)."""
     return advance(graph, Command(resume=value), config, on_node)
+
+
+_EDIT_KEY_RE = re.compile(r"\b([a-zA-Z_]+)=")
+
+
+def parse_plan_edits(text: str) -> dict[str, Any]:
+    """Parse CLI plan edits like 'max_days_old=14 location=Pune titles=Data Analyst;BI Analyst'."""
+    cleaned = text.strip()
+    if not cleaned:
+        return {}
+    matches = list(_EDIT_KEY_RE.finditer(cleaned))
+    if not matches:
+        return {}
+
+    edits: dict[str, Any] = {}
+    for idx, m in enumerate(matches):
+        key = m.group(1).lower()
+        start = m.end()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(cleaned)
+        val = cleaned[start:end].strip()
+        if not val:
+            continue
+        if key in ("max_days_old", "target_postings"):
+            try:
+                edits[key] = int(val)
+            except ValueError:
+                continue
+        elif key in ("location", "country"):
+            edits[key] = val.lower() if key == "country" else val
+        elif key in ("titles", "title_variants"):
+            variants = [v.strip() for v in val.split(";") if v.strip()]
+            if variants:
+                edits["title_variants"] = variants
+    return edits

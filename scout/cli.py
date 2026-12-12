@@ -8,7 +8,7 @@ from unittest.mock import patch
 from scout import config
 from scout.fake_llm import FakeLLM
 from scout.graph import build_graph
-from scout.runner import advance, initial_state, new_config, resume
+from scout.runner import advance, initial_state, new_config, parse_plan_edits, resume
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -21,6 +21,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--currency", default="", help="Optional target currency (e.g. USD, INR, GBP)")
     parser.add_argument("--user", default="", help="Optional user identifier")
     parser.add_argument("--demo", action="store_true", help="Run offline using FakeLLM and mock jobs (no keys needed)")
+    parser.add_argument("--approve-plan", action="store_true", help="Pause to approve or edit the search plan before fetching")
     parser.add_argument("--answers", default="", help="Pipe-separated answers for pause prompts (e.g. 'Software engineer')")
     parser.add_argument("--out", default="output/latest", help="Output directory for brief.json, brief.md, stats.json, questions.json")
     return parser
@@ -40,7 +41,12 @@ def main(argv: list[str] | None = None) -> int:
         "work_mode": args.work_mode,
         "currency": args.currency,
     }
-    state = initial_state(raw_request, user_id=args.user, use_mock_jobs=args.demo)
+    state = initial_state(
+        raw_request,
+        user_id=args.user,
+        use_mock_jobs=args.demo,
+        require_plan_approval=args.approve_plan,
+    )
     cfg = new_config()
 
     def _run_graph() -> dict:
@@ -51,6 +57,25 @@ def main(argv: list[str] | None = None) -> int:
         non_interactive = bool(args.answers)
 
         while pause is not None:
+            if pause.get("type") == "approve_plan":
+                plan = pause.get("plan", {})
+                print("\n[PAUSE - Approve Search Plan]")
+                print(f"  Plan: {json.dumps(plan)}")
+                if answer_queue:
+                    line = answer_queue.pop(0)
+                    print(f"  > {line}")
+                elif non_interactive:
+                    line = ""
+                else:
+                    line = input("  Press Enter to approve, or enter edits (e.g. max_days_old=14 location=Pune): ").strip()
+                if not line or line.lower() in ("approved", "approve", "ok", "yes"):
+                    payload = {"approved": True}
+                else:
+                    edits = parse_plan_edits(line)
+                    payload = {"plan": edits} if edits else {"approved": True}
+                pause = resume(graph, payload, cfg, on_node=lambda n: print(f"  [done] {n}"))
+                continue
+
             questions = pause.get("questions", [])
             print(f"\n[PAUSE - Clarify Round {pause.get('round', 1)}]")
             responses: list[str] = []

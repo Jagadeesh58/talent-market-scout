@@ -7,6 +7,7 @@ from typing import Any, TypedDict
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langgraph.types import Send, interrupt
 
+from pydantic import ValidationError
 from scout import config
 from scout.config import (
     MAX_ANALYSED,
@@ -276,8 +277,27 @@ def plan_search(state: AgentState) -> dict:
 
 
 def approve_plan(state: AgentState) -> dict:
-    """Stub approve_plan node (reserved for Day 2)."""
-    return {"run_notes": ["[stub] approve_plan"]}
+    """Pause before fetching so the user can approve or edit the SearchPlan."""
+    decision = interrupt({"type": "approve_plan", "plan": state["search_plan"]})
+    plan = dict(state["search_plan"])
+    note = "Search plan approved by the user."
+    edits = decision.get("plan") if isinstance(decision, dict) else None
+    if edits is not None:
+        if not isinstance(edits, dict):
+            note = "User edits to the plan were invalid and ignored."
+        else:
+            try:
+                if "max_days_old" in edits:
+                    int(edits["max_days_old"])
+                if "target_postings" in edits:
+                    int(edits["target_postings"])
+                merged = SearchPlan(**{**plan, **edits})
+                merged.title_variants = [v.strip() for v in merged.title_variants if v.strip()] or plan["title_variants"]
+                plan = merged.model_dump()
+                note = "Search plan edited by the user before fetching."
+            except (ValidationError, ValueError, TypeError):
+                note = "User edits to the plan were invalid and ignored."
+    return {"search_plan": plan, "run_notes": [note]}
 
 
 def _count_relevant_posts(posts: list[dict[str, Any]], variants: list[str]) -> int:
