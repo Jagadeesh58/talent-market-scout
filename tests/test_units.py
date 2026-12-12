@@ -432,3 +432,25 @@ def test_demand_text_has_no_duplicated_postings_listings() -> None:
     demand_text = next(f["default_text"] for f in st["facts"] if f["id"] == "demand")
     assert "Found 4 postings relevant to the role out of 10 unique listings fetched." == demand_text
     assert "postings unique listings" not in demand_text
+
+
+def test_low_evidence_n_constant_controls_outlook() -> None:
+    """LOW_EVIDENCE_N=50 controls low-evidence outlook flagging in compute_stats."""
+    from scout.config import LOW_EVIDENCE_N
+
+    assert LOW_EVIDENCE_N == 50
+    posts_40 = [
+        {"id": str(i), "title": "Data Analyst", "company": f"C{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
+        for i in range(40)
+    ]
+    exts_40 = [{"id": str(i), "relevant": True, "skills": [], "seniority": "mid"} for i in range(40)]
+    st_40 = compute_stats(posts_40, exts_40, title_variants=["Data Analyst"], total_available=50)
+    assert "low evidence (n=40)" in st_40["outlook"]["reason"].lower()
+
+    posts_50 = [
+        {"id": str(i), "title": "Data Analyst", "company": f"C{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
+        for i in range(50)
+    ]
+    exts_50 = [{"id": str(i), "relevant": True, "skills": [], "seniority": "mid"} for i in range(50)]
+    st_50 = compute_stats(posts_50, exts_50, title_variants=["Data Analyst"], total_available=50)
+    assert "low evidence" not in st_50["outlook"]["reason"].lower()

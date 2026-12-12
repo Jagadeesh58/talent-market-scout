@@ -33,9 +33,8 @@ CONF_HIGH_AGREEMENT: float = 0.70
 CONF_MED_N: int = 15
 CONF_MED_AGREEMENT: float = 0.40
 
-# Low-evidence threshold for capping Hiring Outlook
-OUTLOOK_LOW_EVIDENCE_N: int = CONF_MED_N
-OUTLOOK_LOW_EVIDENCE_AGREEMENT: float = CONF_MED_AGREEMENT
+# Low-evidence threshold for capping Hiring Outlook (distinct from MIN_RELEVANT_POSTINGS=30)
+LOW_EVIDENCE_N: int = 50
 
 # Salary normalization constants
 HOURS_PER_YEAR: int = 2080

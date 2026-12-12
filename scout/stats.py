@@ -9,8 +9,7 @@ from scout.config import (
     CONF_HIGH_N,
     CONF_MED_AGREEMENT,
     CONF_MED_N,
-    OUTLOOK_LOW_EVIDENCE_AGREEMENT,
-    OUTLOOK_LOW_EVIDENCE_N,
+    LOW_EVIDENCE_N,
     get_hourly_threshold,
 )
 from scout.normalize import (
@@ -379,10 +378,7 @@ def compute_stats(
 
     relevant_share = (n_rel / n_unique) if n_unique else 0.0
     est_relevant_market = round(total_available * relevant_share) if total_available > 0 else n_rel
-    low_evidence = (
-        n_rel < OUTLOOK_LOW_EVIDENCE_N
-        or relevant_share < OUTLOOK_LOW_EVIDENCE_AGREEMENT
-    )
+    low_evidence = n_rel < LOW_EVIDENCE_N
 
     outlook = compute_outlook(
         n_rel,
