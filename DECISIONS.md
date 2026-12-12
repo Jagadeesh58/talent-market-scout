@@ -24,3 +24,9 @@
 | Model names | `gemini-3.5-flash-lite`, fallback `gemini-3.8-flash` | `gemini-2.5-flash` is deprecated and redirected since 1 December 2026. |
 | Outlook low-evidence threshold | `LOW_EVIDENCE_N = 50` (distinct from `MIN_RELEVANT_POSTINGS = 30`) | `LOW_EVIDENCE_N` caps `Hard to fill` at `Competitive` when relevant postings `< 50`; `MIN_RELEVANT_POSTINGS` only controls broadening and the thin-data caveat. |
 | Skill-stack denominator | Prevalence among postings with `>= 1` extracted skill (min 10 postings) | Short Adzuna snippets often omit skill lists; dividing by skill-bearing postings avoids false `0/2` when snippets are sparse, and `<10` skill-bearing postings reports `insufficient skill data`. |
+| Plan pause as its own node | Separate `approve_plan` node with `interrupt()` on line 1 | Resuming replays the node from line 1; separating it from `plan_search` avoids re-running the planning LLM call on resume. |
+| Store scope | Namespace `("users", user_id)` -> `"preferences"`, currency only | Only explicit user currency is persisted across runs; inferred defaults, job data, and keys are never stored. |
+| Per-run demo mode | `state["use_mock_jobs"]` passed to `get_llm(demo=...)` | Global monkeypatching would affect all concurrent visitors on a web server. |
+| Passcode & limiter defaults | `hmac.compare_digest`, `60s` cooldown, `20` live runs/UTC day | Protects public deployment API keys from timing attacks and quota exhaustion. |
+| Adaptive fetch & call cap | `ADAPTIVE_MIN_RELEVANT=50`, `ADAPTIVE_MAX_PAGES=5`, `MAX_ADZUNA_CALLS_PER_RUN=12` | Gathers enough relevant postings for high-confidence stats while protecting free-tier Adzuna quota across retries. |
+| Evals `update_state` | `graph.update_state(..., as_node="fetch_postings")` for 520 postings | Tests `prepare_analysis` capping and 6-batch `Send` execution deterministically without 11 tool-call pages. |

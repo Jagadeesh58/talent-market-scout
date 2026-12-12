@@ -1,8 +1,18 @@
 # Talent Market Scout
 
-A human-in-the-loop AI agent built with **LangGraph** and **LangChain** that turns a hiring request (e.g., `"Data Analyst, Bangalore"` or `"Engineer, Texas"`) into an evidence-backed talent market brief in JSON and Markdown.
+A human-in-the-loop AI agent built with **LangGraph**, **LangChain**, and **Streamlit** that turns a hiring request (e.g., `"Data Analyst, Bangalore"` or `"Engineer, Texas"`) into an evidence-backed talent market brief in JSON, Markdown, and an interactive web UI.
 
 **Core principle:** Every number in the brief is computed in Python (`scout/stats.py`) from real job postings. The LLM only clarifies ambiguity, drives tool calls, extracts structured attributes from text, and writes narrative prose checked by a Python number guard.
+
+## Features
+- **Two Human-in-the-Loop Pauses (`interrupt()` / `Command(resume=...)`)**:
+  1. `clarify`: asks 1–3 targeted questions if the request is ambiguous.
+  2. `approve_plan`: optional pause (`--approve-plan` / UI toggle) to review or edit `SearchPlan` before any jobs API call.
+- **Cross-Run Long-Term Memory (`InMemoryStore`)**: remembers each user's explicit currency preference across separate runs.
+- **Adaptive Fetch & Broaden Loop**: model-driven `@tool("search_jobs")` with `content_and_artifact`, adaptive multi-page fetching (up to 50 relevant postings or 5 pages, capped at 12 calls/run), and ≤2 broaden retries.
+- **Parallel `Send` Batching & Python Stats**: splits large posting sets into chunks of 50, merges via `operator.add`, computes percentiles, canonical skills, confidence tags, and 0–8 hiring outlook in Python, and blocks invented numbers >10 with a Number Guard.
+- **Streamlit Web UI & Hosted Safety**: per-run demo mode (`use_mock_jobs`), input validation, constant-time `APP_PASSCODE` check, thread-safe `RunLimiter`, and `st.secrets` support.
+- **Offline Golden Evaluation Harness**: 10 golden cases + 10 brief invariants (`scripts/run_evals.py`), run automatically in CI.
 
 ## Agent Graph
 
@@ -54,52 +64,61 @@ python3.11 -m venv .venv
 cp .env.example .env
 ```
 
-Edit `.env` with your free keys from [Google AI Studio](https://aistudio.google.com/) (`GOOGLE_API_KEY`) and [Adzuna Developer](https://developer.adzuna.com/) (`ADZUNA_APP_ID`, `ADZUNA_APP_KEY`). See [docs/VERIFY_LIVE.md](docs/VERIFY_LIVE.md) for a step-by-step guide.
+Edit `.env` with your free keys from [Google AI Studio](https://aistudio.google.com/) (`GOOGLE_API_KEY`) and [Adzuna Developer](https://developer.adzuna.com/) (`ADZUNA_APP_ID`, `ADZUNA_APP_KEY`). See [docs/VERIFY_LIVE.md](docs/VERIFY_LIVE.md) for details.
 
 ## How to Run
 
-### Offline Demo Mode (no API keys required)
+### 1. Streamlit Web UI (Local)
+```powershell
+.venv\Scripts\streamlit.exe run app.py
+```
+
+### 2. CLI — Offline Demo Mode (no API keys required)
 Clear request:
 ```powershell
 .venv\Scripts\python.exe -m scout.cli --demo --role "Data Analyst" --location Bangalore --out output/demo_clear
 ```
-
-Ambiguous request (triggers `interrupt()` pause and resumes on the same `thread_id`):
+Ambiguous request + plan-approval pause:
 ```powershell
-.venv\Scripts\python.exe -m scout.cli --demo --role Engineer --location Texas --answers "Software engineer" --out output/demo_ambiguous
+.venv\Scripts\python.exe -m scout.cli --demo --role Engineer --location Texas --approve-plan --answers "Software engineer|max_days_old=14" --out output/demo_ambiguous
 ```
 
-### Live Mode (with `.env` keys)
+### 3. CLI — Live Mode (with `.env` keys)
 ```powershell
-.venv\Scripts\python.exe -m scout.cli --role "Data Analyst" --location Bangalore --out samples/clear
+.venv\Scripts\python.exe -m scout.cli --role "Data Analyst" --location Bangalore --approve-plan --out output/live_run
 ```
 
-### Run Tests
+## Evaluation & Tests
+Run the full offline test suite (`pytest`) and golden-case evaluation harness:
 ```powershell
 .venv\Scripts\python.exe -m pytest -q
+.venv\Scripts\python.exe scripts/run_evals.py
 ```
 
-## Folder Map
-- `scout/` — Core agent package (`config.py`, `state.py`, `schemas.py`, `llm.py`, `fake_llm.py`, `normalize.py`, `tools.py`, `stats.py`, `prompts.py`, `nodes.py`, `render.py`, `graph.py`, `runner.py`, `cli.py`)
-- `scripts/` — Live key smoke tests (`check_adzuna.py`, `check_llm.py`, `verify_live.py`)
-- `tests/` — Offline unit, tool, skeleton, and graph integration tests (`pytest`)
-- `docs/` — Progress tracker, glossary, phase-by-phase explanations, live verification guide, and interview Q&A
-- `samples/` — Saved live runs (JSON, Markdown, stats, questions)
-- `output/` — Local CLI output folder (ignored by Git)
+## Deployment
+See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step instructions to deploy to **Streamlit Community Cloud** (Python 3.11+, `.streamlit/secrets.toml.example`, `APP_PASSCODE`, and mobile/incognito verification).
 
-## Design Decisions Summary
-- **Explicit LangGraph routing**: Separate `intake`/`clarify` and `fetch_postings`/`broaden_search` conditional edges keep loops bounded (`MAX_CLARIFY_ROUNDS=2`, `MAX_BROADEN_RETRIES=2`).
-- **`content_and_artifact` tool calling**: The LLM sees compact page summaries while Python keeps the full posting payloads.
-- **Parallel `Send` batching + free-tier safety**: Chunks of 50 postings run via `Send` with `max_concurrency=2` and a thread-safe `throttle()`.
-- **Python-only math + number guard**: Every metric is computed in `scout/stats.py`; a Python number guard replaces any LLM text containing unverified numbers > 10.
-- Full rationale in [DECISIONS.md](DECISIONS.md).
+## Folder Map
+- `app.py` — Streamlit web UI entry point
+- `scout/` — Core LangGraph agent, schemas, normalizers, stats, guards, memory, secrets, UI helpers, CLI
+- `evals/` — Golden evaluation cases (`cases.py`) and brief invariants (`invariants.py`)
+- `scripts/` — `run_evals.py`, `check_adzuna.py`, `check_llm.py`, `verify_live.py`
+- `tests/` — Offline unit, tool, regression, plan-pause, memory, guard, `AppTest` UI, and eval tests
+- `.streamlit/` — `config.toml` and `secrets.toml.example`
+- `docs/` — `DEPLOY.md`, `VERIFY_LIVE.md`, `QUALITY_PASS.md`
+- `samples/` — Live verified sample runs (`clear/`, `ambiguous/`)
 
 ## Known Limitations
-1. **Demand, not supply**: Job posting APIs measure employer demand (openings), not candidate supply (how many applicants exist).
-2. **Short Adzuna snippets**: Adzuna's search API returns truncated job descriptions, so some niche skills may be missed.
-3. **Static FX table**: Currency conversion uses a fixed `FX_TO_USD` lookup in `scout/config.py` rather than live exchange rates.
-4. **In-memory checkpointer**: `MemorySaver` stores paused thread state in RAM, so restarting the Python process loses paused runs (Day 2 can swap in SQLite/Postgres).
-5. **Date-sorted sampling**: Postings are fetched with `sort_by=date` (newest first, capped at 300), so insights reflect the most recent active listings rather than a random sample of older postings.
+1. **In-memory checkpointer & Store**: `MemorySaver` and `InMemoryStore` live in RAM, so server restarts lose paused runs and saved preferences.
+2. **Sleeping hosted app**: Free Streamlit Community Cloud apps sleep after inactivity and must be woken by visitors.
+3. **Demo vs. Live mode**: Demo mode uses deterministic `FakeLLM` and synthetic `mock_search` data; real market insights require live API keys.
+4. **In-memory rate limiter**: `RunLimiter` counters reset on server restart.
+5. **No user authentication**: Anyone can type any `User ID` in the sidebar (memory is convenience-only, not private auth).
+6. **Date-sorted sampling**: Postings are fetched with `sort_by=date` (newest first, capped at 300), reflecting recent active listings rather than a random historical sample.
+7. **Demand, not supply**: Job posting APIs measure employer demand (openings), not candidate supply.
+8. **Untrusted posting text**: External job descriptions could attempt prompt injection; mitigated by prompt instructions, Pydantic structured output, `safe_link()`, no `unsafe_allow_html`, and the Python number guard, though not eliminated.
+9. **Short Adzuna snippets**: Adzuna search snippets truncate long descriptions, so some niche skills may be missed.
+10. **Static FX table**: Currency conversion uses a fixed `FX_TO_USD` lookup in `scout/config.py`.
 
 ---
 Job data source: The Adzuna API (https://www.adzuna.com)

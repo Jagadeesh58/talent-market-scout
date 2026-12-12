@@ -46,7 +46,7 @@ Always run Python from the virtual environment (`-m` runs scripts as modules so 
 - `scout/config.py` defaults to `LLM_MIN_INTERVAL_SECONDS=2.0` and `MAX_CONCURRENCY=2` to stay under free-tier limits.
 - If you still see `429` errors, increase `LLM_MIN_INTERVAL_SECONDS=4.0` in `.env` and re-run.
 
-## 5. Day 2 Live Checks
+## 5. Extended Quality-Pass & Approval Checks
 1. **Run the 8-case live quality pass** (outputs saved to `output/quality/<slug>/`, ignored by Git):
    ```powershell
    .venv\Scripts\python.exe -m scripts.verify_live --cases

@@ -7,10 +7,10 @@ from typing import Annotated, TypedDict
 class AgentState(TypedDict, total=False):
     """Shared state passed through the Talent Market Scout graph."""
 
-    user_id: str  # Identifier for the user (reserved for Day 2 long-term memory)
+    user_id: str  # Identifier for the user (used for cross-run Store memory)
     raw_request: dict  # Original unparsed hiring request from the user/CLI
     use_mock_jobs: bool  # True when running in offline --demo mode without Adzuna API
-    require_plan_approval: bool  # Whether to pause for plan approval (reserved for Day 2)
+    require_plan_approval: bool  # Whether to pause before fetching so the user can approve/edit the plan
     request: dict  # Validated and normalized HiringRequest dictionary
     needs_clarification: bool  # True if intake found the request too ambiguous to search
     questions: list[str]  # 1-3 clarifying questions shown to the human during pause
