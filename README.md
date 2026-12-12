@@ -99,6 +99,7 @@ Ambiguous request (triggers `interrupt()` pause and resumes on the same `thread_
 2. **Short Adzuna snippets**: Adzuna's search API returns truncated job descriptions, so some niche skills may be missed.
 3. **Static FX table**: Currency conversion uses a fixed `FX_TO_USD` lookup in `scout/config.py` rather than live exchange rates.
 4. **In-memory checkpointer**: `MemorySaver` stores paused thread state in RAM, so restarting the Python process loses paused runs (Day 2 can swap in SQLite/Postgres).
+5. **Date-sorted sampling**: Postings are fetched with `sort_by=date` (newest first, capped at 300), so insights reflect the most recent active listings rather than a random sample of older postings.
 
 ---
 Job data source: The Adzuna API (https://www.adzuna.com)

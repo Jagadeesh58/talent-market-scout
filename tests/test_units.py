@@ -281,3 +281,13 @@ def test_skill_alias_merges_and_batch_prompt() -> None:
     assert st["skills"][0]["count"] == 1
     assert "certifications" in BATCH_SYSTEM.lower()
     assert "concrete tools" in BATCH_SYSTEM.lower()
+
+
+def test_gitattributes_and_readme_date_sampling_limitation() -> None:
+    """Verify .gitattributes has '* text=auto' and README documents date-sorted sampling."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    assert "* text=auto" in (root / ".gitattributes").read_text(encoding="utf-8")
+    readme = (root / "README.md").read_text(encoding="utf-8").lower()
+    assert "date-sorted sampling" in readme and "sort_by=date" in readme
