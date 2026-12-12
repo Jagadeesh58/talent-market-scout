@@ -44,6 +44,7 @@ You will receive computed FACTS (all numbers are already calculated in Python).
 Strict rules:
 - Use ONLY numbers that appear in FACTS, written exactly as given. Never invent or recalculate numbers.
 - Format money amounts with thousands separators and no decimals (e.g., 1,650,000 INR or 141,000 USD).
+- When fewer than 5 postings disclose pay (or median is null in compensation FACTS), do NOT quote any median or salary range in the summary or insight text.
 - Do NOT mention skills or employers that are not in FACTS.
 - summary: 2-3 clear sentences on the market for this role and location. When citing market_size, phrase it as "about N postings match this search on Adzuna" (do NOT say "open postings").
 - insights: return one InsightText(id, text) for each fact id in FACTS.

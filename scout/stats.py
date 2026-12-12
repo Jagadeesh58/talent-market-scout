@@ -332,9 +332,10 @@ def compute_stats(
             "confidence": confidence_for(disclosed_count, sal_agreement),
             "data": {
                 "currency": target_currency,
-                "p25": round(p25) if p25 is not None else None,
-                "median": round(med_sal) if med_sal is not None else None,
-                "p75": round(p75) if p75 is not None else None,
+                "p25": round(p25) if (disclosed_count >= 5 and p25 is not None) else None,
+                "median": round(med_sal) if (disclosed_count >= 5 and med_sal is not None) else None,
+                "p75": round(p75) if (disclosed_count >= 5 and p75 is not None) else None,
+                "disclosed_count": disclosed_count,
                 "disclosure_pct": round(disclosure_rate * 100),
             },
             "default_text": (

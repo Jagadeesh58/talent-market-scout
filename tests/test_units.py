@@ -394,3 +394,28 @@ def test_skill_stack_uses_skill_bearing_postings_denominator() -> None:
     ]
     st = compute_stats(posts, exts, title_variants=["Data Analyst"], total_available=50)
     assert "skill_stack=1/2" in st["outlook"]["reason"]
+
+
+def test_compensation_fact_omits_median_below_5_disclosures() -> None:
+    """When fewer than 5 postings disclose pay, compensation fact data/text omit median."""
+    posts = [
+        {
+            "id": str(i),
+            "title": "Data Analyst",
+            "company": f"Co{i}",
+            "created": "2026-12-10T00:00:00Z",
+            "salary_min": 1500000 if i < 2 else None,
+            "salary_max": 1800000 if i < 2 else None,
+            "salary_predicted": False,
+            "country": "in",
+        }
+        for i in range(10)
+    ]
+    exts = [{"id": str(i), "relevant": True, "skills": []} for i in range(10)]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"], target_currency="INR")
+    comp = next(f for f in st["facts"] if f["id"] == "compensation")
+    assert comp["data"]["median"] is None
+    assert comp["data"]["p25"] is None
+    assert comp["data"]["p75"] is None
+    assert "1,650,000" not in comp["default_text"]
+    assert "1650000" not in comp["default_text"]
