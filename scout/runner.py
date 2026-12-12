@@ -33,6 +33,7 @@ def initial_state(
         "clarification_rounds": 0,
         "retry_count": 0,
         "n_raw_fetched": 0,
+        "total_available": 0,
         "n_title_relevant": 0,
         "api_failed": False,
         "postings": [],

@@ -181,3 +181,18 @@ def test_confidence_thresholds_and_outlook_rules() -> None:
     assert compute_outlook(20, 0.2, 1, 0.1)["label"] == "Favourable"  # 0+0+0+0=0
     assert compute_outlook(50, 0.5, 3, 0.3)["label"] == "Competitive"  # 1+1+1+1=4
     assert compute_outlook(120, 0.8, 6, 0.6)["label"] == "Hard to fill"  # 2+2+2+2=8
+
+
+def test_market_size_fact_and_outlook_volume() -> None:
+    """total_available populates market_size fact and drives the outlook volume score."""
+    postings = [
+        {"id": str(i), "title": "Data Analyst", "company": f"Co{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
+        for i in range(15)
+    ]
+    extractions = [{"id": str(i), "relevant": True, "skills": [], "seniority": "mid", "work_mode": "remote"} for i in range(15)]
+    st = compute_stats(postings, extractions, title_variants=["Data Analyst"], total_available=250)
+    assert st["counts"]["total_available"] == 250
+    ms_fact = next(f for f in st["facts"] if f["id"] == "market_size")
+    assert ms_fact["data"]["total_available"] == 250
+    assert "250" in ms_fact["default_text"]
+    assert "volume=2/2" in st["outlook"]["reason"]

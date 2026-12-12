@@ -182,6 +182,7 @@ class RunNotes(BaseModel):
     answers_given: list[str] = Field(default_factory=list)
     postings_fetched: int = 0
     postings_analysed: int = 0
+    total_available: int = 0
     retries_used: int = 0
     assumptions: list[str] = Field(default_factory=list)
     logs: list[str] = Field(default_factory=list)

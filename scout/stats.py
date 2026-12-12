@@ -56,6 +56,7 @@ def compute_outlook(
     share_14d: float,
     skills_over_35_pct: int,
     senior_lead_share: float,
+    total_available: int | None = None,
 ) -> dict[str, str]:
     """Score market hiring difficulty (0-8) into Favourable / Competitive / Hard to fill."""
     if relevant < 10:
@@ -64,7 +65,8 @@ def compute_outlook(
             "reason": f"Data is too thin ({relevant} relevant postings) to score hiring difficulty reliably.",
         }
 
-    volume = 0 if relevant < 30 else (1 if relevant < 100 else 2)
+    vol_count = total_available if (total_available is not None and total_available > 0) else relevant
+    volume = 0 if vol_count < 30 else (1 if vol_count < 100 else 2)
     freshness = 0 if share_14d < 0.40 else (1 if share_14d < 0.70 else 2)
     skill_stack = 0 if skills_over_35_pct <= 2 else (1 if skills_over_35_pct <= 5 else 2)
     seniority = 0 if senior_lead_share < 0.25 else (1 if senior_lead_share < 0.50 else 2)
@@ -104,6 +106,7 @@ def compute_stats(
     title_variants: list[str] | None = None,
     target_currency: str = "USD",
     n_raw_fetched: int = 0,
+    total_available: int = 0,
 ) -> dict[str, Any]:
     """Compute all market statistics, facts, evidence, and hiring outlook in pure Python."""
     variants = title_variants or []
@@ -251,6 +254,18 @@ def compute_stats(
 
     facts: list[dict[str, Any]] = [
         {
+            "id": "market_size",
+            "n_postings": total_available if total_available > 0 else n_unique,
+            "agreement": 1.0 if total_available > 0 else 0.0,
+            "confidence": confidence_for(total_available, 1.0) if total_available > 0 else "Low",
+            "data": {"total_available": total_available, "sampled": n_unique},
+            "default_text": (
+                f"Adzuna reports {total_available:,} total open postings matching this search ({n_unique} sampled)."
+                if total_available > 0
+                else f"Sampled {n_unique} unique postings (total market count unavailable)."
+            ),
+        },
+        {
             "id": "demand",
             "n_postings": n_unique,
             "agreement": round(demand_agreement, 3),
@@ -312,6 +327,7 @@ def compute_stats(
     ]
 
     evidence = {
+        "market_size": _to_refs(relevant_posts),
         "demand": _to_refs(relevant_posts),
         "recency": _to_refs(relevant_posts),
         "employers": _to_refs(relevant_posts),
@@ -319,10 +335,21 @@ def compute_stats(
         "skills": _to_refs(skill_posts_sample or relevant_posts),
     }
 
-    outlook = compute_outlook(n_rel, share_14d, skills_over_35_pct, senior_lead_share)
+    outlook = compute_outlook(
+        n_rel,
+        share_14d,
+        skills_over_35_pct,
+        senior_lead_share,
+        total_available=total_available,
+    )
 
     return {
-        "counts": {"raw_fetched": raw_count, "unique": n_unique, "relevant": n_rel},
+        "counts": {
+            "raw_fetched": raw_count,
+            "unique": n_unique,
+            "relevant": n_rel,
+            "total_available": total_available,
+        },
         "recency": {
             "median_age_days": med_age,
             "within_7d_share": share_7d,

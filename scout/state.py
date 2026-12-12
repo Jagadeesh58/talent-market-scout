@@ -19,6 +19,7 @@ class AgentState(TypedDict, total=False):
     search_plan: dict  # Active SearchPlan dictionary (title variants, location, dates)
     postings: list[dict]  # Deduplicated list of normalized job postings
     n_raw_fetched: int  # Total postings returned by the jobs tool before deduplication
+    total_available: int  # Total matching postings reported by the jobs API across the market
     n_title_relevant: int  # Count of fetched postings matching the target title variants
     retry_count: int  # Number of search-broadening retries executed (max 2)
     api_failed: bool  # True if jobs API errored and produced zero usable postings

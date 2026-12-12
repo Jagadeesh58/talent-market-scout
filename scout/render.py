@@ -61,6 +61,8 @@ def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
 
     notes = data.get("run_notes", {})
     lines.extend(["", "## Run Notes"])
+    if notes.get("total_available", 0) > 0:
+        lines.append(f"- **Total Open Postings in Market**: {int(notes['total_available']):,}")
     lines.append(f"- **Postings Fetched**: {notes.get('postings_fetched', 0)}")
     lines.append(f"- **Postings Analysed**: {notes.get('postings_analysed', 0)}")
     lines.append(f"- **Broaden Retries Used**: {notes.get('retries_used', 0)}")

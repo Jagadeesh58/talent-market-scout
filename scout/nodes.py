@@ -297,6 +297,7 @@ def fetch_postings(state: AgentState) -> dict:
     newly_fetched: list[dict[str, Any]] = []
     had_error = False  # True only when the JOBS API or tool failed
     model_notes: list[str] = []
+    max_total_available = int(state.get("total_available", 0))
 
     for _ in range(MAX_TOOL_ROUNDS):
         throttle()
@@ -331,15 +332,16 @@ def fetch_postings(state: AgentState) -> dict:
                 )
             messages.append(tm)
             artifact = getattr(tm, "artifact", None) or []
+            try:
+                info = json.loads(str(tm.content))
+                if "total_available" in info:
+                    max_total_available = max(max_total_available, int(info["total_available"]))
+                if "error" in info and not artifact:
+                    had_error = True
+            except Exception:
+                pass
             if artifact:
                 newly_fetched.extend(artifact)
-            else:
-                try:
-                    info = json.loads(str(tm.content))
-                    if "error" in info:
-                        had_error = True
-                except Exception:
-                    pass
 
         if len(newly_fetched) >= target:
             break
@@ -363,10 +365,16 @@ def fetch_postings(state: AgentState) -> dict:
                     }
                 )
                 artifact = getattr(tm, "artifact", None) or []
+                try:
+                    info = json.loads(str(tm.content))
+                    if "total_available" in info:
+                        max_total_available = max(max_total_available, int(info["total_available"]))
+                    if "error" in info and not artifact:
+                        had_error = True
+                except Exception:
+                    pass
                 if artifact:
                     newly_fetched.extend(artifact)
-                elif "error" in str(tm.content):
-                    had_error = True
             except Exception:
                 had_error = True
 
@@ -379,6 +387,7 @@ def fetch_postings(state: AgentState) -> dict:
     return {
         "postings": unique_posts,
         "n_raw_fetched": n_raw,
+        "total_available": max_total_available,
         "n_title_relevant": n_relevant,
         "api_failed": api_failed,
         "run_notes": [
@@ -531,6 +540,7 @@ def stats_node(state: AgentState) -> dict:
         title_variants=variants,
         target_currency=target_currency,
         n_raw_fetched=state.get("n_raw_fetched", 0),
+        total_available=state.get("total_available", 0),
     )
     return {
         "stats": computed,
@@ -695,6 +705,7 @@ def write_brief(state: AgentState) -> dict:
             answers_given=answers_given,
             postings_fetched=int(state.get("n_raw_fetched", 0)),
             postings_analysed=len(state.get("postings", [])),
+            total_available=int(state.get("total_available", 0)),
             retries_used=int(state.get("retry_count", 0)),
             assumptions=assumptions,
             logs=notes_log,

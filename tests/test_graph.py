@@ -223,3 +223,14 @@ def test_zero_postings_brief_skips_narrative_llm(monkeypatch, graph) -> None:
     assert pause is None
     snap = graph.get_state(cfg)
     assert "No usable postings" in snap.values["brief"]["summary"]
+
+
+def test_total_available_captured_in_brief(fake, graph) -> None:
+    """Graph captures total_available from tool results into stats and MarketBrief."""
+    cfg = new_config("total-avail")
+    advance(graph, initial_state({"role": "Data Analyst", "location": "Bangalore"}, use_mock_jobs=True), cfg)
+    vals = graph.get_state(cfg).values
+    assert vals["total_available"] == 140
+    assert vals["stats"]["counts"]["total_available"] == 140
+    assert any(i["id"] == "market_size" for i in vals["brief"]["insights"])
+    assert "Total Open Postings in Market" in vals["brief_markdown"]
