@@ -33,7 +33,7 @@ BATCH_SYSTEM = """You are extracting structured attributes from a batch of job p
 For EVERY posting in the input list, return a PostingExtraction item with:
 - id: exact posting id from the input (NEVER invent or alter ids).
 - relevant: true if the posting matches the target role / title_variants, else false.
-- skills: list of concrete technical or domain skills mentioned in the title/description.
+- skills: list ONLY concrete tools, technologies, programming languages, frameworks, platforms, and certifications mentioned (e.g., Python, SQL, Tableau, Power BI, AWS, Docker, .NET, PMP, CPA). Do NOT extract generic soft skills or broad job functions (e.g., communication, teamwork, reporting, leadership, problem solving).
 - seniority: one of intern, junior, mid, senior, lead, executive, unknown.
 - work_mode: one of remote, hybrid, onsite, unknown.
 """

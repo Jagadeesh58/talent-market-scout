@@ -257,3 +257,27 @@ def test_render_formats_money_and_suppresses_thin_salary() -> None:
     )
     md_sup = render_markdown(brief_suppressed)
     assert "Suppressed (fewer than 5 postings disclosed pay)" in md_sup
+
+
+def test_skill_alias_merges_and_batch_prompt() -> None:
+    """Data Analysis/Data Analytics/Analytics merge cleanly and new aliases canonicalize."""
+    from scout.prompts import BATCH_SYSTEM
+
+    assert canon_skill("Data Analysis") == "Data Analytics"
+    assert canon_skill("Data Analytics") == "Data Analytics"
+    assert canon_skill("Analytics") == "Data Analytics"
+    assert canon_skill(".NET Core") == ".NET"
+    assert canon_skill("GA4") == "Google Analytics"
+    assert canon_skill("apache kafka") == "Kafka"
+    assert canon_skill("GenAI") == "Generative AI"
+
+    # When one posting lists all three variants, it still counts only once
+    st = compute_stats(
+        [{"id": "1", "title": "Data Analyst", "company": "A", "created": "2026-12-10T00:00:00Z", "country": "us"}],
+        [{"id": "1", "relevant": True, "skills": ["Data Analysis", "Data Analytics", "Analytics"]}],
+        title_variants=["Data Analyst"],
+    )
+    assert st["skills"][0]["skill"] == "Data Analytics"
+    assert st["skills"][0]["count"] == 1
+    assert "certifications" in BATCH_SYSTEM.lower()
+    assert "concrete tools" in BATCH_SYSTEM.lower()
