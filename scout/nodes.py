@@ -299,6 +299,8 @@ def fetch_postings(state: AgentState) -> dict:
     """Let the model drive search_jobs tool calls up to 50 relevant postings or 5 pages."""
     plan = state.get("search_plan", {})
     variants = plan.get("title_variants") or [state.get("request", {}).get("role", "")]
+    target = int(plan.get("target_postings", 100))
+    goal_relevant = min(config.ADAPTIVE_MIN_RELEVANT, target)
     use_mock = bool(state.get("use_mock_jobs", False))
 
     tool = build_search_tool(mock=use_mock)
@@ -313,10 +315,17 @@ def fetch_postings(state: AgentState) -> dict:
     had_error = False  # True only when the JOBS API or tool failed
     model_notes: list[str] = []
     max_total_available = int(state.get("total_available", 0))
+    total_calls = int(state.get("adzuna_calls", 0))
     pages_used: list[int] = []
     existing_posts = list(state.get("postings", []))
+    last_returned: int | None = None
 
-    for _ in range(MAX_TOOL_ROUNDS):
+    tool_rounds = 0
+    hints_given = 0
+    while tool_rounds < MAX_TOOL_ROUNDS:
+        if total_calls >= config.MAX_ADZUNA_CALLS_PER_RUN:
+            model_notes.append(f"fetch_postings: reached MAX_ADZUNA_CALLS_PER_RUN={config.MAX_ADZUNA_CALLS_PER_RUN}")
+            break
         throttle()
         try:
             ai_msg = model.invoke(messages)
@@ -327,12 +336,33 @@ def fetch_postings(state: AgentState) -> dict:
         messages.append(ai_msg)
         tool_calls = getattr(ai_msg, "tool_calls", None) or []
         if not tool_calls:
+            cur_rel = _count_relevant_posts(existing_posts + newly_fetched, variants)
+            if (
+                cur_rel < goal_relevant
+                and len(pages_used) < config.ADAPTIVE_MAX_PAGES
+                and total_calls < config.MAX_ADZUNA_CALLS_PER_RUN
+                and last_returned != 0
+                and not had_error
+                and hints_given < 3
+            ):
+                hints_given += 1
+                messages.append(
+                    HumanMessage(
+                        content=f"You have {cur_rel} relevant postings; request the next page (page {len(pages_used) + 1})."
+                    )
+                )
+                continue
             break
+        tool_rounds += 1
 
         for tc in tool_calls:
+            if total_calls >= config.MAX_ADZUNA_CALLS_PER_RUN:
+                model_notes.append(f"fetch_postings: reached MAX_ADZUNA_CALLS_PER_RUN={config.MAX_ADZUNA_CALLS_PER_RUN}")
+                break
             tc_id = str(tc.get("id", "call"))
             tc_args = {**tc.get("args", {}), "country": plan.get("country", "us")}
             pages_used.append(int(tc_args.get("page", 1)))
+            total_calls += 1
             try:
                 tm = tool.invoke(
                     {
@@ -353,6 +383,8 @@ def fetch_postings(state: AgentState) -> dict:
             artifact = getattr(tm, "artifact", None) or []
             try:
                 info = json.loads(str(tm.content))
+                if "returned" in info:
+                    last_returned = int(info["returned"])
                 if "total_available" in info:
                     max_total_available = max(max_total_available, int(info["total_available"]))
                 if "error" in info and not artifact:
@@ -363,15 +395,20 @@ def fetch_postings(state: AgentState) -> dict:
                 newly_fetched.extend(artifact)
 
         cur_rel = _count_relevant_posts(existing_posts + newly_fetched, variants)
-        if cur_rel >= config.ADAPTIVE_TARGET_RELEVANT or len(pages_used) >= config.MAX_FETCH_PAGES:
+        if (
+            cur_rel >= goal_relevant
+            or len(pages_used) >= config.ADAPTIVE_MAX_PAGES
+            or total_calls >= config.MAX_ADZUNA_CALLS_PER_RUN
+        ):
             break
 
     # Deterministic fallback if nothing was fetched and the jobs API itself has not failed
     if not newly_fetched and not had_error:
         for variant in variants[:2]:
-            if len(pages_used) >= config.MAX_FETCH_PAGES:
+            if len(pages_used) >= config.ADAPTIVE_MAX_PAGES or total_calls >= config.MAX_ADZUNA_CALLS_PER_RUN:
                 break
             pages_used.append(1)
+            total_calls += 1
             try:
                 tm = tool.invoke(
                     {
@@ -420,12 +457,13 @@ def fetch_postings(state: AgentState) -> dict:
         "postings": unique_posts,
         "n_raw_fetched": n_raw,
         "total_available": max_total_available,
+        "adzuna_calls": total_calls,
         "n_title_relevant": n_relevant,
         "api_failed": api_failed,
         "run_notes": [
             *model_notes,
-            f"fetch_postings: pages_used={pages_used}, fetched={len(newly_fetched)}, unique={len(unique_posts)}, "
-            f"deduped={removed}, title_relevant={n_relevant}, api_failed={api_failed}",
+            f"fetch_postings: pages used={pages_used}, pages_used={pages_used}, fetched={len(newly_fetched)}, "
+            f"unique={len(unique_posts)}, deduped={removed}, title_relevant={n_relevant}, api_failed={api_failed}",
         ],
     }
 

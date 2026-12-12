@@ -34,6 +34,7 @@ def initial_state(
         "retry_count": 0,
         "n_raw_fetched": 0,
         "total_available": 0,
+        "adzuna_calls": 0,
         "n_title_relevant": 0,
         "api_failed": False,
         "postings": [],

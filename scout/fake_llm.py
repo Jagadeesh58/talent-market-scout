@@ -203,7 +203,7 @@ class FakeLLM:
         return BriefNarrative(summary=summary, insights=insights, suggested_title=suggested)
 
     def _tool_step(self, msgs: list[BaseMessage]) -> AIMessage:
-        """Request pages 1-3 of the first title variant, stopping early on error or empty page."""
+        """Request pages 1-5 of the first title variant, following HumanMessage hints and stopping on empty/error."""
         tool_msgs = [m for m in msgs if isinstance(m, ToolMessage)]
         if tool_msgs:
             try:

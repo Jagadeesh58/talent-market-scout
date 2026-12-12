@@ -357,3 +357,64 @@ def test_adaptive_fetch_stops_at_50_relevant_or_5_pages(monkeypatch, fake) -> No
     # 15 relevant per page -> stops after page 4 (60 >= 50)
     assert any("pages_used=[1, 2, 3, 4]" in n for n in out["run_notes"])
     assert out["n_title_relevant"] == 60
+
+
+def test_adaptive_fetch_5_pages_hint_and_call_cap(monkeypatch, fake, graph) -> None:
+    """Adaptive fetch stops at 5 pages, follows HumanMessage hints, and never exceeds MAX_ADZUNA_CALLS_PER_RUN."""
+    from langchain_core.messages import AIMessage, HumanMessage
+    from scout.fake_llm import FakeLLM
+    from scout.nodes import fetch_postings
+
+    calls_seen: list[int] = []
+
+    def _sparse_5_per_page(what="", where="", country="us", page=1, max_days_old=30, title_only=False):
+        calls_seen.append(page)
+        return {
+            "count": 100,
+            "results": [
+                {
+                    "id": f"sp-{len(calls_seen)}-{i}",
+                    "title": "Data Analyst",
+                    "company": {"display_name": f"Co-{len(calls_seen)}-{i}"},
+                    "location": {"display_name": "Bangalore"},
+                    "created": "2026-12-10T00:00:00Z",
+                    "description": "SQL",
+                    "redirect_url": f"https://example.com/{len(calls_seen)}/{i}",
+                }
+                for i in range(5)
+            ],
+        }
+
+    class _HintNeedingFakeLLM(FakeLLM):
+        def _tool_step(self, msgs):
+            # Stop after page 1 unless a HumanMessage hint was appended
+            from langchain_core.messages import ToolMessage
+            tool_msgs = [m for m in msgs if isinstance(m, ToolMessage)]
+            if len(tool_msgs) == 1 and not isinstance(msgs[-1], HumanMessage):
+                return AIMessage(content="Paused to see if more needed.")
+            return super()._tool_step(msgs)
+
+    monkeypatch.setattr("scout.tools.mock_search", _sparse_5_per_page)
+    monkeypatch.setattr("scout.nodes.get_llm", lambda: _HintNeedingFakeLLM())
+    out = fetch_postings(
+        {
+            "use_mock_jobs": True,
+            "search_plan": {"title_variants": ["Data Analyst"], "location": "Bangalore", "country": "in", "max_days_old": 30, "target_postings": 100},
+            "postings": [],
+            "n_raw_fetched": 0,
+            "total_available": 0,
+            "adzuna_calls": 0,
+        }
+    )
+    assert len(calls_seen) == 5
+    assert out["adzuna_calls"] == 5
+    assert any("pages used=[1, 2, 3, 4, 5]" in n for n in out["run_notes"])
+
+    # Now verify MAX_ADZUNA_CALLS_PER_RUN=12 cap across fetch + broaden retries
+    calls_seen.clear()
+    monkeypatch.setattr("scout.nodes.get_llm", lambda: FakeLLM())
+    cfg = new_config("call-cap")
+    advance(graph, initial_state({"role": "Data Analyst", "location": "Smalltown"}, use_mock_jobs=True), cfg)
+    vals = graph.get_state(cfg).values
+    assert len(calls_seen) <= 12
+    assert vals["adzuna_calls"] <= 12
