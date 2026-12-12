@@ -1,51 +1,51 @@
 {
   "counts": {
-    "raw_fetched": 100,
-    "unique": 96,
-    "relevant": 37,
+    "raw_fetched": 129,
+    "unique": 119,
+    "relevant": 41,
     "total_available": 211
   },
   "recency": {
-    "median_age_days": 4.8,
-    "within_7d_share": 0.568,
-    "within_14d_share": 1.0,
+    "median_age_days": 6.0,
+    "within_7d_share": 0.561,
+    "within_14d_share": 0.951,
     "within_30d_share": 1.0
   },
   "top_employers": [
     {
+      "name": "TE Connectivity",
+      "count": 3,
+      "share": 0.073
+    },
+    {
       "name": "BlackRock",
       "count": 2,
-      "share": 0.054
+      "share": 0.049
     },
     {
       "name": "Amazon",
       "count": 2,
-      "share": 0.054
+      "share": 0.049
     },
     {
       "name": "India\u2019s first online school",
       "count": 2,
-      "share": 0.054
+      "share": 0.049
     },
     {
       "name": "Eurofins GSC IT DC",
       "count": 2,
-      "share": 0.054
-    },
-    {
-      "name": "Labcorp",
-      "count": 1,
-      "share": 0.027
+      "share": 0.049
     }
   ],
   "top_titles": [
     {
-      "title": "Senior Data Analyst",
+      "title": "Data Analyst",
       "count": 5
     },
     {
-      "title": "Data Analyst",
-      "count": 4
+      "title": "Senior Data Analyst",
+      "count": 5
     },
     {
       "title": "Business Analyst",
@@ -69,7 +69,7 @@
     "min_val": 1450000.0,
     "max_val": 1950000.0,
     "disclosed_count": 2,
-    "disclosure_rate": 0.054,
+    "disclosure_rate": 0.049,
     "predicted_excluded": 0,
     "implausible_dropped": 0,
     "outliers_dropped": 0,
@@ -79,7 +79,7 @@
     {
       "skill": "SQL",
       "count": 4,
-      "share": 0.108,
+      "share": 0.098,
       "posting_ids": [
         "6000805227",
         "5998119869",
@@ -90,7 +90,7 @@
     {
       "skill": "Python",
       "count": 3,
-      "share": 0.081,
+      "share": 0.073,
       "posting_ids": [
         "6000805227",
         "5998119869",
@@ -100,7 +100,7 @@
     {
       "skill": "Apache Spark",
       "count": 2,
-      "share": 0.054,
+      "share": 0.049,
       "posting_ids": [
         "6000805227",
         "5998119869"
@@ -109,7 +109,7 @@
     {
       "skill": "PL/SQL",
       "count": 1,
-      "share": 0.027,
+      "share": 0.024,
       "posting_ids": [
         "6000805227"
       ]
@@ -117,7 +117,7 @@
     {
       "skill": "SAS",
       "count": 1,
-      "share": 0.027,
+      "share": 0.024,
       "posting_ids": [
         "6000805227"
       ]
@@ -125,7 +125,7 @@
     {
       "skill": "AWS",
       "count": 1,
-      "share": 0.027,
+      "share": 0.024,
       "posting_ids": [
         "5998119869"
       ]
@@ -133,7 +133,7 @@
     {
       "skill": "Power BI",
       "count": 1,
-      "share": 0.027,
+      "share": 0.024,
       "posting_ids": [
         "5996767200"
       ]
@@ -141,7 +141,7 @@
     {
       "skill": "Salesforce",
       "count": 1,
-      "share": 0.027,
+      "share": 0.024,
       "posting_ids": [
         "5996255177"
       ]
@@ -149,20 +149,19 @@
     {
       "skill": "Power Platform",
       "count": 1,
-      "share": 0.027,
+      "share": 0.024,
       "posting_ids": [
         "5988869388"
       ]
     }
   ],
-  "skill_coverage": 0.162,
+  "skill_coverage": 0.146,
   "work_mode_shares": {
     "onsite": 1.0
   },
   "seniority_shares": {
-    "mid": 0.211,
-    "senior": 0.737,
-    "junior": 0.053
+    "mid": 0.158,
+    "senior": 0.842
   },
   "facts": [
     {
@@ -172,69 +171,69 @@
       "confidence": "High",
       "data": {
         "total_available": 211,
-        "sampled": 96
+        "sampled": 119
       },
-      "default_text": "About 211 postings match this search on Adzuna (96 sampled)."
+      "default_text": "About 211 postings match this search on Adzuna (119 sampled)."
     },
     {
       "id": "demand",
-      "n_postings": 96,
-      "agreement": 0.385,
+      "n_postings": 119,
+      "agreement": 0.345,
       "confidence": "Low",
       "data": {
-        "raw_fetched": 100,
-        "unique": 96,
-        "relevant": 37
+        "raw_fetched": 129,
+        "unique": 119,
+        "relevant": 41
       },
-      "default_text": "Found 37 postings relevant out of 96 postings unique listings fetched."
+      "default_text": "Found 41 postings relevant to the role out of 119 unique listings fetched."
     },
     {
       "id": "recency",
-      "n_postings": 37,
+      "n_postings": 41,
       "agreement": 1.0,
       "confidence": "Medium",
       "data": {
-        "median_age_days": 4.8,
-        "within_7d_pct": 57,
-        "within_14d_pct": 100
+        "median_age_days": 6.0,
+        "within_7d_pct": 56,
+        "within_14d_pct": 95
       },
-      "default_text": "Median posting age is 4.8 days; 100% were posted in the last 14 days."
+      "default_text": "Median posting age is 6.0 days; 95% were posted in the last 14 days."
     },
     {
       "id": "employers",
-      "n_postings": 37,
+      "n_postings": 41,
       "agreement": 1.0,
       "confidence": "Medium",
       "data": {
         "top_employers": [
           {
+            "name": "TE Connectivity",
+            "count": 3,
+            "share": 0.073
+          },
+          {
             "name": "BlackRock",
             "count": 2,
-            "share": 0.054
+            "share": 0.049
           },
           {
             "name": "Amazon",
             "count": 2,
-            "share": 0.054
+            "share": 0.049
           },
           {
             "name": "India\u2019s first online school",
             "count": 2,
-            "share": 0.054
+            "share": 0.049
           },
           {
             "name": "Eurofins GSC IT DC",
             "count": 2,
-            "share": 0.054
-          },
-          {
-            "name": "Labcorp",
-            "count": 1,
-            "share": 0.027
+            "share": 0.049
           }
         ]
       },
-      "default_text": "Top hiring employers include BlackRock, Amazon, India\u2019s first online school."
+      "default_text": "Top hiring employers include TE Connectivity, BlackRock, Amazon."
     },
     {
       "id": "compensation",
@@ -243,17 +242,18 @@
       "confidence": "Low",
       "data": {
         "currency": "INR",
-        "p25": 1580000,
-        "median": 1700000,
-        "p75": 1820000,
+        "p25": null,
+        "median": null,
+        "p75": null,
+        "disclosed_count": 2,
         "disclosure_pct": 5
       },
       "default_text": "Only 2 postings disclosed pay (5%), which is too few (<5) for a recommended salary band."
     },
     {
       "id": "skills",
-      "n_postings": 37,
-      "agreement": 0.162,
+      "n_postings": 41,
+      "agreement": 0.146,
       "confidence": "Low",
       "data": {
         "top_skills": [
@@ -263,9 +263,9 @@
           "PL/SQL",
           "SAS"
         ],
-        "pct_mentioning_skills": 16
+        "pct_mentioning_skills": 15
       },
-      "default_text": "Most-requested skills (16% of postings mention \u22651 tool): SQL, Python, Apache Spark, PL/SQL, SAS."
+      "default_text": "Most-requested skills (15% of postings mention \u22651 tool): SQL, Python, Apache Spark, PL/SQL, SAS."
     }
   ],
   "evidence": {
@@ -446,6 +446,6 @@
   },
   "outlook": {
     "label": "Competitive",
-    "reason": "Capped due to low evidence (n=37); raw score 5/8 (volume=1/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
+    "reason": "Score 5/8 \u2014 low evidence (n=41) (volume=1/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
   }
 }

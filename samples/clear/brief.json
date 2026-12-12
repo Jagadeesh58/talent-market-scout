@@ -2,43 +2,43 @@
   "role": "Data Analyst",
   "location": "Bangalore",
   "country": "in",
-  "summary": "About 211 postings match this search on Adzuna for Data Analyst roles in Bangalore. The market shows active hiring demand with 37 relevant listings identified from the sample. Note that salary disclosure is currently low in this market.",
+  "summary": "About 211 postings match this search on Adzuna. Found 41 postings relevant to the role out of 119 unique listings fetched. Only 2 postings disclosed pay, which is too few for a reliable salary band.",
   "insights": [
     {
       "id": "market_size",
-      "text": "About 211 postings match this search on Adzuna.",
+      "text": "About 211 postings match this search on Adzuna (119 sampled).",
       "confidence": "High",
       "n_postings": 211
     },
     {
       "id": "demand",
-      "text": "Out of 96 unique listings fetched, 37 postings were relevant to the role.",
+      "text": "Found 41 postings relevant to the role out of 119 unique listings fetched.",
       "confidence": "Low",
-      "n_postings": 96
+      "n_postings": 119
     },
     {
       "id": "recency",
-      "text": "The median posting age is 4.8 days, with 100% of listings posted in the last 14 days.",
+      "text": "Median posting age is 6.0 days; 95% were posted in the last 14 days.",
       "confidence": "Medium",
-      "n_postings": 37
+      "n_postings": 41
     },
     {
       "id": "employers",
-      "text": "Top hiring employers include BlackRock, Amazon, India\u2019s first online school, Eurofins GSC IT DC, and Labcorp.",
+      "text": "Top hiring employers include TE Connectivity, BlackRock, Amazon, India\u2019s first online school, Eurofins GSC IT DC.",
       "confidence": "Medium",
-      "n_postings": 37
+      "n_postings": 41
     },
     {
       "id": "compensation",
-      "text": "Only 2 postings disclosed pay (5%), indicating low transparency with a median of 1,700,000 INR.",
+      "text": "Only 2 postings disclosed pay (5%), which is too few (<5) for a recommended salary band.",
       "confidence": "Low",
       "n_postings": 2
     },
     {
       "id": "skills",
-      "text": "Top requested skills include SQL, Python, Apache Spark, PL/SQL, and SAS, appearing across 16% of postings.",
+      "text": "Most-requested skills (15% of postings mention \u22651 tool): SQL, Python, Apache Spark, PL/SQL, SAS.",
       "confidence": "Low",
-      "n_postings": 37
+      "n_postings": 41
     }
   ],
   "recommendations": {
@@ -58,26 +58,28 @@
   },
   "hiring_outlook": {
     "label": "Competitive",
-    "reason": "Capped due to low evidence (n=37); raw score 5/8 (volume=1/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
+    "reason": "Score 5/8 \u2014 low evidence (n=41) (volume=1/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
   },
   "run_notes": {
     "questions_asked": [],
     "answers_given": [],
-    "postings_fetched": 100,
-    "postings_analysed": 96,
+    "postings_fetched": 129,
+    "postings_analysed": 119,
     "total_available": 211,
     "retries_used": 0,
     "assumptions": [
-      "Defaulted seniority to any/all levels since it was not specified."
+      "Assuming mid-level seniority as none was specified.",
+      "Assuming local currency (INR) for any salary benchmarking."
     ],
     "logs": [
       "intake: clear=True",
       "plan_search: 4 variants, target=100",
-      "fetch_postings: fetched=100, unique=96, deduped=4, title_relevant=42, api_failed=False",
-      "prepare_analysis: prepared 96 postings for batch analysis",
-      "analyse_batch 1/2: ok=50, dropped_hallucinated=0, filled_fallback=0",
-      "analyse_batch 2/2: ok=46, dropped_hallucinated=0, filled_fallback=0",
-      "compute_stats: relevant=37, disclosed_pay=2, outlook=Competitive"
+      "fetch_postings: pages_used=[1, 2, 1, 1, 1], fetched=129, unique=119, deduped=10, title_relevant=50, api_failed=False",
+      "prepare_analysis: prepared 119 postings for batch analysis",
+      "analyse_batch 1/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
+      "analyse_batch 2/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
+      "analyse_batch 3/3: ok=19, dropped_hallucinated=0, filled_fallback=0",
+      "compute_stats: relevant=41, disclosed_pay=2, outlook=Competitive"
     ]
   },
   "evidence": {

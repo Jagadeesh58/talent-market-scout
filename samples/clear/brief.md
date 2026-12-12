@@ -1,20 +1,20 @@
 # Talent Market Brief: Data Analyst — Bangalore (IN)
 
 ## Summary
-About 211 postings match this search on Adzuna for Data Analyst roles in Bangalore. The market shows active hiring demand with 37 relevant listings identified from the sample. Note that salary disclosure is currently low in this market.
+About 211 postings match this search on Adzuna. Found 41 postings relevant to the role out of 119 unique listings fetched. Only 2 postings disclosed pay, which is too few for a reliable salary band.
 
 ## Hiring Outlook
-**Competitive** — Capped due to low evidence (n=37); raw score 5/8 (volume=1/2, freshness=2/2, skill_stack=0/2, seniority=2/2).
+**Competitive** — Score 5/8 — low evidence (n=41) (volume=1/2, freshness=2/2, skill_stack=0/2, seniority=2/2).
 
 ## Key Insights
 | Insight | Confidence | Postings |
 |---|---|---|
-| About 211 postings match this search on Adzuna. | High | 211 |
-| Out of 96 unique listings fetched, 37 postings were relevant to the role. | Low | 96 |
-| The median posting age is 4.8 days, with 100% of listings posted in the last 14 days. | Medium | 37 |
-| Top hiring employers include BlackRock, Amazon, India’s first online school, Eurofins GSC IT DC, and Labcorp. | Medium | 37 |
-| Only 2 postings disclosed pay (5%), indicating low transparency with a median of 1,700,000 INR. | Low | 2 |
-| Top requested skills include SQL, Python, Apache Spark, PL/SQL, and SAS, appearing across 16% of postings. | Low | 37 |
+| About 211 postings match this search on Adzuna (119 sampled). | High | 211 |
+| Found 41 postings relevant to the role out of 119 unique listings fetched. | Low | 119 |
+| Median posting age is 6.0 days; 95% were posted in the last 14 days. | Medium | 41 |
+| Top hiring employers include TE Connectivity, BlackRock, Amazon, India’s first online school, Eurofins GSC IT DC. | Medium | 41 |
+| Only 2 postings disclosed pay (5%), which is too few (<5) for a recommended salary band. | Low | 2 |
+| Most-requested skills (15% of postings mention ≥1 tool): SQL, Python, Apache Spark, PL/SQL, SAS. | Low | 41 |
 
 ## Recommendations
 - **Suggested Job Title**: Data Analyst
@@ -48,11 +48,12 @@ About 211 postings match this search on Adzuna for Data Analyst roles in Bangalo
 
 ## Run Notes
 - **Total Open Postings in Market**: 211
-- **Postings Fetched**: 100
-- **Postings Analysed**: 96
+- **Postings Fetched**: 129
+- **Postings Analysed**: 119
 - **Broaden Retries Used**: 0
 - **Assumptions**:
-  - Defaulted seniority to any/all levels since it was not specified.
+  - Assuming mid-level seniority as none was specified.
+  - Assuming local currency (INR) for any salary benchmarking.
 
 ---
 Job data source: The Adzuna API (https://www.adzuna.com)

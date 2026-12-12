@@ -2,43 +2,43 @@
   "role": "Software Engineer",
   "location": "Texas",
   "country": "us",
-  "summary": "About 4,089 postings match this search on Adzuna for Software Engineer roles in Texas. The market shows solid activity with recent postings and a moderate level of salary transparency.",
+  "summary": "About 4,183 postings match this search on Adzuna. The talent market for Software Engineer in Texas shows active hiring with a median posting age of 0.5 days.",
   "insights": [
     {
       "id": "market_size",
-      "text": "About 4,089 postings match this search on Adzuna.",
+      "text": "About 4,183 postings match this search on Adzuna (138 sampled).",
       "confidence": "High",
-      "n_postings": 4089
+      "n_postings": 4183
     },
     {
       "id": "demand",
-      "text": "Found 37 postings relevant out of 95 postings unique listings fetched.",
+      "text": "Found 41 postings relevant to the role out of 138 unique listings fetched.",
       "confidence": "Low",
-      "n_postings": 95
+      "n_postings": 138
     },
     {
       "id": "recency",
       "text": "Median posting age is 0.5 days; 100% were posted in the last 14 days.",
       "confidence": "Medium",
-      "n_postings": 37
+      "n_postings": 41
     },
     {
       "id": "employers",
-      "text": "Top hiring employers include Pinnacle Technical Resources, Care.com, Oracle, HP, NCR Voyix.",
+      "text": "Top hiring employers include Pinnacle Technical Resources, Care.com, Oracle.",
       "confidence": "Medium",
-      "n_postings": 37
+      "n_postings": 41
     },
     {
       "id": "compensation",
-      "text": "Disclosed pay (62% of postings) has a median of 144,000 USD (middle 50%: 114,000 USD to 173,000 USD).",
+      "text": "Disclosed pay (61% of postings) has a median of 140,000 USD (middle 50%: 113,000 USD to 172,000 USD).",
       "confidence": "Medium",
-      "n_postings": 23
+      "n_postings": 25
     },
     {
       "id": "skills",
-      "text": "Most-requested skills (38% of postings mention >=1 tool): AWS, Java, Spring Boot, Python, Lambda.",
-      "confidence": "Low",
-      "n_postings": 37
+      "text": "Most-requested skills (46% of postings mention >=1 tool): Java, AWS, Python, Angular, React.",
+      "confidence": "Medium",
+      "n_postings": 41
     }
   ],
   "recommendations": {
@@ -46,54 +46,56 @@
     "salary_band": {
       "currency": "USD",
       "period": "annual",
-      "p25": 114000.0,
-      "median": 144000.0,
-      "p75": 173000.0,
-      "min_val": 104000.0,
+      "p25": 113000.0,
+      "median": 140000.0,
+      "p75": 172000.0,
+      "min_val": 103000.0,
       "max_val": 200000.0,
-      "disclosed_count": 23,
-      "disclosure_rate": 0.622
+      "disclosed_count": 25,
+      "disclosure_rate": 0.61
     },
     "top_skills": [
-      "AWS",
       "Java",
-      "Spring Boot",
+      "AWS",
       "Python",
-      "Lambda",
-      "ECS",
-      "SQS",
-      "S3",
-      "SNS",
-      "Terraform"
+      "Angular",
+      "React",
+      ".NET",
+      "Spring Boot",
+      "C#",
+      "Azure",
+      "TypeScript"
     ]
   },
   "hiring_outlook": {
     "label": "Competitive",
-    "reason": "Capped due to low evidence (n=37); raw score 6/8 (volume=2/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
+    "reason": "Capped due to low evidence (n=41); raw score 6/8 (volume=2/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
   },
   "run_notes": {
     "questions_asked": [
-      "What specific type of engineering role are you looking for? (e.g., Software Engineer, Mechanical Engineer, Civil Engineer)"
+      "What specific type of engineering role are you looking for (e.g., Software Engineer, Civil Engineer, Mechanical Engineer)?"
     ],
     "answers_given": [
       "Software engineer"
     ],
-    "postings_fetched": 100,
-    "postings_analysed": 95,
-    "total_available": 4089,
+    "postings_fetched": 200,
+    "postings_analysed": 138,
+    "total_available": 4183,
     "retries_used": 0,
     "assumptions": [
-      "Assuming no specific software engineering specialization was provided, defaulting to a general software engineer search"
+      "Assumed no specific seniority requirement given the broad scope.",
+      "Assumed work mode preference as 'any'."
     ],
     "logs": [
       "intake: clear=False",
       "clarify round 1: clear=True",
       "plan_search: 4 variants, target=100",
-      "fetch_postings: fetched=100, unique=95, deduped=5, title_relevant=37, api_failed=False",
-      "prepare_analysis: prepared 95 postings for batch analysis",
-      "analyse_batch 1/2: ok=50, dropped_hallucinated=0, filled_fallback=0",
-      "analyse_batch 2/2: ok=45, dropped_hallucinated=0, filled_fallback=0",
-      "compute_stats: relevant=37, disclosed_pay=23, outlook=Competitive"
+      "fetch_postings: pages_used=[1, 2, 1, 2], fetched=200, unique=138, deduped=62, title_relevant=42, api_failed=False",
+      "prepare_analysis: prepared 138 postings for batch analysis",
+      "analyse_batch 1/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
+      "analyse_batch 2/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
+      "analyse_batch 3/3: ok=38, dropped_hallucinated=0, filled_fallback=0",
+      "compute_stats: relevant=41, disclosed_pay=25, outlook=Competitive"
     ]
   },
   "evidence": {
@@ -105,12 +107,6 @@
         "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001205976",
-        "title": "Software Quality Engineer",
-        "company": "NCR Voyix",
-        "url": "https://www.adzuna.com/land/ad/6001205976?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=3196BD704D653649FFA50A8DE6793F1B1BA1D174"
-      },
-      {
         "id": "6001194946",
         "title": "Principal Software Engineer",
         "company": "Care.com",
@@ -126,7 +122,13 @@
         "id": "6001190820",
         "title": "Software Development Engineer, Workshop Studio",
         "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+      },
+      {
+        "id": "6001163642",
+        "title": "Software Development Engineer III - C# and Azure",
+        "company": "GM Financial",
+        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
       }
     ],
     "demand": [
@@ -137,12 +139,6 @@
         "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001205976",
-        "title": "Software Quality Engineer",
-        "company": "NCR Voyix",
-        "url": "https://www.adzuna.com/land/ad/6001205976?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=3196BD704D653649FFA50A8DE6793F1B1BA1D174"
-      },
-      {
         "id": "6001194946",
         "title": "Principal Software Engineer",
         "company": "Care.com",
@@ -158,7 +154,13 @@
         "id": "6001190820",
         "title": "Software Development Engineer, Workshop Studio",
         "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+      },
+      {
+        "id": "6001163642",
+        "title": "Software Development Engineer III - C# and Azure",
+        "company": "GM Financial",
+        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
       }
     ],
     "recency": [
@@ -169,12 +171,6 @@
         "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001205976",
-        "title": "Software Quality Engineer",
-        "company": "NCR Voyix",
-        "url": "https://www.adzuna.com/land/ad/6001205976?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=3196BD704D653649FFA50A8DE6793F1B1BA1D174"
-      },
-      {
         "id": "6001194946",
         "title": "Principal Software Engineer",
         "company": "Care.com",
@@ -190,7 +186,13 @@
         "id": "6001190820",
         "title": "Software Development Engineer, Workshop Studio",
         "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+      },
+      {
+        "id": "6001163642",
+        "title": "Software Development Engineer III - C# and Azure",
+        "company": "GM Financial",
+        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
       }
     ],
     "employers": [
@@ -201,12 +203,6 @@
         "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001205976",
-        "title": "Software Quality Engineer",
-        "company": "NCR Voyix",
-        "url": "https://www.adzuna.com/land/ad/6001205976?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=3196BD704D653649FFA50A8DE6793F1B1BA1D174"
-      },
-      {
         "id": "6001194946",
         "title": "Principal Software Engineer",
         "company": "Care.com",
@@ -222,7 +218,13 @@
         "id": "6001190820",
         "title": "Software Development Engineer, Workshop Studio",
         "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+      },
+      {
+        "id": "6001163642",
+        "title": "Software Development Engineer III - C# and Azure",
+        "company": "GM Financial",
+        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
       }
     ],
     "compensation": [
@@ -230,7 +232,7 @@
         "id": "6001190820",
         "title": "Software Development Engineer, Workshop Studio",
         "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
       },
       {
         "id": "6001140569",
@@ -254,7 +256,7 @@
         "id": "6000935031",
         "title": "Sr. Software Development Engineer, Agentic AI",
         "company": "Amazon",
-        "url": "https://www.adzuna.com/land/ad/6000935031?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=432A4DE7B4557429B8EC8B24B85150E1E2F8ADB2"
+        "url": "https://www.adzuna.com/land/ad/6000935031?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=432A4DE7B4557429B8EC8B24B85150E1E2F8ADB2"
       }
     ],
     "skills": [
@@ -274,7 +276,7 @@
         "id": "6000695834",
         "title": "Software Engineer 1 (Mainframe/Cobol)",
         "company": "U.S. Bank",
-        "url": "https://www.adzuna.com/land/ad/6000695834?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=A647005451C3B169BC7D77FC304BC46C0EF5C145"
+        "url": "https://www.adzuna.com/land/ad/6000695834?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=A647005451C3B169BC7D77FC304BC46C0EF5C145"
       },
       {
         "id": "6000658792",

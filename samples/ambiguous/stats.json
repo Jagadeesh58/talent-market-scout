@@ -1,9 +1,9 @@
 {
   "counts": {
-    "raw_fetched": 100,
-    "unique": 95,
-    "relevant": 37,
-    "total_available": 4089
+    "raw_fetched": 200,
+    "unique": 138,
+    "relevant": 41,
+    "total_available": 4183
   },
   "recency": {
     "median_age_days": 0.5,
@@ -15,27 +15,27 @@
     {
       "name": "Pinnacle Technical Resources",
       "count": 8,
-      "share": 0.216
+      "share": 0.195
     },
     {
       "name": "Care.com",
       "count": 2,
-      "share": 0.054
+      "share": 0.049
     },
     {
       "name": "Oracle",
       "count": 2,
-      "share": 0.054
+      "share": 0.049
     },
     {
       "name": "HP",
       "count": 1,
-      "share": 0.027
+      "share": 0.024
     },
     {
-      "name": "NCR Voyix",
+      "name": "Workshop Studio",
       "count": 1,
-      "share": 0.027
+      "share": 0.024
     }
   ],
   "top_titles": [
@@ -52,56 +52,100 @@
       "count": 1
     },
     {
-      "title": "Software Quality Engineer",
+      "title": "Software Development Engineer, Workshop Studio",
       "count": 1
     },
     {
-      "title": "Software Development Engineer, Workshop Studio",
+      "title": "Software Development Engineer III - C# and Azure",
       "count": 1
     }
   ],
   "salary": {
     "currency": "USD",
     "period": "annual",
-    "p25": 114000.0,
-    "median": 144000.0,
-    "p75": 173000.0,
-    "min_val": 104000.0,
+    "p25": 113000.0,
+    "median": 140000.0,
+    "p75": 172000.0,
+    "min_val": 103000.0,
     "max_val": 200000.0,
-    "disclosed_count": 23,
-    "disclosure_rate": 0.622,
-    "predicted_excluded": 14,
+    "disclosed_count": 25,
+    "disclosure_rate": 0.61,
+    "predicted_excluded": 16,
     "implausible_dropped": 0,
     "outliers_dropped": 0,
     "hourly_converted": 0
   },
   "skills": [
     {
+      "skill": "Java",
+      "count": 4,
+      "share": 0.098,
+      "posting_ids": [
+        "6000775212",
+        "6000583425",
+        "6000583184",
+        "6000570381"
+      ]
+    },
+    {
       "skill": "AWS",
-      "count": 5,
-      "share": 0.135,
+      "count": 4,
+      "share": 0.098,
       "posting_ids": [
         "6000775212",
         "6000646528",
         "6000583425",
+        "6000570306"
+      ]
+    },
+    {
+      "skill": "Python",
+      "count": 4,
+      "share": 0.098,
+      "posting_ids": [
+        "6000586810",
         "6000570306",
+        "6000567834",
         "6000565021"
       ]
     },
     {
-      "skill": "Java",
-      "count": 3,
-      "share": 0.081,
+      "skill": "Angular",
+      "count": 4,
+      "share": 0.098,
       "posting_ids": [
-        "6000775212",
-        "6000583425",
+        "6000584813",
+        "6000583706",
+        "6000583184",
         "6000570381"
+      ]
+    },
+    {
+      "skill": "React",
+      "count": 4,
+      "share": 0.098,
+      "posting_ids": [
+        "6000584813",
+        "6000583706",
+        "6000570381",
+        "6000570306"
+      ]
+    },
+    {
+      "skill": ".NET",
+      "count": 4,
+      "share": 0.098,
+      "posting_ids": [
+        "6000584813",
+        "6000583706",
+        "6000583274",
+        "6000564321"
       ]
     },
     {
       "skill": "Spring Boot",
       "count": 3,
-      "share": 0.081,
+      "share": 0.073,
       "posting_ids": [
         "6000775212",
         "6000583425",
@@ -109,153 +153,116 @@
       ]
     },
     {
-      "skill": "Python",
-      "count": 3,
-      "share": 0.081,
+      "skill": "C#",
+      "count": 2,
+      "share": 0.049,
       "posting_ids": [
-        "6000586810",
-        "6000570306",
-        "6000565021"
+        "6001163642",
+        "6000583706"
       ]
     },
     {
-      "skill": "Lambda",
+      "skill": "Azure",
       "count": 2,
-      "share": 0.054,
+      "share": 0.049,
       "posting_ids": [
-        "6000775212",
-        "6000583425"
+        "6001163642",
+        "6000584813"
       ]
     },
     {
-      "skill": "ECS",
+      "skill": "TypeScript",
       "count": 2,
-      "share": 0.054,
+      "share": 0.049,
       "posting_ids": [
-        "6000775212",
-        "6000583425"
-      ]
-    },
-    {
-      "skill": "SQS",
-      "count": 2,
-      "share": 0.054,
-      "posting_ids": [
-        "6000775212",
-        "6000583425"
-      ]
-    },
-    {
-      "skill": "S3",
-      "count": 2,
-      "share": 0.054,
-      "posting_ids": [
-        "6000775212",
-        "6000583425"
-      ]
-    },
-    {
-      "skill": "SNS",
-      "count": 2,
-      "share": 0.054,
-      "posting_ids": [
-        "6000775212",
-        "6000583425"
+        "6000658792",
+        "6000583706"
       ]
     },
     {
       "skill": "Terraform",
       "count": 2,
-      "share": 0.054,
+      "share": 0.049,
       "posting_ids": [
         "6000646528",
         "6000586810"
       ]
     },
     {
-      "skill": ".NET",
+      "skill": "Node.js",
       "count": 2,
-      "share": 0.054,
+      "share": 0.049,
       "posting_ids": [
-        "6000583274",
-        "6000564321"
+        "6000586810",
+        "6000583706"
       ]
     },
     {
       "skill": "Azure Functions",
       "count": 2,
-      "share": 0.054,
+      "share": 0.049,
       "posting_ids": [
         "6000583274",
         "6000565298"
       ]
     },
     {
-      "skill": "React",
-      "count": 2,
-      "share": 0.054,
+      "skill": "S3",
+      "count": 1,
+      "share": 0.024,
       "posting_ids": [
-        "6000570381",
-        "6000570306"
+        "6000775212"
       ]
     },
     {
-      "skill": "C#",
+      "skill": "Lambda",
       "count": 1,
-      "share": 0.027,
+      "share": 0.024,
       "posting_ids": [
-        "6001163642"
-      ]
-    },
-    {
-      "skill": "Azure",
-      "count": 1,
-      "share": 0.027,
-      "posting_ids": [
-        "6001163642"
+        "6000775212"
       ]
     }
   ],
-  "skill_coverage": 0.378,
+  "skill_coverage": 0.463,
   "work_mode_shares": {
-    "remote": 0.3,
+    "onsite": 0.2,
     "hybrid": 0.6,
-    "onsite": 0.1
+    "remote": 0.2
   },
   "seniority_shares": {
-    "senior": 0.69,
-    "lead": 0.138,
-    "intern": 0.069,
-    "mid": 0.069,
-    "junior": 0.034
+    "senior": 0.697,
+    "lead": 0.091,
+    "mid": 0.091,
+    "intern": 0.061,
+    "junior": 0.061
   },
   "facts": [
     {
       "id": "market_size",
-      "n_postings": 4089,
+      "n_postings": 4183,
       "agreement": 1.0,
       "confidence": "High",
       "data": {
-        "total_available": 4089,
-        "sampled": 95
+        "total_available": 4183,
+        "sampled": 138
       },
-      "default_text": "About 4,089 postings match this search on Adzuna (95 sampled)."
+      "default_text": "About 4,183 postings match this search on Adzuna (138 sampled)."
     },
     {
       "id": "demand",
-      "n_postings": 95,
-      "agreement": 0.389,
+      "n_postings": 138,
+      "agreement": 0.297,
       "confidence": "Low",
       "data": {
-        "raw_fetched": 100,
-        "unique": 95,
-        "relevant": 37
+        "raw_fetched": 200,
+        "unique": 138,
+        "relevant": 41
       },
-      "default_text": "Found 37 postings relevant out of 95 postings unique listings fetched."
+      "default_text": "Found 41 postings relevant to the role out of 138 unique listings fetched."
     },
     {
       "id": "recency",
-      "n_postings": 37,
+      "n_postings": 41,
       "agreement": 1.0,
       "confidence": "Medium",
       "data": {
@@ -267,7 +274,7 @@
     },
     {
       "id": "employers",
-      "n_postings": 37,
+      "n_postings": 41,
       "agreement": 1.0,
       "confidence": "Medium",
       "data": {
@@ -275,27 +282,27 @@
           {
             "name": "Pinnacle Technical Resources",
             "count": 8,
-            "share": 0.216
+            "share": 0.195
           },
           {
             "name": "Care.com",
             "count": 2,
-            "share": 0.054
+            "share": 0.049
           },
           {
             "name": "Oracle",
             "count": 2,
-            "share": 0.054
+            "share": 0.049
           },
           {
             "name": "HP",
             "count": 1,
-            "share": 0.027
+            "share": 0.024
           },
           {
-            "name": "NCR Voyix",
+            "name": "Workshop Studio",
             "count": 1,
-            "share": 0.027
+            "share": 0.024
           }
         ]
       },
@@ -303,34 +310,35 @@
     },
     {
       "id": "compensation",
-      "n_postings": 23,
-      "agreement": 0.795,
+      "n_postings": 25,
+      "agreement": 0.789,
       "confidence": "Medium",
       "data": {
         "currency": "USD",
-        "p25": 114000,
-        "median": 144000,
-        "p75": 173000,
-        "disclosure_pct": 62
+        "p25": 113000,
+        "median": 140000,
+        "p75": 172000,
+        "disclosed_count": 25,
+        "disclosure_pct": 61
       },
-      "default_text": "Disclosed pay (62% of postings) has a median of 144,000 USD (middle 50%: 114,000-173,000 USD)."
+      "default_text": "Disclosed pay (61% of postings) has a median of 140,000 USD (middle 50%: 113,000-172,000 USD)."
     },
     {
       "id": "skills",
-      "n_postings": 37,
-      "agreement": 0.378,
-      "confidence": "Low",
+      "n_postings": 41,
+      "agreement": 0.463,
+      "confidence": "Medium",
       "data": {
         "top_skills": [
-          "AWS",
           "Java",
-          "Spring Boot",
+          "AWS",
           "Python",
-          "Lambda"
+          "Angular",
+          "React"
         ],
-        "pct_mentioning_skills": 38
+        "pct_mentioning_skills": 46
       },
-      "default_text": "Most-requested skills (38% of postings mention \u22651 tool): AWS, Java, Spring Boot, Python, Lambda."
+      "default_text": "Most-requested skills (46% of postings mention \u22651 tool): Java, AWS, Python, Angular, React."
     }
   ],
   "evidence": {
@@ -342,12 +350,6 @@
         "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001205976",
-        "title": "Software Quality Engineer",
-        "company": "NCR Voyix",
-        "url": "https://www.adzuna.com/land/ad/6001205976?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=3196BD704D653649FFA50A8DE6793F1B1BA1D174"
-      },
-      {
         "id": "6001194946",
         "title": "Principal Software Engineer",
         "company": "Care.com",
@@ -363,7 +365,13 @@
         "id": "6001190820",
         "title": "Software Development Engineer, Workshop Studio",
         "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+      },
+      {
+        "id": "6001163642",
+        "title": "Software Development Engineer III - C# and Azure",
+        "company": "GM Financial",
+        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
       }
     ],
     "demand": [
@@ -374,12 +382,6 @@
         "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001205976",
-        "title": "Software Quality Engineer",
-        "company": "NCR Voyix",
-        "url": "https://www.adzuna.com/land/ad/6001205976?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=3196BD704D653649FFA50A8DE6793F1B1BA1D174"
-      },
-      {
         "id": "6001194946",
         "title": "Principal Software Engineer",
         "company": "Care.com",
@@ -395,7 +397,13 @@
         "id": "6001190820",
         "title": "Software Development Engineer, Workshop Studio",
         "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+      },
+      {
+        "id": "6001163642",
+        "title": "Software Development Engineer III - C# and Azure",
+        "company": "GM Financial",
+        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
       }
     ],
     "recency": [
@@ -406,12 +414,6 @@
         "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001205976",
-        "title": "Software Quality Engineer",
-        "company": "NCR Voyix",
-        "url": "https://www.adzuna.com/land/ad/6001205976?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=3196BD704D653649FFA50A8DE6793F1B1BA1D174"
-      },
-      {
         "id": "6001194946",
         "title": "Principal Software Engineer",
         "company": "Care.com",
@@ -427,7 +429,13 @@
         "id": "6001190820",
         "title": "Software Development Engineer, Workshop Studio",
         "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+      },
+      {
+        "id": "6001163642",
+        "title": "Software Development Engineer III - C# and Azure",
+        "company": "GM Financial",
+        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
       }
     ],
     "employers": [
@@ -438,12 +446,6 @@
         "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001205976",
-        "title": "Software Quality Engineer",
-        "company": "NCR Voyix",
-        "url": "https://www.adzuna.com/land/ad/6001205976?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=3196BD704D653649FFA50A8DE6793F1B1BA1D174"
-      },
-      {
         "id": "6001194946",
         "title": "Principal Software Engineer",
         "company": "Care.com",
@@ -459,7 +461,13 @@
         "id": "6001190820",
         "title": "Software Development Engineer, Workshop Studio",
         "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+      },
+      {
+        "id": "6001163642",
+        "title": "Software Development Engineer III - C# and Azure",
+        "company": "GM Financial",
+        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
       }
     ],
     "compensation": [
@@ -467,7 +475,7 @@
         "id": "6001190820",
         "title": "Software Development Engineer, Workshop Studio",
         "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
       },
       {
         "id": "6001140569",
@@ -491,7 +499,7 @@
         "id": "6000935031",
         "title": "Sr. Software Development Engineer, Agentic AI",
         "company": "Amazon",
-        "url": "https://www.adzuna.com/land/ad/6000935031?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=432A4DE7B4557429B8EC8B24B85150E1E2F8ADB2"
+        "url": "https://www.adzuna.com/land/ad/6000935031?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=432A4DE7B4557429B8EC8B24B85150E1E2F8ADB2"
       }
     ],
     "skills": [
@@ -511,7 +519,7 @@
         "id": "6000695834",
         "title": "Software Engineer 1 (Mainframe/Cobol)",
         "company": "U.S. Bank",
-        "url": "https://www.adzuna.com/land/ad/6000695834?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=A647005451C3B169BC7D77FC304BC46C0EF5C145"
+        "url": "https://www.adzuna.com/land/ad/6000695834?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=A647005451C3B169BC7D77FC304BC46C0EF5C145"
       },
       {
         "id": "6000658792",
@@ -529,6 +537,6 @@
   },
   "outlook": {
     "label": "Competitive",
-    "reason": "Capped due to low evidence (n=37); raw score 6/8 (volume=2/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
+    "reason": "Capped due to low evidence (n=41); raw score 6/8 (volume=2/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
   }
 }
