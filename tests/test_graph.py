@@ -273,3 +273,23 @@ def test_write_brief_suppresses_salary_band_below_5_disclosed(fake, graph) -> No
     )
     assert out["brief"]["recommendations"]["salary_band"] is None
     assert "Suppressed (fewer than 5 postings disclosed pay)" in out["brief_markdown"]
+
+
+def test_suggested_title_respects_seniority_setting(fake, graph) -> None:
+    """write_brief keeps the requested title unless the user specified seniority."""
+    from scout.nodes import write_brief
+
+    base_stats = {
+        "counts": {"relevant": 10, "unique": 10, "raw_fetched": 10, "total_available": 10},
+        "salary": {"currency": "USD", "period": "annual", "disclosed_count": 0, "disclosure_rate": 0.0},
+        "skills": [],
+        "top_titles": [{"title": "Senior Data Analyst", "count": 10}],
+        "facts": [{"id": "demand", "n_postings": 10, "agreement": 1.0, "confidence": "Low", "data": {}, "default_text": "10 postings."}],
+        "evidence": {},
+        "outlook": {"label": "Competitive", "reason": "Score 3/8."},
+    }
+    no_sen = write_brief({"request": {"role": "Data Analyst", "location": "Austin", "country": "us", "seniority": ""}, "stats": base_stats})
+    assert no_sen["brief"]["recommendations"]["suggested_title"] == "Data Analyst"
+
+    with_sen = write_brief({"request": {"role": "Data Analyst", "location": "Austin", "country": "us", "seniority": "Senior"}, "stats": base_stats})
+    assert with_sen["brief"]["recommendations"]["suggested_title"] == "Senior Data Analyst"

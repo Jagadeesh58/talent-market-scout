@@ -604,7 +604,13 @@ def write_brief(state: AgentState) -> dict:
         else None
     )
     top_skills = [str(s.get("skill", "")) for s in stats.get("skills", [])[:10] if s.get("skill")]
-    candidate_titles = [t["title"] for t in stats.get("top_titles", []) if t.get("title")] or [role]
+    requested_seniority = str(req.get("seniority", "")).strip()
+    if requested_seniority:
+        top_title_list = [t["title"] for t in stats.get("top_titles", []) if t.get("title")]
+        seniority_title = role if requested_seniority.lower() in role.lower() else f"{requested_seniority.title()} {role}"
+        candidate_titles = [seniority_title] + [t for t in top_title_list if t != seniority_title]
+    else:
+        candidate_titles = [role]
     outlook_raw = stats.get("outlook", {"label": "Competitive", "reason": "Insufficient data."})
     hiring_outlook = HiringOutlook(label=outlook_raw["label"], reason=outlook_raw["reason"])
 
