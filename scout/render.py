@@ -1,0 +1,77 @@
+"""Markdown renderer for the final MarketBrief."""
+
+from typing import Any
+
+from scout.schemas import MarketBrief
+
+
+def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
+    """Render a MarketBrief model or dict as clean, client-ready Markdown."""
+    data = brief.model_dump() if isinstance(brief, MarketBrief) else brief
+    role = data.get("role", "")
+    location = data.get("location", "") or data.get("country", "").upper()
+    country = str(data.get("country", "")).upper()
+
+    lines: list[str] = [
+        f"# Talent Market Brief: {role} — {location} ({country})",
+        "",
+        "## Summary",
+        data.get("summary", ""),
+        "",
+        "## Hiring Outlook",
+    ]
+
+    outlook = data.get("hiring_outlook", {})
+    lines.append(f"**{outlook.get('label', 'Competitive')}** — {outlook.get('reason', '')}")
+    lines.append("")
+    lines.append("## Key Insights")
+    lines.append("| Insight | Confidence | Postings |")
+    lines.append("|---|---|---|")
+    for ins in data.get("insights", []):
+        text = str(ins.get("text", "")).replace("|", "\\|")
+        lines.append(f"| {text} | {ins.get('confidence', 'Low')} | {ins.get('n_postings', 0)} |")
+
+    rec = data.get("recommendations", {})
+    sal = rec.get("salary_band", {})
+    cur = sal.get("currency", "USD")
+    lines.extend(["", "## Recommendations"])
+    lines.append(f"- **Suggested Job Title**: {rec.get('suggested_title', role)}")
+    if sal.get("median") is not None:
+        lines.append(
+            f"- **Salary Band ({cur}, {sal.get('period', 'annual')})**: "
+            f"Median {sal['median']} (Middle 50%: {sal.get('p25')} – {sal.get('p75')}; "
+            f"disclosed in {sal.get('disclosed_count', 0)} postings, {round(sal.get('disclosure_rate', 0.0) * 100, 1)}%)"
+        )
+    else:
+        lines.append(f"- **Salary Band ({cur}, {sal.get('period', 'annual')})**: Insufficient disclosed pay data")
+    top_skills = rec.get("top_skills", [])
+    lines.append(f"- **Top Skills to Lead With**: {', '.join(top_skills) if top_skills else 'None extracted'}")
+
+    evidence = data.get("evidence", {})
+    lines.extend(["", "## Sample Evidence"])
+    for fact_id, refs in evidence.items():
+        if not refs:
+            continue
+        lines.append(f"### {fact_id.title()}")
+        for ref in refs[:3]:
+            title = ref.get("title", "Posting")
+            company = ref.get("company", "Unknown")
+            url = ref.get("url", "")
+            lines.append(f"- [{title}]({url}) — {company}" if url else f"- {title} — {company}")
+
+    notes = data.get("run_notes", {})
+    lines.extend(["", "## Run Notes"])
+    lines.append(f"- **Postings Fetched**: {notes.get('postings_fetched', 0)}")
+    lines.append(f"- **Postings Analysed**: {notes.get('postings_analysed', 0)}")
+    lines.append(f"- **Broaden Retries Used**: {notes.get('retries_used', 0)}")
+    if notes.get("questions_asked"):
+        lines.append("- **Clarifying Q&A**:")
+        for q, a in zip(notes.get("questions_asked", []), notes.get("answers_given", [])):
+            lines.append(f"  - Q: {q} → A: {a}")
+    if notes.get("assumptions"):
+        lines.append("- **Assumptions**:")
+        for asm in notes["assumptions"]:
+            lines.append(f"  - {asm}")
+
+    lines.extend(["", "---", "Job data source: The Adzuna API (https://www.adzuna.com)", ""])
+    return "\n".join(lines)

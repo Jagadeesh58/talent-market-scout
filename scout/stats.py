@@ -1,0 +1,356 @@
+"""Pure Python statistics engine: every number in the brief is computed here."""
+
+import math
+from collections import Counter
+from typing import Any, Literal
+
+from scout.config import (
+    CONF_HIGH_AGREEMENT,
+    CONF_HIGH_N,
+    CONF_MED_AGREEMENT,
+    CONF_MED_N,
+    get_hourly_threshold,
+)
+from scout.normalize import (
+    age_days,
+    annual_salary,
+    canon_skill,
+    convert,
+    default_currency_for_country,
+    title_relevant,
+)
+
+
+def percentile(sorted_vals: list[float], q: float) -> float | None:
+    """Compute linear-interpolated percentile (0 <= q <= 1) on a sorted list."""
+    n = len(sorted_vals)
+    if n == 0:
+        return None
+    if n == 1:
+        return float(sorted_vals[0])
+    k = (n - 1) * q
+    f = math.floor(k)
+    c = min(f + 1, n - 1)
+    return float(sorted_vals[f] + (sorted_vals[c] - sorted_vals[f]) * (k - f))
+
+
+def round_sig(x: float, sig: int = 3) -> float:
+    """Round a number to `sig` significant figures for clean display."""
+    if x == 0:
+        return 0.0
+    digits = sig - 1 - int(math.floor(math.log10(abs(x))))
+    return round(x, digits)
+
+
+def confidence_for(n: int, agreement: float) -> Literal["High", "Medium", "Low"]:
+    """Assign High / Medium / Low confidence using sample size and agreement thresholds."""
+    if n >= CONF_HIGH_N and agreement >= CONF_HIGH_AGREEMENT:
+        return "High"
+    if n >= CONF_MED_N and agreement >= CONF_MED_AGREEMENT:
+        return "Medium"
+    return "Low"
+
+
+def compute_outlook(
+    relevant: int,
+    share_14d: float,
+    skills_over_35_pct: int,
+    senior_lead_share: float,
+) -> dict[str, str]:
+    """Score market hiring difficulty (0-8) into Favourable / Competitive / Hard to fill."""
+    if relevant < 10:
+        return {
+            "label": "Competitive",
+            "reason": f"Data is too thin ({relevant} relevant postings) to score hiring difficulty reliably.",
+        }
+
+    volume = 0 if relevant < 30 else (1 if relevant < 100 else 2)
+    freshness = 0 if share_14d < 0.40 else (1 if share_14d < 0.70 else 2)
+    skill_stack = 0 if skills_over_35_pct <= 2 else (1 if skills_over_35_pct <= 5 else 2)
+    seniority = 0 if senior_lead_share < 0.25 else (1 if senior_lead_share < 0.50 else 2)
+    total = volume + freshness + skill_stack + seniority
+
+    if total <= 2:
+        label = "Favourable"
+    elif total <= 5:
+        label = "Competitive"
+    else:
+        label = "Hard to fill"
+
+    reason = (
+        f"Score {total}/8 (volume={volume}/2, freshness={freshness}/2, "
+        f"skill_stack={skill_stack}/2, seniority={seniority}/2)."
+    )
+    return {"label": label, "reason": reason}
+
+
+def _to_refs(posts: list[dict[str, Any]], limit: int = 5) -> list[dict[str, str]]:
+    """Build up to `limit` traceable PostingRef dicts."""
+    return [
+        {
+            "id": str(p.get("id", "")),
+            "title": str(p.get("title", "")),
+            "company": str(p.get("company", "")) or "Unknown",
+            "url": str(p.get("url", "")),
+        }
+        for p in posts[:limit]
+    ]
+
+
+def compute_stats(
+    postings: list[dict[str, Any]],
+    extractions: list[dict[str, Any]],
+    *,
+    title_variants: list[str] | None = None,
+    target_currency: str = "USD",
+    n_raw_fetched: int = 0,
+) -> dict[str, Any]:
+    """Compute all market statistics, facts, evidence, and hiring outlook in pure Python."""
+    variants = title_variants or []
+    ext_by_id: dict[str, dict[str, Any]] = {}
+    for item in extractions:
+        pid = str(item.get("id", ""))
+        if pid and pid not in ext_by_id:
+            ext_by_id[pid] = item
+
+    relevant_posts: list[dict[str, Any]] = []
+    for p in postings:
+        pid = str(p.get("id", ""))
+        ext = ext_by_id.get(pid)
+        is_rel = bool(ext.get("relevant", True)) if ext is not None else title_relevant(p.get("title", ""), variants)
+        if is_rel:
+            relevant_posts.append(p)
+
+    n_unique = len(postings)
+    n_rel = len(relevant_posts)
+    raw_count = max(n_raw_fetched, n_unique)
+
+    # Recency
+    ages = sorted(age_days(str(p.get("created", ""))) for p in relevant_posts)
+    med_age = round(percentile(ages, 0.5) or 0.0, 1) if ages else 0.0
+    within_7d = sum(1 for a in ages if a <= 7.0)
+    within_14d = sum(1 for a in ages if a <= 14.0)
+    within_30d = sum(1 for a in ages if a <= 30.0)
+    share_7d = round(within_7d / n_rel, 3) if n_rel else 0.0
+    share_14d = round(within_14d / n_rel, 3) if n_rel else 0.0
+    share_30d = round(within_30d / n_rel, 3) if n_rel else 0.0
+
+    # Employers & Titles
+    emp_counter = Counter(str(p.get("company", "")).strip() for p in relevant_posts if str(p.get("company", "")).strip())
+    top_employers = [
+        {"name": name, "count": cnt, "share": round(cnt / n_rel, 3) if n_rel else 0.0}
+        for name, cnt in emp_counter.most_common(5)
+    ]
+    title_counter = Counter(str(p.get("title", "")).strip() for p in relevant_posts if str(p.get("title", "")).strip())
+    top_titles = [{"title": t, "count": cnt} for t, cnt in title_counter.most_common(5)]
+
+    # Salary normalization (exclude predicted salaries; annualize; convert; drop outliers)
+    predicted_excluded = 0
+    implausible_dropped = 0
+    hourly_converted = 0
+    converted_vals: list[float] = []
+    salary_posts: list[dict[str, Any]] = []
+
+    for p in relevant_posts:
+        s_min = p.get("salary_min")
+        s_max = p.get("salary_max")
+        if s_min is None and s_max is None:
+            continue
+        if p.get("salary_predicted"):
+            predicted_excluded += 1
+            continue
+        local_cur = default_currency_for_country(str(p.get("country", "us")))
+        vals = [float(v) for v in (s_min, s_max) if v is not None and float(v) > 0]
+        if vals and (sum(vals) / len(vals)) < get_hourly_threshold(local_cur):
+            was_hourly = True
+        else:
+            was_hourly = False
+        ann = annual_salary(s_min, s_max, local_cur)
+        if ann is None:
+            implausible_dropped += 1
+            continue
+        if was_hourly:
+            hourly_converted += 1
+        converted_vals.append(convert(ann, local_cur, target_currency))
+        salary_posts.append(p)
+
+    outliers_dropped = 0
+    if len(converted_vals) >= 5:
+        prelim_med = percentile(sorted(converted_vals), 0.5)
+        if prelim_med and prelim_med > 0:
+            filtered = [v for v in converted_vals if (prelim_med / 10.0) <= v <= (prelim_med * 10.0)]
+            outliers_dropped = len(converted_vals) - len(filtered)
+            converted_vals = filtered
+
+    converted_vals.sort()
+    disclosed_count = len(converted_vals)
+    disclosure_rate = round(disclosed_count / n_rel, 3) if n_rel else 0.0
+    p25 = round_sig(percentile(converted_vals, 0.25) or 0.0) if disclosed_count else None
+    med_sal = round_sig(percentile(converted_vals, 0.50) or 0.0) if disclosed_count else None
+    p75 = round_sig(percentile(converted_vals, 0.75) or 0.0) if disclosed_count else None
+    min_sal = round_sig(converted_vals[0]) if disclosed_count else None
+    max_sal = round_sig(converted_vals[-1]) if disclosed_count else None
+
+    # Skills (counted ONCE per posting, canonicalized)
+    skill_counts: Counter[str] = Counter()
+    skill_posting_ids: dict[str, list[str]] = {}
+    posts_with_skills = 0
+    skill_posts_sample: list[dict[str, Any]] = []
+
+    for p in relevant_posts:
+        pid = str(p.get("id", ""))
+        raw_skills = ext_by_id.get(pid, {}).get("skills", [])
+        canon_set = {canon_skill(s) for s in raw_skills if canon_skill(s)}
+        if canon_set:
+            posts_with_skills += 1
+            if len(skill_posts_sample) < 5:
+                skill_posts_sample.append(p)
+        for sk in canon_set:
+            skill_counts[sk] += 1
+            skill_posting_ids.setdefault(sk, []).append(pid)
+
+    skill_coverage = round(posts_with_skills / n_rel, 3) if n_rel else 0.0
+    top_skills = [
+        {
+            "skill": sk,
+            "count": cnt,
+            "share": round(cnt / n_rel, 3) if n_rel else 0.0,
+            "posting_ids": skill_posting_ids[sk][:5],
+        }
+        for sk, cnt in skill_counts.most_common(15)
+    ]
+    skills_over_35_pct = sum(1 for s in top_skills if s["share"] >= 0.35)
+
+    # Work mode & Seniority shares among postings that state them
+    wm_counter: Counter[str] = Counter()
+    sen_counter: Counter[str] = Counter()
+    for p in relevant_posts:
+        pid = str(p.get("id", ""))
+        ext = ext_by_id.get(pid, {})
+        wm = str(ext.get("work_mode", "unknown")).lower()
+        sen = str(ext.get("seniority", "unknown")).lower()
+        if wm != "unknown":
+            wm_counter[wm] += 1
+        if sen != "unknown":
+            sen_counter[sen] += 1
+
+    wm_total = sum(wm_counter.values())
+    sen_total = sum(sen_counter.values())
+    work_mode_shares = {k: round(v / wm_total, 3) for k, v in wm_counter.items()} if wm_total else {}
+    seniority_shares = {k: round(v / sen_total, 3) for k, v in sen_counter.items()} if sen_total else {}
+    senior_lead_share = (
+        (sen_counter.get("senior", 0) + sen_counter.get("lead", 0)) / sen_total if sen_total else 0.0
+    )
+
+    # Confidence & Facts
+    demand_agreement = (n_rel / n_unique) if n_unique else 0.0
+    if med_sal and p25 is not None and p75 is not None and med_sal > 0:
+        sal_agreement = max(0.0, 1.0 - min(1.0, (p75 - p25) / (2.0 * med_sal)))
+    else:
+        sal_agreement = 0.0
+
+    facts: list[dict[str, Any]] = [
+        {
+            "id": "demand",
+            "n_postings": n_unique,
+            "agreement": round(demand_agreement, 3),
+            "confidence": confidence_for(n_unique, demand_agreement),
+            "data": {"raw_fetched": raw_count, "unique": n_unique, "relevant": n_rel},
+            "default_text": f"Found {n_rel} relevant postings out of {n_unique} unique listings fetched.",
+        },
+        {
+            "id": "recency",
+            "n_postings": n_rel,
+            "agreement": 1.0 if n_rel else 0.0,
+            "confidence": confidence_for(n_rel, 1.0 if n_rel else 0.0),
+            "data": {"median_age_days": med_age, "within_7d_pct": round(share_7d * 100, 1), "within_14d_pct": round(share_14d * 100, 1)},
+            "default_text": f"Median posting age is {med_age} days; {round(share_14d * 100, 1)}% were posted in the last 14 days.",
+        },
+        {
+            "id": "employers",
+            "n_postings": n_rel,
+            "agreement": 1.0 if top_employers else 0.0,
+            "confidence": confidence_for(n_rel, 1.0 if top_employers else 0.0),
+            "data": {"top_employers": top_employers},
+            "default_text": (
+                f"Top hiring employers include {', '.join(e['name'] for e in top_employers[:3])}."
+                if top_employers
+                else "No employer breakdown available."
+            ),
+        },
+        {
+            "id": "compensation",
+            "n_postings": disclosed_count,
+            "agreement": round(sal_agreement, 3),
+            "confidence": confidence_for(disclosed_count, sal_agreement),
+            "data": {
+                "currency": target_currency,
+                "p25": p25,
+                "median": med_sal,
+                "p75": p75,
+                "disclosure_pct": round(disclosure_rate * 100, 1),
+            },
+            "default_text": (
+                f"Disclosed pay ({round(disclosure_rate * 100, 1)}% of postings) has a median of "
+                f"{med_sal} {target_currency} (middle 50%: {p25}-{p75} {target_currency})."
+                if disclosed_count
+                else "No real disclosed salary data was available in these postings."
+            ),
+        },
+        {
+            "id": "skills",
+            "n_postings": n_rel,
+            "agreement": skill_coverage,
+            "confidence": confidence_for(n_rel, skill_coverage),
+            "data": {"top_skills": [s["skill"] for s in top_skills[:5]], "coverage_pct": round(skill_coverage * 100, 1)},
+            "default_text": (
+                f"Most-requested skills: {', '.join(s['skill'] for s in top_skills[:5])}."
+                if top_skills
+                else "No recurring technical skills were extracted."
+            ),
+        },
+    ]
+
+    evidence = {
+        "demand": _to_refs(relevant_posts),
+        "recency": _to_refs(relevant_posts),
+        "employers": _to_refs(relevant_posts),
+        "compensation": _to_refs(salary_posts),
+        "skills": _to_refs(skill_posts_sample or relevant_posts),
+    }
+
+    outlook = compute_outlook(n_rel, share_14d, skills_over_35_pct, senior_lead_share)
+
+    return {
+        "counts": {"raw_fetched": raw_count, "unique": n_unique, "relevant": n_rel},
+        "recency": {
+            "median_age_days": med_age,
+            "within_7d_share": share_7d,
+            "within_14d_share": share_14d,
+            "within_30d_share": share_30d,
+        },
+        "top_employers": top_employers,
+        "top_titles": top_titles,
+        "salary": {
+            "currency": target_currency,
+            "period": "annual",
+            "p25": p25,
+            "median": med_sal,
+            "p75": p75,
+            "min_val": min_sal,
+            "max_val": max_sal,
+            "disclosed_count": disclosed_count,
+            "disclosure_rate": disclosure_rate,
+            "predicted_excluded": predicted_excluded,
+            "implausible_dropped": implausible_dropped,
+            "outliers_dropped": outliers_dropped,
+            "hourly_converted": hourly_converted,
+        },
+        "skills": top_skills,
+        "skill_coverage": skill_coverage,
+        "work_mode_shares": work_mode_shares,
+        "seniority_shares": seniority_shares,
+        "facts": facts,
+        "evidence": evidence,
+        "outlook": outlook,
+    }
