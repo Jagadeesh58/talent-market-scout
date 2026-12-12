@@ -120,7 +120,8 @@ def compute_stats(
     for p in postings:
         pid = str(p.get("id", ""))
         ext = ext_by_id.get(pid)
-        is_rel = bool(ext.get("relevant", True)) if ext is not None else title_relevant(p.get("title", ""), variants)
+        llm_rel = bool(ext.get("relevant", True)) if ext is not None else True
+        is_rel = llm_rel and (title_relevant(p.get("title", ""), variants) if variants else True)
         if is_rel:
             relevant_posts.append(p)
 

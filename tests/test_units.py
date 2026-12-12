@@ -196,3 +196,20 @@ def test_market_size_fact_and_outlook_volume() -> None:
     assert ms_fact["data"]["total_available"] == 250
     assert "250" in ms_fact["default_text"]
     assert "volume=2/2" in st["outlook"]["reason"]
+
+
+def test_relevance_requires_both_llm_and_title_relevant() -> None:
+    """A posting counts as relevant only when both LLM relevant=True and title_relevant() hold."""
+    postings = [
+        {"id": "1", "title": "Data Analyst", "company": "A", "created": "2026-12-10T00:00:00Z", "country": "us"},
+        {"id": "2", "title": "Marketing Coordinator", "company": "B", "created": "2026-12-10T00:00:00Z", "country": "us"},
+        {"id": "3", "title": "Senior Data Analyst", "company": "C", "created": "2026-12-10T00:00:00Z", "country": "us"},
+    ]
+    extractions = [
+        {"id": "1", "relevant": True, "skills": []},
+        {"id": "2", "relevant": True, "skills": []},   # LLM says True, title_relevant is False -> excluded
+        {"id": "3", "relevant": False, "skills": []},  # LLM says False, title_relevant is True -> excluded
+    ]
+    st = compute_stats(postings, extractions, title_variants=["Data Analyst"])
+    assert st["counts"]["relevant"] == 1
+    assert st["top_employers"] == [{"name": "A", "count": 1, "share": 1.0}]
