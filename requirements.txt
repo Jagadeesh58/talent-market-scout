@@ -1,0 +1,8 @@
+langgraph
+langchain
+langchain-core
+langchain-google-genai
+httpx
+pydantic>=2.0
+python-dotenv
+pytest

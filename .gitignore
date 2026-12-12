@@ -1,0 +1,15 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.pdf
+output/
+.DS_Store
+
+# Local study notes (kept off public repo)
+AGENTS.md
+docs/PROGRESS.md
+docs/DAY1_EXPLAINED.md
+docs/GLOSSARY.md
+docs/INTERVIEW_QA.md
