@@ -1,0 +1,688 @@
+"""Graph nodes and routing functions for Talent Market Scout."""
+
+import json
+import re
+from typing import Any, TypedDict
+
+from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
+from langgraph.types import Send, interrupt
+
+from scout import config
+from scout.config import (
+    MAX_ANALYSED,
+    MAX_BROADEN_RETRIES,
+    MAX_CLARIFY_ROUNDS,
+    MAX_TOOL_ROUNDS,
+    MIN_RELEVANT_POSTINGS,
+)
+from scout.llm import get_llm, structured_chain, throttle
+from scout.normalize import (
+    dedupe,
+    default_currency_for_country,
+    guess_seniority,
+    guess_work_mode,
+    scan_skills,
+    strip_seniority,
+    title_relevant,
+)
+from scout.prompts import BATCH_SYSTEM, BRIEF_SYSTEM, FETCH_SYSTEM, INTAKE_SYSTEM, PLAN_SYSTEM
+from scout.render import render_markdown
+from scout.schemas import (
+    BatchExtraction,
+    BriefNarrative,
+    HiringOutlook,
+    HiringRequest,
+    Insight,
+    IntakeAssessment,
+    MarketBrief,
+    PostingExtraction,
+    PostingRef,
+    Recommendations,
+    RunNotes,
+    SalaryBand,
+    SearchPlan,
+)
+from scout.state import AgentState
+from scout.stats import compute_stats
+from scout.tools import build_search_tool
+
+_VAGUE_ANSWERS = {"", "idk", "any", "no preference", "whatever", "not sure"}
+
+
+class BatchInput(TypedDict):
+    """Input payload sent to each parallel analyse_batch branch."""
+
+    role: str
+    title_variants: list[str]
+    batch: list[dict]
+    batch_no: int
+    n_batches: int
+
+
+def route_after_intake(state: AgentState) -> str:
+    """Route to 'clarify' if ambiguous and rounds remain, else 'plan_search'."""
+    if state.get("needs_clarification") and state.get("clarification_rounds", 0) < MAX_CLARIFY_ROUNDS:
+        return "clarify"
+    return "plan_search"
+
+
+def route_after_plan(state: AgentState) -> str:
+    """Route to 'approve_plan' if plan approval is enabled, else 'fetch_postings'."""
+    if state.get("require_plan_approval"):
+        return "approve_plan"
+    return "fetch_postings"
+
+
+def route_after_fetch(state: AgentState) -> str:
+    """Route to 'broaden_search' if postings are too few and retries remain."""
+    if (
+        not state.get("api_failed", False)
+        and state.get("n_title_relevant", 0) < MIN_RELEVANT_POSTINGS
+        and state.get("retry_count", 0) < MAX_BROADEN_RETRIES
+    ):
+        return "broaden_search"
+    return "prepare_analysis"
+
+
+def fan_out(state: AgentState) -> list[Send] | str:
+    """Split postings into parallel analyse_batch Send branches, or skip to compute_stats."""
+    posts = state.get("postings", [])
+    if not posts:
+        return "compute_stats"
+    role = state.get("request", {}).get("role", "")
+    title_variants = state.get("search_plan", {}).get("title_variants", [role] if role else [])
+    chunks = [posts[i : i + config.BATCH_SIZE] for i in range(0, len(posts), config.BATCH_SIZE)]
+    return [
+        Send(
+            "analyse_batch",
+            {
+                "role": role,
+                "title_variants": title_variants,
+                "batch": chunk,
+                "batch_no": idx + 1,
+                "n_batches": len(chunks),
+            },
+        )
+        for idx, chunk in enumerate(chunks)
+    ]
+
+
+# --- Stub nodes (replaced by real implementations in Phases 5-8) ---
+
+
+def _parse_answers(resume_value: Any, questions: list[str]) -> list[str]:
+    """Normalize human resume payload (list, dict, or str) into answers aligned with questions."""
+    if isinstance(resume_value, list):
+        return [str(resume_value[i]).strip() if i < len(resume_value) else "" for i in range(len(questions))]
+    if isinstance(resume_value, dict):
+        return [str(resume_value.get(q, "")).strip() for q in questions]
+    if isinstance(resume_value, str):
+        parts = [p.strip() for p in resume_value.split("|")] if len(questions) > 1 else [resume_value.strip()]
+        return [parts[i] if i < len(parts) else "" for i in range(len(questions))]
+    return [str(resume_value).strip() for _ in questions]
+
+
+def intake(state: AgentState) -> dict:
+    """Validate the hiring request and ask 1-3 clarifying questions only if truly ambiguous."""
+    raw = state.get("raw_request", {})
+    req = HiringRequest(
+        role=str(raw.get("role", "")).strip(),
+        location=str(raw.get("location", "")).strip(),
+        country=str(raw.get("country", "us")).strip() or "us",
+        seniority=str(raw.get("seniority", "")).strip(),
+        work_mode=str(raw.get("work_mode", "any")).strip() or "any",
+        currency=str(raw.get("currency", "")).strip(),
+    )
+
+    missing_questions: list[str] = []
+    if not req.role:
+        missing_questions.append("What job title or role are you hiring for?")
+    if not req.location:
+        missing_questions.append("Which city, state, or country is this role in?")
+    if missing_questions:
+        return {
+            "request": req.model_dump(),
+            "needs_clarification": True,
+            "questions": missing_questions,
+            "clarification_rounds": state.get("clarification_rounds", 0),
+            "run_notes": ["intake: missing role or location; asking fixed question(s)"],
+        }
+
+    try:
+        assessment: IntakeAssessment = structured_chain(IntakeAssessment).invoke(
+            [
+                SystemMessage(content=INTAKE_SYSTEM),
+                HumanMessage(content=json.dumps({"request": req.model_dump(), "qa_log": state.get("qa_log", [])})),
+            ]
+        )
+        questions = assessment.questions[:3] if not assessment.is_clear else []
+        return {
+            "request": assessment.request.model_dump(),
+            "needs_clarification": not assessment.is_clear and bool(questions),
+            "questions": questions,
+            "clarification_rounds": state.get("clarification_rounds", 0),
+            "assumptions": assessment.assumptions,
+            "run_notes": [f"intake: clear={assessment.is_clear}"],
+        }
+    except Exception as exc:
+        return {
+            "request": req.model_dump(),
+            "needs_clarification": False,
+            "questions": [],
+            "clarification_rounds": state.get("clarification_rounds", 0),
+            "run_notes": [f"intake: LLM failed ({exc}); proceeding with typed request"],
+        }
+
+
+def clarify(state: AgentState) -> dict:
+    """Pause for human clarification via interrupt(), then re-assess the request."""
+    questions = state.get("questions", [])
+    rounds = state.get("clarification_rounds", 0) + 1
+    resume_value = interrupt({"type": "clarify", "round": rounds, "questions": questions})
+
+    answers = _parse_answers(resume_value, questions)
+    new_qa = [{"round": rounds, "question": q, "answer": a} for q, a in zip(questions, answers)]
+    all_qa = state.get("qa_log", []) + new_qa
+
+    assumptions: list[str] = []
+    for q, a in zip(questions, answers):
+        if a.lower() in _VAGUE_ANSWERS:
+            assumptions.append(f"Clarify round {rounds}: vague answer '{a or 'blank'}' for '{q}'.")
+
+    req_dict = dict(state.get("request", {}))
+    try:
+        assessment: IntakeAssessment = structured_chain(IntakeAssessment).invoke(
+            [
+                SystemMessage(content=INTAKE_SYSTEM),
+                HumanMessage(content=json.dumps({"request": req_dict, "qa_log": all_qa})),
+            ]
+        )
+        req_dict = assessment.request.model_dump()
+        needs_more = not assessment.is_clear and bool(assessment.questions)
+        next_questions = assessment.questions[:3] if needs_more else []
+        assumptions.extend(assessment.assumptions)
+        note = f"clarify round {rounds}: clear={not needs_more}"
+    except Exception as exc:
+        needs_more = False
+        next_questions = []
+        note = f"clarify round {rounds}: LLM failed ({exc}); proceeding with available info"
+
+    if rounds >= MAX_CLARIFY_ROUNDS and needs_more:
+        needs_more = False
+        next_questions = []
+        assumptions.append("Reached maximum clarification rounds; proceeding with best available interpretation.")
+
+    return {
+        "request": req_dict,
+        "needs_clarification": needs_more,
+        "questions": next_questions,
+        "clarification_rounds": rounds,
+        "qa_log": new_qa,
+        "assumptions": assumptions,
+        "run_notes": [note],
+    }
+
+
+def plan_search(state: AgentState) -> dict:
+    """Draft a SearchPlan via LLM, falling back to a default plan on failure."""
+    req = state.get("request", {})
+    role = str(req.get("role", "Data Analyst")).strip() or "Data Analyst"
+    location = str(req.get("location", "")).strip()
+    country = str(req.get("country", "us")).strip().lower() or "us"
+
+    try:
+        plan: SearchPlan = structured_chain(SearchPlan).invoke(
+            [
+                SystemMessage(content=PLAN_SYSTEM),
+                HumanMessage(content=json.dumps({"request": req})),
+            ]
+        )
+        plan_dict = plan.model_dump()
+        note = f"plan_search: {len(plan.title_variants)} variants, target={plan.target_postings}"
+    except Exception as exc:
+        plan_dict = SearchPlan(
+            title_variants=[role],
+            location=location,
+            country=country,
+            max_days_old=30,
+            target_postings=100,
+            rationale="Default fallback search plan.",
+        ).model_dump()
+        note = f"plan_search: LLM failed ({exc}); using default plan"
+
+    return {"search_plan": plan_dict, "run_notes": [note]}
+
+
+def approve_plan(state: AgentState) -> dict:
+    """Stub approve_plan node (reserved for Day 2)."""
+    return {"run_notes": ["[stub] approve_plan"]}
+
+
+def fetch_postings(state: AgentState) -> dict:
+    """Let the model drive search_jobs tool calls, deduplicate, and count title-relevant hits."""
+    plan = state.get("search_plan", {})
+    variants = plan.get("title_variants") or [state.get("request", {}).get("role", "")]
+    target = int(plan.get("target_postings", 100))
+    use_mock = bool(state.get("use_mock_jobs", False))
+
+    tool = build_search_tool(mock=use_mock)
+    model = get_llm().bind_tools([tool])
+
+    messages: list[Any] = [
+        SystemMessage(content=FETCH_SYSTEM),
+        HumanMessage(content=json.dumps({"search_plan": plan})),
+    ]
+
+    newly_fetched: list[dict[str, Any]] = []
+    had_error = False
+
+    for _ in range(MAX_TOOL_ROUNDS):
+        throttle()
+        try:
+            ai_msg = model.invoke(messages)
+        except Exception as exc:
+            had_error = True
+            messages.append(SystemMessage(content=f"Model call failed: {exc}"))
+            break
+        messages.append(ai_msg)
+        tool_calls = getattr(ai_msg, "tool_calls", None) or []
+        if not tool_calls:
+            break
+
+        for tc in tool_calls:
+            tc_id = str(tc.get("id", "call"))
+            try:
+                tm = tool.invoke(
+                    {
+                        "name": tc.get("name", "search_jobs"),
+                        "args": tc.get("args", {}),
+                        "id": tc_id,
+                        "type": "tool_call",
+                    }
+                )
+            except Exception as exc:
+                had_error = True
+                tm = ToolMessage(
+                    content=json.dumps({"error": str(exc), "retryable": False}),
+                    tool_call_id=tc_id,
+                    status="error",
+                )
+            messages.append(tm)
+            artifact = getattr(tm, "artifact", None) or []
+            if artifact:
+                newly_fetched.extend(artifact)
+            else:
+                try:
+                    info = json.loads(str(tm.content))
+                    if "error" in info:
+                        had_error = True
+                except Exception:
+                    pass
+
+        if len(newly_fetched) >= target:
+            break
+
+    # Deterministic fallback if model returned no tool calls and no error blocked us
+    if not newly_fetched and not had_error:
+        for variant in variants[:2]:
+            try:
+                tm = tool.invoke(
+                    {
+                        "name": "search_jobs",
+                        "args": {
+                            "what": variant,
+                            "where": plan.get("location", ""),
+                            "country": plan.get("country", "us"),
+                            "page": 1,
+                            "max_days_old": int(plan.get("max_days_old", 30)),
+                        },
+                        "id": f"fallback_{variant}",
+                        "type": "tool_call",
+                    }
+                )
+                artifact = getattr(tm, "artifact", None) or []
+                if artifact:
+                    newly_fetched.extend(artifact)
+                elif "error" in str(tm.content):
+                    had_error = True
+            except Exception:
+                had_error = True
+
+    combined = list(state.get("postings", [])) + newly_fetched
+    unique_posts, removed = dedupe(combined)
+    n_relevant = sum(1 for p in unique_posts if title_relevant(p.get("title", ""), variants))
+    api_failed = had_error and len(unique_posts) == 0
+    n_raw = state.get("n_raw_fetched", 0) + len(newly_fetched)
+
+    return {
+        "postings": unique_posts,
+        "n_raw_fetched": n_raw,
+        "n_title_relevant": n_relevant,
+        "api_failed": api_failed,
+        "run_notes": [
+            f"fetch_postings: fetched={len(newly_fetched)}, unique={len(unique_posts)}, "
+            f"deduped={removed}, title_relevant={n_relevant}, api_failed={api_failed}"
+        ],
+    }
+
+
+def broaden_search(state: AgentState) -> dict:
+    """Broaden the search plan (round 1: dates + seniority-free titles; round 2: whole country)."""
+    plan = dict(state.get("search_plan", {}))
+    round_num = state.get("retry_count", 0) + 1
+    old_days = int(plan.get("max_days_old", 30))
+    variants = list(plan.get("title_variants", []))
+
+    if round_num == 1:
+        plan["max_days_old"] = min(90, max(old_days * 2, 60))
+        stripped = [strip_seniority(v) for v in variants if strip_seniority(v)]
+        for s in stripped:
+            if s not in variants:
+                variants.append(s)
+        plan["title_variants"] = variants
+        change = f"round 1: max_days_old={plan['max_days_old']}, variants={variants}"
+    else:
+        plan["location"] = ""
+        plan["max_days_old"] = min(180, max(old_days * 2, 90))
+        change = f"round 2: widened location to whole country ({plan.get('country', 'us')}), max_days_old={plan['max_days_old']}"
+
+    return {
+        "search_plan": plan,
+        "retry_count": round_num,
+        "assumptions": [f"Broadened search ({change}) due to low initial posting count."],
+        "run_notes": [f"broaden_search: {change}"],
+    }
+
+
+def prepare_analysis(state: AgentState) -> dict:
+    """Sort postings newest-first, cap at MAX_ANALYSED, and log data caveats."""
+    posts = sorted(state.get("postings", []), key=lambda p: str(p.get("created", "")), reverse=True)
+    notes: list[str] = []
+    assumptions: list[str] = []
+
+    if len(posts) > MAX_ANALYSED:
+        notes.append(f"prepare_analysis: capped {len(posts)} postings to MAX_ANALYSED={MAX_ANALYSED}")
+        posts = posts[:MAX_ANALYSED]
+
+    if state.get("api_failed"):
+        notes.append("prepare_analysis: jobs API failed; proceeding with 0 postings")
+        assumptions.append("Jobs API was unavailable; brief reflects missing data.")
+    elif state.get("n_title_relevant", 0) < MIN_RELEVANT_POSTINGS:
+        notes.append(
+            f"prepare_analysis: thin data ({state.get('n_title_relevant', 0)} relevant postings after "
+            f"{state.get('retry_count', 0)} broaden retries)"
+        )
+        assumptions.append(
+            f"Only {state.get('n_title_relevant', 0)} title-relevant postings found after broadening; insights are directional."
+        )
+    else:
+        notes.append(f"prepare_analysis: prepared {len(posts)} postings for batch analysis")
+
+    return {"postings": posts, "assumptions": assumptions, "run_notes": notes}
+
+
+def _fallback_extraction(p: dict[str, Any], variants: list[str]) -> dict[str, Any]:
+    """Deterministic keyword/title fallback for a single posting."""
+    title = str(p.get("title", ""))
+    desc = str(p.get("description", ""))
+    return PostingExtraction(
+        id=str(p.get("id", "")),
+        relevant=title_relevant(title, variants),
+        skills=scan_skills(f"{title} {desc}"),
+        seniority=guess_seniority(title, desc),
+        work_mode=guess_work_mode(title, desc, str(p.get("location", ""))),
+    ).model_dump()
+
+
+def analyse_batch(input: BatchInput) -> dict:
+    """Analyse one batch of postings via LLM, dropping hallucinated ids and filling skipped ones."""
+    batch = input["batch"]
+    variants = input["title_variants"]
+    valid_ids = {str(p.get("id", "")) for p in batch if str(p.get("id", ""))}
+    compact_batch = [
+        {
+            "id": str(p.get("id", "")),
+            "title": p.get("title", ""),
+            "location": p.get("location", ""),
+            "description": p.get("description", ""),
+        }
+        for p in batch
+    ]
+
+    extracted_by_id: dict[str, dict[str, Any]] = {}
+    dropped_hallucinated = 0
+    used_fallback = False
+
+    try:
+        res: BatchExtraction = structured_chain(BatchExtraction).invoke(
+            [
+                SystemMessage(content=BATCH_SYSTEM),
+                HumanMessage(
+                    content=json.dumps(
+                        {"role": input["role"], "title_variants": variants, "postings": compact_batch}
+                    )
+                ),
+            ]
+        )
+        for item in res.items:
+            if item.id not in valid_ids:
+                dropped_hallucinated += 1
+                continue
+            if item.id not in extracted_by_id:
+                extracted_by_id[item.id] = item.model_dump()
+    except Exception as exc:
+        used_fallback = True
+        note_err = f"batch {input['batch_no']}/{input['n_batches']}: LLM failed ({exc}); used keyword fallback"
+    else:
+        note_err = ""
+
+    filled_fallback = 0
+    results: list[dict[str, Any]] = []
+    for p in batch:
+        pid = str(p.get("id", ""))
+        if pid in extracted_by_id:
+            results.append(extracted_by_id[pid])
+        else:
+            filled_fallback += 1
+            results.append(_fallback_extraction(p, variants))
+
+    note = (
+        note_err
+        if used_fallback
+        else f"analyse_batch {input['batch_no']}/{input['n_batches']}: ok={len(extracted_by_id)}, "
+        f"dropped_hallucinated={dropped_hallucinated}, filled_fallback={filled_fallback}"
+    )
+    return {"batch_results": results, "run_notes": [note]}
+
+
+def stats_node(state: AgentState) -> dict:
+    """Compute all market statistics in pure Python from postings and batch_results."""
+    req = state.get("request", {})
+    country = str(req.get("country", "us")).lower() or "us"
+    target_currency = str(req.get("currency", "")).strip().upper() or default_currency_for_country(country)
+    variants = state.get("search_plan", {}).get("title_variants") or [req.get("role", "")]
+
+    computed = compute_stats(
+        state.get("postings", []),
+        state.get("batch_results", []),
+        title_variants=variants,
+        target_currency=target_currency,
+        n_raw_fetched=state.get("n_raw_fetched", 0),
+    )
+    return {
+        "stats": computed,
+        "run_notes": [
+            f"compute_stats: relevant={computed['counts']['relevant']}, "
+            f"disclosed_pay={computed['salary']['disclosed_count']}, "
+            f"outlook={computed['outlook']['label']}"
+        ],
+    }
+
+
+_NUM_RE = re.compile(r"\d+(?:\.\d+)?")
+
+
+def _extract_numbers(text: str) -> list[float]:
+    """Extract numbers from text after stripping thousands-separator commas."""
+    no_commas = re.sub(r"(?<=\d),(?=\d)", "", text)
+    return [round(float(m), 2) for m in _NUM_RE.findall(no_commas)]
+
+
+def _numbers_allowed(text: str, allowed: set[float]) -> bool:
+    """Return True if every number > 10 in text exists in `allowed`."""
+    for val in _extract_numbers(text):
+        if val > 10.0 and val not in allowed:
+            return False
+    return True
+
+
+def write_brief(state: AgentState) -> dict:
+    """Generate the structured MarketBrief (with number guard) and Markdown rendering."""
+    req = state.get("request", {})
+    role = str(req.get("role", "Target Role")).strip() or "Target Role"
+    location = str(req.get("location", "")).strip()
+    country = str(req.get("country", "us")).strip().lower() or "us"
+    stats = state.get("stats", {})
+    facts: list[dict[str, Any]] = stats.get("facts", [])
+    relevant_count = int(stats.get("counts", {}).get("relevant", 0))
+
+    qa_log = state.get("qa_log", [])
+    questions_asked = [str(item.get("question", "")) for item in qa_log]
+    answers_given = [str(item.get("answer", "")) for item in qa_log]
+    assumptions = list(state.get("assumptions", []))
+    notes_log = list(state.get("run_notes", []))
+    new_notes: list[str] = []
+
+    sal_data = stats.get("salary", {})
+    salary_band = SalaryBand(
+        currency=str(sal_data.get("currency", default_currency_for_country(country))),
+        period=str(sal_data.get("period", "annual")),
+        p25=sal_data.get("p25"),
+        median=sal_data.get("median"),
+        p75=sal_data.get("p75"),
+        min_val=sal_data.get("min_val"),
+        max_val=sal_data.get("max_val"),
+        disclosed_count=int(sal_data.get("disclosed_count", 0)),
+        disclosure_rate=float(sal_data.get("disclosure_rate", 0.0)),
+    )
+    top_skills = [str(s.get("skill", "")) for s in stats.get("skills", [])[:10] if s.get("skill")]
+    candidate_titles = [t["title"] for t in stats.get("top_titles", []) if t.get("title")] or [role]
+    outlook_raw = stats.get("outlook", {"label": "Competitive", "reason": "Insufficient data."})
+    hiring_outlook = HiringOutlook(label=outlook_raw["label"], reason=outlook_raw["reason"])
+
+    if relevant_count == 0:
+        summary = (
+            f"No usable postings were found for {role} in {location or country.upper()}. "
+            f"Check API connectivity or broaden the role title and location before launching the campaign."
+        )
+        insights = [
+            Insight(
+                id=str(f.get("id", "demand")),
+                text=str(f.get("default_text", "No relevant postings found.")),
+                confidence="Low",
+                n_postings=0,
+            )
+            for f in facts
+        ]
+        suggested_title = role
+        notes_log.append("write_brief: 0 relevant postings; produced honest empty-data brief without LLM call")
+    else:
+        allowed_nums = set(_extract_numbers(json.dumps(facts)))
+        template_summary = (
+            f"Analysis of {relevant_count} relevant {role} postings in {location or country.upper()} "
+            f"shows a {hiring_outlook.label.lower()} hiring market."
+        )
+        narrative_by_id: dict[str, str] = {}
+        summary = template_summary
+        suggested_title = candidate_titles[0]
+
+        try:
+            narrative: BriefNarrative = structured_chain(BriefNarrative).invoke(
+                [
+                    SystemMessage(content=BRIEF_SYSTEM),
+                    HumanMessage(
+                        content=json.dumps(
+                            {
+                                "role": role,
+                                "location": location or country.upper(),
+                                "candidate_titles": candidate_titles,
+                                "facts": facts,
+                                "assumptions": assumptions,
+                            }
+                        )
+                    ),
+                ]
+            )
+            if _numbers_allowed(narrative.summary, allowed_nums):
+                summary = narrative.summary
+            else:
+                msg = "write_brief: number guard replaced summary containing unverified number"
+                notes_log.append(msg)
+                new_notes.append(msg)
+
+            if narrative.suggested_title in candidate_titles:
+                suggested_title = narrative.suggested_title
+
+            for item in narrative.insights:
+                narrative_by_id[item.id] = item.text
+        except Exception as exc:
+            msg = f"write_brief: LLM failed ({exc}); used deterministic template text"
+            notes_log.append(msg)
+            new_notes.append(msg)
+
+        insights = []
+        for f in facts:
+            fid = str(f.get("id", ""))
+            default_txt = str(f.get("default_text", ""))
+            txt = narrative_by_id.get(fid, default_txt)
+            if not txt or not _numbers_allowed(txt, allowed_nums):
+                if fid in narrative_by_id:
+                    msg = f"write_brief: number guard replaced '{fid}' insight with default_text"
+                    notes_log.append(msg)
+                    new_notes.append(msg)
+                txt = default_txt
+            insights.append(
+                Insight(
+                    id=fid,
+                    text=txt,
+                    confidence=f.get("confidence", "Low"),
+                    n_postings=int(f.get("n_postings", 0)),
+                )
+            )
+
+    raw_evidence = stats.get("evidence", {})
+    evidence_models: dict[str, list[PostingRef]] = {
+        k: [PostingRef(**ref) for ref in refs] for k, refs in raw_evidence.items()
+    }
+
+    brief_model = MarketBrief(
+        role=role,
+        location=location,
+        country=country,
+        summary=summary,
+        insights=insights,
+        recommendations=Recommendations(
+            suggested_title=suggested_title,
+            salary_band=salary_band,
+            top_skills=top_skills,
+        ),
+        hiring_outlook=hiring_outlook,
+        run_notes=RunNotes(
+            questions_asked=questions_asked,
+            answers_given=answers_given,
+            postings_fetched=int(state.get("n_raw_fetched", 0)),
+            postings_analysed=len(state.get("postings", [])),
+            retries_used=int(state.get("retry_count", 0)),
+            assumptions=assumptions,
+            logs=notes_log,
+        ),
+        evidence=evidence_models,
+    )
+    brief_dict = brief_model.model_dump()
+    md = render_markdown(brief_model)
+    new_notes.append("write_brief: generated MarketBrief and Markdown")
+    return {
+        "brief": brief_dict,
+        "brief_markdown": md,
+        "run_notes": new_notes,
+    }
