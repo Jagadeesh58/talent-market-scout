@@ -64,9 +64,10 @@ def compute_outlook(
 ) -> dict[str, str]:
     """Score market hiring difficulty (0-6) into Favourable / Competitive / Hard to fill."""
     if relevant < 10:
+        skill_suffix = " (insufficient skill data)." if insufficient_skill_data else "."
         return {
             "label": "Competitive",
-            "reason": f"Low evidence (n={relevant}): data is too thin to score hiring difficulty reliably.",
+            "reason": f"Low evidence (n={relevant}): data is too thin to score hiring difficulty reliably{skill_suffix}",
         }
 
     vol_count = total_available if (total_available is not None and total_available > 0) else relevant

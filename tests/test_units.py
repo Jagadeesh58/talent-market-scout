@@ -709,6 +709,19 @@ def test_market_size_shown_as_unverified_context_without_confidence_tag() -> Non
     assert table_lines == []
 
 
+def test_insufficient_skill_data_note_appears_on_every_applicable_outlook() -> None:
+    """Every outlook reason includes 'insufficient skill data' when <10 postings have skills, including n<10."""
+    thin_n = compute_outlook(5, 0.5, 0, 0.2, total_available=20, low_evidence=True, insufficient_skill_data=True)
+    assert "insufficient skill data" in thin_n["reason"].lower()
+
+    med_n = compute_outlook(20, 0.5, 0, 0.2, total_available=50, low_evidence=True, insufficient_skill_data=True)
+    assert "insufficient skill data" in med_n["reason"].lower()
+
+    high_n = compute_outlook(60, 0.5, 0, 0.2, total_available=200, low_evidence=False, insufficient_skill_data=True)
+    assert "insufficient skill data" in high_n["reason"].lower()
+
+
+
 
 
 
