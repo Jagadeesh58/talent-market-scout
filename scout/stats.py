@@ -57,12 +57,13 @@ def compute_outlook(
     skills_over_35_pct: int,
     senior_lead_share: float,
     total_available: int | None = None,
+    low_evidence: bool = False,
 ) -> dict[str, str]:
     """Score market hiring difficulty (0-8) into Favourable / Competitive / Hard to fill."""
     if relevant < 10:
         return {
             "label": "Competitive",
-            "reason": f"Data is too thin ({relevant} relevant postings) to score hiring difficulty reliably.",
+            "reason": f"Low evidence (n={relevant}): data is too thin to score hiring difficulty reliably.",
         }
 
     vol_count = total_available if (total_available is not None and total_available > 0) else relevant
@@ -79,10 +80,18 @@ def compute_outlook(
     else:
         label = "Hard to fill"
 
-    reason = (
-        f"Score {total}/8 (volume={volume}/2, freshness={freshness}/2, "
-        f"skill_stack={skill_stack}/2, seniority={seniority}/2)."
-    )
+    if low_evidence:
+        if label == "Hard to fill":
+            label = "Competitive"
+        reason = (
+            f"Capped due to low evidence (n={relevant}); raw score {total}/8 "
+            f"(volume={volume}/2, freshness={freshness}/2, skill_stack={skill_stack}/2, seniority={seniority}/2)."
+        )
+    else:
+        reason = (
+            f"Score {total}/8 (volume={volume}/2, freshness={freshness}/2, "
+            f"skill_stack={skill_stack}/2, seniority={seniority}/2)."
+        )
     return {"label": label, "reason": reason}
 
 
@@ -341,12 +350,17 @@ def compute_stats(
         "skills": _to_refs(skill_posts_sample or relevant_posts),
     }
 
+    relevant_share = (n_rel / n_unique) if n_unique else 0.0
+    est_relevant_market = round(total_available * relevant_share) if total_available > 0 else n_rel
+    low_evidence = confidence_for(n_rel, relevant_share) == "Low"
+
     outlook = compute_outlook(
         n_rel,
         share_14d,
         skills_over_35_pct,
         senior_lead_share,
-        total_available=total_available,
+        total_available=est_relevant_market,
+        low_evidence=low_evidence,
     )
 
     return {

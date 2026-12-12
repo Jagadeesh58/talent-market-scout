@@ -291,3 +291,20 @@ def test_gitattributes_and_readme_date_sampling_limitation() -> None:
     assert "* text=auto" in (root / ".gitattributes").read_text(encoding="utf-8")
     readme = (root / "README.md").read_text(encoding="utf-8").lower()
     assert "date-sorted sampling" in readme and "sort_by=date" in readme
+
+
+def test_outlook_estimated_relevant_market_and_low_evidence_cap() -> None:
+    """Outlook uses total_available * relevant_share for volume and caps Low evidence at Competitive."""
+    # 15 relevant out of 30 unique (50% share) * 100 total_available = 50 -> volume=1/2 (not 2/2)
+    posts = [
+        {"id": str(i), "title": "Data Analyst" if i < 15 else "Nurse", "company": f"C{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
+        for i in range(30)
+    ]
+    exts = [{"id": str(i), "relevant": i < 15, "skills": [], "seniority": "senior", "work_mode": "remote"} for i in range(30)]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"], total_available=100)
+    assert "volume=1/2" in st["outlook"]["reason"]
+
+    # Low evidence (n=12 < 15) caps Hard to fill -> Competitive with "low evidence (n=12)"
+    capped = compute_outlook(12, 0.9, 6, 0.8, total_available=500, low_evidence=True)
+    assert capped["label"] == "Competitive"
+    assert "low evidence (n=12)" in capped["reason"].lower()
