@@ -721,8 +721,15 @@ def test_insufficient_skill_data_note_appears_on_every_applicable_outlook() -> N
     assert "insufficient skill data" in high_n["reason"].lower()
 
 
+def test_readme_documents_sampling_and_skill_snippet_limitations() -> None:
+    """README Known Limitations explicitly describes date-sorted sampling and skill-snippet truncation."""
+    from pathlib import Path
+
+    readme = Path(__file__).resolve().parent.parent / "README.md"
+    text = readme.read_text(encoding="utf-8").lower()
+    assert "## known limitations" in text
+    assert "unverified" in text and "search-match" in text
+    assert "insufficient skill data" in text and "snippet" in text
 
 
-
-
-
+def te

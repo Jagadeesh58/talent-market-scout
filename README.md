@@ -10,7 +10,7 @@ A human-in-the-loop AI agent built with **LangGraph**, **LangChain**, and **Stre
   2. `approve_plan`: optional pause (`--approve-plan` / UI toggle) to review or edit `SearchPlan` before any jobs API call.
 - **Cross-Run Long-Term Memory (`InMemoryStore`)**: remembers each user's explicit currency preference across separate runs.
 - **Adaptive Fetch & Broaden Loop**: model-driven `@tool("search_jobs")` with `content_and_artifact`, adaptive multi-page fetching (up to 50 relevant postings or 5 pages, capped at 12 calls/run), and ≤2 broaden retries.
-- **Parallel `Send` Batching & Python Stats**: splits large posting sets into chunks of 50, merges via `operator.add`, computes percentiles, canonical skills, confidence tags, and 0–8 hiring outlook in Python, and blocks invented numbers >10 with a Number Guard.
+- **Parallel `Send` Batching & Python Stats**: splits large posting sets into chunks of 50, merges via `operator.add`, computes percentiles, canonical skills, confidence tags, and 0–6 hiring outlook in Python, and blocks invented numbers >10 with a Number Guard.
 - **Streamlit Web UI & Hosted Safety**: per-run demo mode (`use_mock_jobs`), input validation, constant-time `APP_PASSCODE` check, thread-safe `RunLimiter`, and `st.secrets` support.
 - **Offline Golden Evaluation Harness**: 10 golden cases + 10 brief invariants (`scripts/run_evals.py`), run automatically in CI.
 
@@ -114,10 +114,10 @@ See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step instructions to deploy to 
 3. **Demo vs. Live mode**: Demo mode uses deterministic `FakeLLM` and synthetic `mock_search` data; real market insights require live API keys.
 4. **In-memory rate limiter**: `RunLimiter` counters reset on server restart.
 5. **No user authentication**: Anyone can type any `User ID` in the sidebar (memory is convenience-only, not private auth).
-6. **Date-sorted sampling**: Postings are fetched with `sort_by=date` (newest first, capped at 300), reflecting recent active listings rather than a random historical sample.
+6. **Date-sorted sampling & unverified search-match counts**: Postings are fetched with `sort_by=date` (newest first, capped at `300`), so recency reflects only the newest sampled slice rather than a random historical sample, and Adzuna's `total_available` is an unverified raw search-match count rather than verified open roles.
 7. **Demand, not supply**: Job posting APIs measure employer demand (openings), not candidate supply.
 8. **Untrusted posting text**: External job descriptions could attempt prompt injection; mitigated by prompt instructions, Pydantic structured output, `safe_link()`, no `unsafe_allow_html`, and the Python number guard, though not eliminated.
-9. **Short Adzuna snippets**: Adzuna search snippets truncate long descriptions, so some niche skills may be missed.
+9. **Short Adzuna snippets & sparse skill extraction**: Adzuna search results return truncated description snippets (`<= 700` chars normalized), so technical skills listed deeper in full job ads (or in non-tech roles) are often omitted, triggering `insufficient skill data` when fewer than `10` postings yield extractable skills.
 10. **Static FX table**: Currency conversion uses a fixed `FX_TO_USD` lookup in `scout/config.py`.
 
 ---
