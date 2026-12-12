@@ -45,3 +45,14 @@ Always run Python from the virtual environment (`-m` runs scripts as modules so 
 - Free Gemini keys allow a limited number of requests per minute.
 - `scout/config.py` defaults to `LLM_MIN_INTERVAL_SECONDS=2.0` and `MAX_CONCURRENCY=2` to stay under free-tier limits.
 - If you still see `429` errors, increase `LLM_MIN_INTERVAL_SECONDS=4.0` in `.env` and re-run.
+
+## 5. Day 2 Live Checks
+1. **Run the 8-case live quality pass** (outputs saved to `output/quality/<slug>/`, ignored by Git):
+   ```powershell
+   .venv\Scripts\python.exe -m scripts.verify_live --cases
+   ```
+2. **Test the second HITL pause (`--approve-plan`) live**:
+   ```powershell
+   .venv\Scripts\python.exe -m scout.cli --role "Data Analyst" --location Bangalore --approve-plan --out output/live_plan
+   ```
+3. **Record your findings** in `docs/QUALITY_PASS.md` by opening 2 evidence links per brief and verifying the numbers match.
