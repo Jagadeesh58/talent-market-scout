@@ -281,7 +281,11 @@ def main() -> None:
 
             st.markdown("#### Key Insights")
             insights = brief.get("insights", [])
-            if insights:
+            market_ins = next((i for i in insights if i.get("id") == "market_size"), None)
+            if market_ins and market_ins.get("text"):
+                st.caption(f"**Market context (unverified):** {market_ins['text']}")
+            table_insights = [i for i in insights if i.get("id") != "market_size"]
+            if table_insights:
                 st.table(
                     [
                         {
@@ -289,7 +293,7 @@ def main() -> None:
                             "Confidence": i.get("confidence", "Low"),
                             "Postings": i.get("n_postings", 0),
                         }
-                        for i in insights
+                        for i in table_insights
                     ]
                 )
 

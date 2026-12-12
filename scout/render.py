@@ -48,9 +48,16 @@ def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
     lines.append(f"**{outlook.get('label', 'Competitive')}** — {outlook.get('reason', '')}")
     lines.append("")
     lines.append("## Key Insights")
+    all_insights = data.get("insights", [])
+    market_ins = next((ins for ins in all_insights if ins.get("id") == "market_size"), None)
+    if market_ins and market_ins.get("text"):
+        lines.append(f"> **Market context (unverified):** {market_ins['text']}")
+        lines.append("")
     lines.append("| Insight | Confidence | Postings |")
     lines.append("|---|---|---|")
-    for ins in data.get("insights", []):
+    for ins in all_insights:
+        if ins.get("id") == "market_size":
+            continue
         text = str(ins.get("text", "")).replace("|", "\\|")
         lines.append(f"| {text} | {ins.get('confidence', 'Low')} | {ins.get('n_postings', 0)} |")
 

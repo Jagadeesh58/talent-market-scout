@@ -673,6 +673,43 @@ def test_recency_labelled_newest_sampled_capped_medium_and_outlook_excludes_fres
     assert "/6" in st["outlook"]["reason"]
 
 
+def test_market_size_shown_as_unverified_context_without_confidence_tag() -> None:
+    """Markdown renders market_size as an unverified context line without a confidence tag."""
+    from scout.render import render_markdown
+    from scout.schemas import HiringOutlook, Insight, MarketBrief, Recommendations, RunNotes
+
+    brief = MarketBrief(
+        role="Data Analyst",
+        location="Austin",
+        country="us",
+        summary="Test.",
+        insights=[
+            Insight(
+                id="market_size",
+                text="Adzuna reports about 500 search matches (unverified; 60 unique listings sampled).",
+                confidence="Medium",
+                n_postings=500,
+            ),
+            Insight(
+                id="demand",
+                text="Found 30 postings relevant to the role out of 60 unique listings fetched.",
+                confidence="Medium",
+                n_postings=60,
+            ),
+        ],
+        recommendations=Recommendations(suggested_title="Data Analyst", top_skills=[]),
+        hiring_outlook=HiringOutlook(label="Competitive", reason="Score 3/6."),
+        run_notes=RunNotes(total_available=500),
+    )
+    md = render_markdown(brief)
+    assert "unverified" in md.lower()
+    assert "500 search matches" in md.lower()
+    # Ensure market_size row does not appear in the confidence table with Medium/High/Low
+    table_lines = [ln for ln in md.splitlines() if ln.startswith("|") and "500 search matches" in ln.lower()]
+    assert table_lines == []
+
+
+
 
 
 
