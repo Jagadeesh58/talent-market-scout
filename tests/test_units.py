@@ -366,3 +366,16 @@ def test_wording_singular_whole_pct_and_plain_evidence_headings() -> None:
     md = render_markdown(brief)
     assert "### Market size" in md and "### Market_Size" not in md
     assert "100%" in md and "100.0%" not in md
+
+
+def test_outlook_prints_capped_only_when_downgraded() -> None:
+    """'Capped' appears only when Hard to fill is downgraded; otherwise 'low evidence (n=...)'."""
+    not_downgraded = compute_outlook(20, 0.5, 3, 0.3, total_available=50, low_evidence=True)
+    assert not_downgraded["label"] == "Competitive"
+    assert "capped" not in not_downgraded["reason"].lower()
+    assert "low evidence (n=20)" in not_downgraded["reason"].lower()
+
+    downgraded = compute_outlook(20, 0.9, 6, 0.8, total_available=500, low_evidence=True)
+    assert downgraded["label"] == "Competitive"
+    assert "capped" in downgraded["reason"].lower()
+    assert "low evidence (n=20)" in downgraded["reason"].lower()

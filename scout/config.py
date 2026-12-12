@@ -31,6 +31,10 @@ CONF_HIGH_AGREEMENT: float = 0.70
 CONF_MED_N: int = 15
 CONF_MED_AGREEMENT: float = 0.40
 
+# Low-evidence threshold for capping Hiring Outlook
+OUTLOOK_LOW_EVIDENCE_N: int = CONF_MED_N
+OUTLOOK_LOW_EVIDENCE_AGREEMENT: float = CONF_MED_AGREEMENT
+
 # Salary normalization constants
 HOURS_PER_YEAR: int = 2080
 HOURLY_THRESHOLD: dict[str, float] = {"INR": 2000.0}

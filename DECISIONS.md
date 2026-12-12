@@ -22,3 +22,4 @@
 | Country code | Set in Python: typed `--country`, then whole-word location keyword, then LLM | A wrong country silently searches the wrong job market, so it is not left to the model. |
 | Tool-model outage | Search the planned titles directly from Python | A model failure is not a jobs API failure; the run should still collect real postings. |
 | Model names | `gemini-3.5-flash-lite`, fallback `gemini-3.8-flash` | `gemini-2.5-flash` is deprecated and redirected since 1 December 2026. |
+| Outlook low-evidence threshold | `OUTLOOK_LOW_EVIDENCE_N = 15`, `OUTLOOK_LOW_EVIDENCE_AGREEMENT = 0.40` | Caps `Hard to fill` at `Competitive` when relevant count or sample relevance is thin; non-downgraded ratings still note `low evidence (n=...)`. |

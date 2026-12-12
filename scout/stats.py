@@ -9,6 +9,8 @@ from scout.config import (
     CONF_HIGH_N,
     CONF_MED_AGREEMENT,
     CONF_MED_N,
+    OUTLOOK_LOW_EVIDENCE_AGREEMENT,
+    OUTLOOK_LOW_EVIDENCE_N,
     get_hourly_threshold,
 )
 from scout.normalize import (
@@ -84,10 +86,15 @@ def compute_outlook(
     if low_evidence:
         if label == "Hard to fill":
             label = "Competitive"
-        reason = (
-            f"Capped due to low evidence (n={relevant}); raw score {total}/8 "
-            f"(volume={volume}/2, freshness={freshness}/2, skill_stack={skill_stack}/2, seniority={seniority}/2)."
-        )
+            reason = (
+                f"Capped due to low evidence (n={relevant}); raw score {total}/8 "
+                f"(volume={volume}/2, freshness={freshness}/2, skill_stack={skill_stack}/2, seniority={seniority}/2)."
+            )
+        else:
+            reason = (
+                f"Score {total}/8 — low evidence (n={relevant}) "
+                f"(volume={volume}/2, freshness={freshness}/2, skill_stack={skill_stack}/2, seniority={seniority}/2)."
+            )
     else:
         reason = (
             f"Score {total}/8 (volume={volume}/2, freshness={freshness}/2, "
@@ -364,7 +371,10 @@ def compute_stats(
 
     relevant_share = (n_rel / n_unique) if n_unique else 0.0
     est_relevant_market = round(total_available * relevant_share) if total_available > 0 else n_rel
-    low_evidence = confidence_for(n_rel, relevant_share) == "Low"
+    low_evidence = (
+        n_rel < OUTLOOK_LOW_EVIDENCE_N
+        or relevant_share < OUTLOOK_LOW_EVIDENCE_AGREEMENT
+    )
 
     outlook = compute_outlook(
         n_rel,
