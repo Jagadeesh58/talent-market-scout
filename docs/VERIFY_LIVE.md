@@ -33,7 +33,7 @@ Always run Python from the virtual environment (`-m` runs scripts as modules so 
    .venv\Scripts\python.exe -m scripts.check_llm
    ```
    - **Good output**: `LLM OK! Response: READY`.
-   - **Bad output (`404 Model not found`)**: Your `LLM_MODEL` name in `.env` may need updating (for example `gemini-2.5-flash` or `gemini-2.0-flash`). Update `LLM_MODEL` and `FALLBACK_LLM_MODEL` in `.env` without editing Python code.
+   - **Bad output (`404 Model not found`)**: Your `LLM_MODEL` name in `.env` may need updating (for example `gemini-3.5-flash-lite` or `gemini-3.8-flash`). Update `LLM_MODEL` and `FALLBACK_LLM_MODEL` in `.env` without editing Python code.
 
 3. **Generate the Two Required Sample Runs**:
    ```powershell

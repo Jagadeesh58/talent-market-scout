@@ -19,3 +19,6 @@
 | Tool return format | `response_format="content_and_artifact"` | Keeps 150+ raw posting descriptions out of the LLM context window while Python retains full data. |
 | Free-tier concurrency | `MAX_CONCURRENCY = 2`, `LLM_MIN_INTERVAL_SECONDS = 2.0` | Prevents parallel `Send` branches from triggering Gemini free-tier per-minute 429 rate limits. |
 | Max retries | `MAX_CLARIFY_ROUNDS = 2`, `MAX_BROADEN_RETRIES = 2`, `MAX_TOOL_ROUNDS = 5` | Guarantees the agent always terminates cleanly even on vague inputs or sparse markets. |
+| Country code | Set in Python: typed `--country`, then whole-word location keyword, then LLM | A wrong country silently searches the wrong job market, so it is not left to the model. |
+| Tool-model outage | Search the planned titles directly from Python | A model failure is not a jobs API failure; the run should still collect real postings. |
+| Model names | `gemini-3.5-flash-lite`, fallback `gemini-3.8-flash` | `gemini-2.5-flash` is deprecated and redirected since 1 December 2026. |

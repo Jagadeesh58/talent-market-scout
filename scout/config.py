@@ -7,8 +7,8 @@ load_dotenv()
 
 # LLM settings (read from environment; never hardcode model names elsewhere)
 LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "google_genai")
-LLM_MODEL: str = os.getenv("LLM_MODEL", "gemini-2.5-flash")
-FALLBACK_LLM_MODEL: str = os.getenv("FALLBACK_LLM_MODEL", "gemini-2.5-flash-lite")
+LLM_MODEL: str = os.getenv("LLM_MODEL", "gemini-3.5-flash-lite")
+FALLBACK_LLM_MODEL: str = os.getenv("FALLBACK_LLM_MODEL", "gemini-3.8-flash")
 LLM_TEMPERATURE: float = float(os.getenv("LLM_TEMPERATURE", "0"))
 
 # Free-tier safety & agent loop limits

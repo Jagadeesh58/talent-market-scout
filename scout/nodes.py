@@ -20,6 +20,7 @@ from scout.normalize import (
     dedupe,
     default_currency_for_country,
     guess_seniority,
+    guess_country,
     guess_work_mode,
     scan_skills,
     strip_seniority,
@@ -122,6 +123,13 @@ def _parse_answers(resume_value: Any, questions: list[str]) -> list[str]:
     return [str(resume_value).strip() for _ in questions]
 
 
+def _fix_country(request: dict, raw: dict) -> dict:
+    """Set the country in Python: what the user typed wins, then the location keyword, then the LLM."""
+    typed = str(raw.get("country", "")).strip().lower()
+    country = typed or guess_country(request.get("location", ""), request.get("country", "us"))
+    return {**request, "country": country}
+
+
 def intake(state: AgentState) -> dict:
     """Validate the hiring request and ask 1-3 clarifying questions only if truly ambiguous."""
     raw = state.get("raw_request", {})
@@ -141,7 +149,7 @@ def intake(state: AgentState) -> dict:
         missing_questions.append("Which city, state, or country is this role in?")
     if missing_questions:
         return {
-            "request": req.model_dump(),
+            "request": _fix_country(req.model_dump(), raw),
             "needs_clarification": True,
             "questions": missing_questions,
             "clarification_rounds": state.get("clarification_rounds", 0),
@@ -157,7 +165,7 @@ def intake(state: AgentState) -> dict:
         )
         questions = assessment.questions[:3] if not assessment.is_clear else []
         return {
-            "request": assessment.request.model_dump(),
+            "request": _fix_country(assessment.request.model_dump(), raw),
             "needs_clarification": not assessment.is_clear and bool(questions),
             "questions": questions,
             "clarification_rounds": state.get("clarification_rounds", 0),
@@ -166,7 +174,7 @@ def intake(state: AgentState) -> dict:
         }
     except Exception as exc:
         return {
-            "request": req.model_dump(),
+            "request": _fix_country(req.model_dump(), raw),
             "needs_clarification": False,
             "questions": [],
             "clarification_rounds": state.get("clarification_rounds", 0),
@@ -213,7 +221,7 @@ def clarify(state: AgentState) -> dict:
         assumptions.append("Reached maximum clarification rounds; proceeding with best available interpretation.")
 
     return {
-        "request": req_dict,
+        "request": _fix_country(req_dict, state.get("raw_request", {})),
         "needs_clarification": needs_more,
         "questions": next_questions,
         "clarification_rounds": rounds,
@@ -237,7 +245,7 @@ def plan_search(state: AgentState) -> dict:
                 HumanMessage(content=json.dumps({"request": req})),
             ]
         )
-        plan_dict = plan.model_dump()
+        plan_dict = {**plan.model_dump(), "country": country}  # country is a fact, not an LLM choice
         note = f"plan_search: {len(plan.title_variants)} variants, target={plan.target_postings}"
     except Exception as exc:
         plan_dict = SearchPlan(
@@ -274,15 +282,16 @@ def fetch_postings(state: AgentState) -> dict:
     ]
 
     newly_fetched: list[dict[str, Any]] = []
-    had_error = False
+    had_error = False  # True only when the JOBS API or tool failed
+    model_notes: list[str] = []
 
     for _ in range(MAX_TOOL_ROUNDS):
         throttle()
         try:
             ai_msg = model.invoke(messages)
         except Exception as exc:
-            had_error = True
-            messages.append(SystemMessage(content=f"Model call failed: {exc}"))
+            # A model outage is not a jobs API outage: fall through to the Python search below.
+            model_notes.append(f"fetch_postings: tool-calling model failed ({exc}); using planned titles")
             break
         messages.append(ai_msg)
         tool_calls = getattr(ai_msg, "tool_calls", None) or []
@@ -295,7 +304,7 @@ def fetch_postings(state: AgentState) -> dict:
                 tm = tool.invoke(
                     {
                         "name": tc.get("name", "search_jobs"),
-                        "args": tc.get("args", {}),
+                        "args": {**tc.get("args", {}), "country": plan.get("country", "us")},
                         "id": tc_id,
                         "type": "tool_call",
                     }
@@ -322,7 +331,7 @@ def fetch_postings(state: AgentState) -> dict:
         if len(newly_fetched) >= target:
             break
 
-    # Deterministic fallback if model returned no tool calls and no error blocked us
+    # Deterministic fallback if nothing was fetched and the jobs API itself has not failed
     if not newly_fetched and not had_error:
         for variant in variants[:2]:
             try:
@@ -360,6 +369,7 @@ def fetch_postings(state: AgentState) -> dict:
         "n_title_relevant": n_relevant,
         "api_failed": api_failed,
         "run_notes": [
+            *model_notes,
             f"fetch_postings: fetched={len(newly_fetched)}, unique={len(unique_posts)}, "
             f"deduped={removed}, title_relevant={n_relevant}, api_failed={api_failed}"
         ],

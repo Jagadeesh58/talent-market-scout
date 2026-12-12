@@ -258,7 +258,7 @@ def guess_country(location: str, default: str = "us") -> str:
     """Guess Adzuna country code from location text."""
     loc = location.lower()
     for kw, code in _COUNTRY_KEYWORDS.items():
-        if kw in loc:
+        if re.search(rf"(?<![a-z]){re.escape(kw)}(?![a-z])", loc):
             return code
     return default.lower() or "us"
 

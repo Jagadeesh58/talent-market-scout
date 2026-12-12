@@ -15,6 +15,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Talent Market Scout — LangGraph hiring market analyst")
     parser.add_argument("--role", required=True, help="Target job role (e.g. 'Data Analyst')")
     parser.add_argument("--location", required=True, help="Target location (e.g. 'Bangalore' or 'Texas')")
+    parser.add_argument("--country", default="", help="Optional two-letter country code (e.g. in, us, gb)")
     parser.add_argument("--seniority", default="", help="Optional seniority (e.g. 'Senior')")
     parser.add_argument("--work-mode", default="any", help="Optional work mode: remote, hybrid, onsite, any")
     parser.add_argument("--currency", default="", help="Optional target currency (e.g. USD, INR, GBP)")
@@ -34,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     raw_request = {
         "role": args.role,
         "location": args.location,
+        "country": args.country,
         "seniority": args.seniority,
         "work_mode": args.work_mode,
         "currency": args.currency,
