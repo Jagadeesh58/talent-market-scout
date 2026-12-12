@@ -1,76 +1,76 @@
 {
   "counts": {
     "raw_fetched": 200,
-    "unique": 138,
-    "relevant": 41,
-    "total_available": 4183
+    "unique": 155,
+    "relevant": 72,
+    "total_available": 4117
   },
   "recency": {
-    "median_age_days": 0.5,
+    "median_age_days": 0.4,
     "within_7d_share": 1.0,
     "within_14d_share": 1.0,
     "within_30d_share": 1.0
   },
   "top_employers": [
     {
-      "name": "Pinnacle Technical Resources",
-      "count": 8,
-      "share": 0.195
-    },
-    {
-      "name": "Care.com",
-      "count": 2,
-      "share": 0.049
-    },
-    {
       "name": "Oracle",
-      "count": 2,
-      "share": 0.049
+      "count": 7,
+      "share": 0.097
     },
     {
-      "name": "HP",
-      "count": 1,
-      "share": 0.024
+      "name": "Deloitte",
+      "count": 6,
+      "share": 0.083
     },
     {
-      "name": "Workshop Studio",
-      "count": 1,
-      "share": 0.024
+      "name": "Cisco",
+      "count": 5,
+      "share": 0.069
+    },
+    {
+      "name": "Pinnacle Technical Resources",
+      "count": 5,
+      "share": 0.069
+    },
+    {
+      "name": "Capital One",
+      "count": 4,
+      "share": 0.056
     }
   ],
   "top_titles": [
     {
-      "title": "Senior Software Engineer",
+      "title": "Mobile Developer - Project Software Engineer III",
+      "count": 5
+    },
+    {
+      "title": "Senior Full Stack Software Engineer",
+      "count": 4
+    },
+    {
+      "title": "Software Engineer Full Stack / Backend I (Full Time) - United States",
       "count": 3
     },
     {
-      "title": "Principal Software Engineer",
+      "title": "Senior Software Engineer, Core Infrastructure",
       "count": 2
     },
     {
-      "title": "Senior Audio Software Development Engineer",
-      "count": 1
-    },
-    {
-      "title": "Software Development Engineer, Workshop Studio",
-      "count": 1
-    },
-    {
-      "title": "Software Development Engineer III - C# and Azure",
-      "count": 1
+      "title": "Senior Software Engineer - Confluent, Product Security Access Management",
+      "count": 2
     }
   ],
   "salary": {
     "currency": "USD",
     "period": "annual",
-    "p25": 113000.0,
-    "median": 140000.0,
-    "p75": 172000.0,
+    "p25": 136000.0,
+    "median": 142000.0,
+    "p75": 169000.0,
     "min_val": 103000.0,
-    "max_val": 200000.0,
-    "disclosed_count": 25,
-    "disclosure_rate": 0.61,
-    "predicted_excluded": 16,
+    "max_val": 198000.0,
+    "disclosed_count": 28,
+    "disclosure_rate": 0.389,
+    "predicted_excluded": 44,
     "implausible_dropped": 0,
     "outliers_dropped": 0,
     "hourly_converted": 0
@@ -78,465 +78,390 @@
   "skills": [
     {
       "skill": "Java",
-      "count": 4,
-      "share": 0.098,
+      "count": 7,
+      "share": 0.097,
       "posting_ids": [
-        "6000775212",
-        "6000583425",
-        "6000583184",
+        "6001444797",
+        "6001431123",
+        "6001431117",
+        "6001429735",
         "6000570381"
-      ]
-    },
-    {
-      "skill": "AWS",
-      "count": 4,
-      "share": 0.098,
-      "posting_ids": [
-        "6000775212",
-        "6000646528",
-        "6000583425",
-        "6000570306"
-      ]
-    },
-    {
-      "skill": "Python",
-      "count": 4,
-      "share": 0.098,
-      "posting_ids": [
-        "6000586810",
-        "6000570306",
-        "6000567834",
-        "6000565021"
-      ]
-    },
-    {
-      "skill": "Angular",
-      "count": 4,
-      "share": 0.098,
-      "posting_ids": [
-        "6000584813",
-        "6000583706",
-        "6000583184",
-        "6000570381"
-      ]
-    },
-    {
-      "skill": "React",
-      "count": 4,
-      "share": 0.098,
-      "posting_ids": [
-        "6000584813",
-        "6000583706",
-        "6000570381",
-        "6000570306"
       ]
     },
     {
       "skill": ".NET",
-      "count": 4,
-      "share": 0.098,
+      "count": 7,
+      "share": 0.097,
       "posting_ids": [
-        "6000584813",
-        "6000583706",
+        "6001431962",
         "6000583274",
-        "6000564321"
-      ]
-    },
-    {
-      "skill": "Spring Boot",
-      "count": 3,
-      "share": 0.073,
-      "posting_ids": [
-        "6000775212",
-        "6000583425",
-        "6000570381"
-      ]
-    },
-    {
-      "skill": "C#",
-      "count": 2,
-      "share": 0.049,
-      "posting_ids": [
-        "6001163642",
-        "6000583706"
-      ]
-    },
-    {
-      "skill": "Azure",
-      "count": 2,
-      "share": 0.049,
-      "posting_ids": [
-        "6001163642",
-        "6000584813"
+        "6000564321",
+        "6000451682",
+        "6000451685"
       ]
     },
     {
       "skill": "TypeScript",
-      "count": 2,
-      "share": 0.049,
+      "count": 7,
+      "share": 0.097,
       "posting_ids": [
-        "6000658792",
-        "6000583706"
+        "6001419854",
+        "6001330260",
+        "6000767078",
+        "6000451682",
+        "6000451685"
       ]
     },
     {
-      "skill": "Terraform",
-      "count": 2,
-      "share": 0.049,
+      "skill": "AWS",
+      "count": 7,
+      "share": 0.097,
       "posting_ids": [
-        "6000646528",
-        "6000586810"
+        "6001190820",
+        "6000570306",
+        "6000564047",
+        "6000451682",
+        "6000451685"
+      ]
+    },
+    {
+      "skill": "React",
+      "count": 6,
+      "share": 0.083,
+      "posting_ids": [
+        "6001443450",
+        "6000767078",
+        "6000570381",
+        "6000570306",
+        "6000301951"
+      ]
+    },
+    {
+      "skill": "Python",
+      "count": 5,
+      "share": 0.069,
+      "posting_ids": [
+        "6001444797",
+        "6001330260",
+        "6000570306",
+        "6000567834",
+        "5998797723"
+      ]
+    },
+    {
+      "skill": "C#",
+      "count": 5,
+      "share": 0.069,
+      "posting_ids": [
+        "6001163642",
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678"
+      ]
+    },
+    {
+      "skill": "Vue.js",
+      "count": 4,
+      "share": 0.056,
+      "posting_ids": [
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678"
+      ]
+    },
+    {
+      "skill": "SQL Server",
+      "count": 4,
+      "share": 0.056,
+      "posting_ids": [
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678"
       ]
     },
     {
       "skill": "Node.js",
       "count": 2,
-      "share": 0.049,
+      "share": 0.028,
       "posting_ids": [
-        "6000586810",
-        "6000583706"
+        "6001443450",
+        "6001419854"
       ]
     },
     {
-      "skill": "Azure Functions",
+      "skill": "React JS",
       "count": 2,
-      "share": 0.049,
+      "share": 0.028,
       "posting_ids": [
-        "6000583274",
-        "6000565298"
+        "6001431123",
+        "6001431117"
       ]
     },
     {
-      "skill": "S3",
-      "count": 1,
-      "share": 0.024,
+      "skill": "Spring Reactive",
+      "count": 2,
+      "share": 0.028,
       "posting_ids": [
-        "6000775212"
+        "6001431123",
+        "6001431117"
       ]
     },
     {
-      "skill": "Lambda",
-      "count": 1,
-      "share": 0.024,
+      "skill": "RESTful APIs",
+      "count": 2,
+      "share": 0.028,
       "posting_ids": [
-        "6000775212"
+        "6001431123",
+        "6001431117"
+      ]
+    },
+    {
+      "skill": "Spring Boot",
+      "count": 2,
+      "share": 0.028,
+      "posting_ids": [
+        "6000570381",
+        "6000301951"
+      ]
+    },
+    {
+      "skill": "SQL",
+      "count": 2,
+      "share": 0.028,
+      "posting_ids": [
+        "6000567834",
+        "6000301951"
       ]
     }
   ],
-  "skill_coverage": 0.463,
+  "skill_coverage": 0.361,
   "work_mode_shares": {
-    "onsite": 0.2,
-    "hybrid": 0.6,
-    "remote": 0.2
+    "onsite": 0.125,
+    "hybrid": 0.25,
+    "remote": 0.625
   },
   "seniority_shares": {
-    "senior": 0.697,
-    "lead": 0.091,
-    "mid": 0.091,
-    "intern": 0.061,
-    "junior": 0.061
+    "lead": 0.125,
+    "senior": 0.547,
+    "mid": 0.156,
+    "junior": 0.141,
+    "executive": 0.031
   },
   "facts": [
     {
       "id": "market_size",
-      "n_postings": 4183,
-      "agreement": 1.0,
-      "confidence": "High",
+      "n_postings": 4117,
+      "agreement": 0.465,
+      "confidence": "Medium",
       "data": {
-        "total_available": 4183,
-        "sampled": 138
+        "total_available": 4117,
+        "sampled": 155
       },
-      "default_text": "About 4,183 postings match this search on Adzuna (138 sampled)."
+      "default_text": "Adzuna reports about 4,117 search matches (unverified; 155 unique listings sampled)."
     },
     {
       "id": "demand",
-      "n_postings": 138,
-      "agreement": 0.297,
-      "confidence": "Low",
+      "n_postings": 155,
+      "agreement": 0.465,
+      "confidence": "Medium",
       "data": {
         "raw_fetched": 200,
-        "unique": 138,
-        "relevant": 41
+        "unique": 155,
+        "relevant": 72
       },
-      "default_text": "Found 41 postings relevant to the role out of 138 unique listings fetched."
+      "default_text": "Found 72 postings relevant to the role out of 155 unique listings fetched."
     },
     {
       "id": "recency",
-      "n_postings": 41,
+      "n_postings": 72,
       "agreement": 1.0,
-      "confidence": "Medium",
+      "confidence": "High",
       "data": {
-        "median_age_days": 0.5,
+        "median_age_days": 0.4,
         "within_7d_pct": 100,
         "within_14d_pct": 100
       },
-      "default_text": "Median posting age is 0.5 days; 100% were posted in the last 14 days."
+      "default_text": "Median posting age is 0.4 days; 100% were posted in the last 14 days."
     },
     {
       "id": "employers",
-      "n_postings": 41,
+      "n_postings": 72,
       "agreement": 1.0,
-      "confidence": "Medium",
+      "confidence": "High",
       "data": {
         "top_employers": [
           {
-            "name": "Pinnacle Technical Resources",
-            "count": 8,
-            "share": 0.195
-          },
-          {
-            "name": "Care.com",
-            "count": 2,
-            "share": 0.049
-          },
-          {
             "name": "Oracle",
-            "count": 2,
-            "share": 0.049
+            "count": 7,
+            "share": 0.097
           },
           {
-            "name": "HP",
-            "count": 1,
-            "share": 0.024
+            "name": "Deloitte",
+            "count": 6,
+            "share": 0.083
           },
           {
-            "name": "Workshop Studio",
-            "count": 1,
-            "share": 0.024
+            "name": "Cisco",
+            "count": 5,
+            "share": 0.069
+          },
+          {
+            "name": "Pinnacle Technical Resources",
+            "count": 5,
+            "share": 0.069
+          },
+          {
+            "name": "Capital One",
+            "count": 4,
+            "share": 0.056
           }
         ]
       },
-      "default_text": "Top hiring employers include Pinnacle Technical Resources, Care.com, Oracle."
+      "default_text": "Top hiring employers include Oracle, Deloitte, Cisco."
     },
     {
       "id": "compensation",
-      "n_postings": 25,
-      "agreement": 0.789,
+      "n_postings": 28,
+      "agreement": 0.884,
       "confidence": "Medium",
       "data": {
         "currency": "USD",
-        "p25": 113000,
-        "median": 140000,
-        "p75": 172000,
-        "disclosed_count": 25,
-        "disclosure_pct": 61
+        "p25": 136000,
+        "median": 142000,
+        "p75": 169000,
+        "disclosed_count": 28,
+        "disclosure_pct": 39
       },
-      "default_text": "Disclosed pay (61% of postings) has a median of 140,000 USD (middle 50%: 113,000-172,000 USD)."
+      "default_text": "Disclosed pay (39% of postings) has a median of 142,000 USD (middle 50%: 136,000-169,000 USD)."
     },
     {
       "id": "skills",
-      "n_postings": 41,
-      "agreement": 0.463,
-      "confidence": "Medium",
+      "n_postings": 72,
+      "agreement": 0.361,
+      "confidence": "Low",
       "data": {
         "top_skills": [
-          "Java",
-          "AWS",
-          "Python",
-          "Angular",
-          "React"
+          "Java (7 of 72 postings)",
+          ".NET (7 of 72 postings)",
+          "TypeScript (7 of 72 postings)",
+          "AWS (7 of 72 postings)",
+          "React (6 of 72 postings)"
         ],
-        "pct_mentioning_skills": 46
+        "pct_mentioning_skills": 36,
+        "posts_with_skills": 26,
+        "thin_skill_evidence": false
       },
-      "default_text": "Most-requested skills (46% of postings mention \u22651 tool): Java, AWS, Python, Angular, React."
+      "default_text": "Most-requested skills (36% of postings mention \u22651 tool): Java (7 of 72 postings), .NET (7 of 72 postings), TypeScript (7 of 72 postings), AWS (7 of 72 postings), React (6 of 72 postings)."
     }
   ],
   "evidence": {
-    "market_size": [
-      {
-        "id": "6001209512",
-        "title": "Senior Audio Software Development Engineer",
-        "company": "HP",
-        "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6001194946",
-        "title": "Principal Software Engineer",
-        "company": "Care.com",
-        "url": "https://www.adzuna.com/details/6001194946?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6001194900",
-        "title": "Principal Software Engineer",
-        "company": "Care.com",
-        "url": "https://www.adzuna.com/details/6001194900?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6001190820",
-        "title": "Software Development Engineer, Workshop Studio",
-        "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
-      },
-      {
-        "id": "6001163642",
-        "title": "Software Development Engineer III - C# and Azure",
-        "company": "GM Financial",
-        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
-      }
-    ],
+    "market_size": [],
     "demand": [
       {
-        "id": "6001209512",
-        "title": "Senior Audio Software Development Engineer",
-        "company": "HP",
-        "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001444899",
+        "title": "Lead Software Engineer",
+        "company": "JPMorgan Chase",
+        "url": "https://www.adzuna.com/details/6001444899?utm_medium=api"
       },
       {
-        "id": "6001194946",
-        "title": "Principal Software Engineer",
-        "company": "Care.com",
-        "url": "https://www.adzuna.com/details/6001194946?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001443778",
+        "title": "Senior Software Engineer - Confluent, Product Security Access Management",
+        "company": "IBM",
+        "url": "https://www.adzuna.com/details/6001443778?utm_medium=api"
       },
       {
-        "id": "6001194900",
-        "title": "Principal Software Engineer",
-        "company": "Care.com",
-        "url": "https://www.adzuna.com/details/6001194900?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6001190820",
-        "title": "Software Development Engineer, Workshop Studio",
-        "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
-      },
-      {
-        "id": "6001163642",
-        "title": "Software Development Engineer III - C# and Azure",
-        "company": "GM Financial",
-        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001443780",
+        "title": "Senior Software Engineer - Confluent, Product Security Access Management",
+        "company": "IBM",
+        "url": "https://www.adzuna.com/details/6001443780?utm_medium=api"
       }
     ],
     "recency": [
       {
-        "id": "6001209512",
-        "title": "Senior Audio Software Development Engineer",
-        "company": "HP",
-        "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001449944",
+        "title": "Lead Principal Application Software Engineer",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001449944?utm_medium=api"
       },
       {
-        "id": "6001194946",
-        "title": "Principal Software Engineer",
-        "company": "Care.com",
-        "url": "https://www.adzuna.com/details/6001194946?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001449943",
+        "title": "Principal Platform Software Engineer",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001449943?utm_medium=api"
       },
       {
-        "id": "6001194900",
-        "title": "Principal Software Engineer",
-        "company": "Care.com",
-        "url": "https://www.adzuna.com/details/6001194900?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6001190820",
-        "title": "Software Development Engineer, Workshop Studio",
-        "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
-      },
-      {
-        "id": "6001163642",
-        "title": "Software Development Engineer III - C# and Azure",
-        "company": "GM Financial",
-        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001449718",
+        "title": "Senior Platform Software Engineer",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001449718?utm_medium=api"
       }
     ],
     "employers": [
       {
-        "id": "6001209512",
-        "title": "Senior Audio Software Development Engineer",
-        "company": "HP",
-        "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001449695",
+        "title": "Principal Application Software Engineer- Oracle Health",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001449695?utm_medium=api"
       },
       {
-        "id": "6001194946",
-        "title": "Principal Software Engineer",
-        "company": "Care.com",
-        "url": "https://www.adzuna.com/details/6001194946?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001449624",
+        "title": "Senior Software Engineer, Core Infrastructure",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001449624?utm_medium=api"
       },
       {
-        "id": "6001194900",
-        "title": "Principal Software Engineer",
-        "company": "Care.com",
-        "url": "https://www.adzuna.com/details/6001194900?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6001190820",
-        "title": "Software Development Engineer, Workshop Studio",
-        "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
-      },
-      {
-        "id": "6001163642",
-        "title": "Software Development Engineer III - C# and Azure",
-        "company": "GM Financial",
-        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001433401",
+        "title": "GPS HST Software Engineer III",
+        "company": "Deloitte",
+        "url": "https://www.adzuna.com/details/6001433401?utm_medium=api"
       }
     ],
     "compensation": [
       {
-        "id": "6001190820",
-        "title": "Software Development Engineer, Workshop Studio",
-        "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
-      },
-      {
-        "id": "6001140569",
-        "title": "Senior Software Engineer, Core Infrastructure",
-        "company": "Oracle",
-        "url": "https://www.adzuna.com/details/6001140569?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6001012042",
-        "title": "Software Developer 3",
-        "company": "Oracle",
-        "url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6000995570",
-        "title": "Staff Software Engineer",
-        "company": "Visa",
-        "url": "https://www.adzuna.com/details/6000995570?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6000935031",
-        "title": "Sr. Software Development Engineer, Agentic AI",
+        "id": "6001423456",
+        "title": "Sr. Software Dev Engineer, Amazon Leo Customer Terminal Software",
         "company": "Amazon",
-        "url": "https://www.adzuna.com/land/ad/6000935031?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=432A4DE7B4557429B8EC8B24B85150E1E2F8ADB2"
+        "url": "https://www.adzuna.com/land/ad/6001423456?se=_HpWDFD28RGtX7yeciEipw&utm_medium=api&v=5120EDDDF976ED4297CEA119A1A939261313508E"
+      },
+      {
+        "id": "6001367453",
+        "title": "Senior Software Development Engineer in Test (SDET)",
+        "company": "Safety Chain",
+        "url": "https://www.adzuna.com/details/6001367453?utm_medium=api"
+      },
+      {
+        "id": "6001359358",
+        "title": "Software Developer 2",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001359358?utm_medium=api"
       }
     ],
     "skills": [
       {
-        "id": "6001163642",
-        "title": "Software Development Engineer III - C# and Azure",
-        "company": "GM Financial",
-        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001444797",
+        "title": "Software Engineer III - Python/Java/Django",
+        "company": "JPMorgan Chase",
+        "url": "https://www.adzuna.com/details/6001444797?utm_medium=api"
       },
       {
-        "id": "6000775212",
-        "title": "Senior Software Engineer",
-        "company": "Trident Consulting",
-        "url": "https://www.adzuna.com/details/6000775212?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001443450",
+        "title": "Senior Full Stack Engineer - NBA",
+        "company": "Humana",
+        "url": "https://www.adzuna.com/details/6001443450?utm_medium=api"
       },
       {
-        "id": "6000695834",
-        "title": "Software Engineer 1 (Mainframe/Cobol)",
-        "company": "U.S. Bank",
-        "url": "https://www.adzuna.com/land/ad/6000695834?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=A647005451C3B169BC7D77FC304BC46C0EF5C145"
-      },
-      {
-        "id": "6000658792",
-        "title": "Senior Software Engineer",
-        "company": "Cowen Enterprises Group",
-        "url": "https://www.adzuna.com/details/6000658792?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6000646528",
-        "title": "Staff Software Engineer, Enterprise Infrastructure",
-        "company": "T1 Energy",
-        "url": "https://www.adzuna.com/details/6000646528?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001431962",
+        "title": "Full Stack .NET Engineer",
+        "company": "Charles Schwab",
+        "url": "https://www.adzuna.com/details/6001431962?utm_medium=api"
       }
     ]
   },
   "outlook": {
-    "label": "Competitive",
-    "reason": "Capped due to low evidence (n=41); raw score 6/8 (volume=2/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
+    "label": "Hard to fill",
+    "reason": "Score 6/8 (volume=2/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
   }
 }

@@ -2,43 +2,43 @@
   "role": "Data Analyst",
   "location": "Bangalore",
   "country": "in",
-  "summary": "About 211 postings match this search on Adzuna. Found 41 postings relevant to the role out of 119 unique listings fetched. Only 2 postings disclosed pay, which is too few for a reliable salary band.",
+  "summary": "For Data Analyst roles in Bangalore, there are about 506 search matches on Adzuna. Out of 140 unique listings fetched, 48 were relevant to the role.",
   "insights": [
     {
       "id": "market_size",
-      "text": "About 211 postings match this search on Adzuna (119 sampled).",
-      "confidence": "High",
-      "n_postings": 211
+      "text": "Adzuna reports about 506 search matches (unverified; 140 unique listings sampled).",
+      "confidence": "Low",
+      "n_postings": 506
     },
     {
       "id": "demand",
-      "text": "Found 41 postings relevant to the role out of 119 unique listings fetched.",
+      "text": "Found 48 postings relevant to the role out of 140 unique listings fetched.",
       "confidence": "Low",
-      "n_postings": 119
+      "n_postings": 140
     },
     {
       "id": "recency",
-      "text": "Median posting age is 6.0 days; 95% were posted in the last 14 days.",
+      "text": "Median posting age is 2.6 days; 100% were posted in the last 14 days.",
       "confidence": "Medium",
-      "n_postings": 41
+      "n_postings": 48
     },
     {
       "id": "employers",
-      "text": "Top hiring employers include TE Connectivity, BlackRock, Amazon, India\u2019s first online school, Eurofins GSC IT DC.",
+      "text": "Top hiring employers include Cisco, Paytm, Schneider Electric, VDart Software Services Pvt. Ltd., and RTX Corporation.",
       "confidence": "Medium",
-      "n_postings": 41
+      "n_postings": 48
     },
     {
       "id": "compensation",
-      "text": "Only 2 postings disclosed pay (5%), which is too few (<5) for a recommended salary band.",
+      "text": "Only 1 posting disclosed pay (2%); too few postings disclosed pay for a reliable figure.",
       "confidence": "Low",
-      "n_postings": 2
+      "n_postings": 1
     },
     {
       "id": "skills",
-      "text": "Most-requested skills (15% of postings mention \u22651 tool): SQL, Python, Apache Spark, PL/SQL, SAS.",
+      "text": "Most-requested skills: SQL (3 of 48 postings), Python (3 of 48 postings), Apache Spark (2 of 48 postings), SAS (2 of 48 postings), PL/SQL (1 of 48 postings). Thin skill evidence: only 9 postings mentioned extractable skills.",
       "confidence": "Low",
-      "n_postings": 41
+      "n_postings": 48
     }
   ],
   "recommendations": {
@@ -48,167 +48,92 @@
       "SQL",
       "Python",
       "Apache Spark",
-      "PL/SQL",
-      "SAS",
-      "AWS",
-      "Power BI",
-      "Salesforce",
-      "Power Platform"
+      "SAS"
     ]
   },
   "hiring_outlook": {
     "label": "Competitive",
-    "reason": "Score 5/8 \u2014 low evidence (n=41) (volume=1/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
+    "reason": "Capped due to low evidence (n=48); raw score 6/8 (volume=2/2, freshness=2/2, skill_stack=0/2 (insufficient skill data), seniority=2/2)."
   },
   "run_notes": {
     "questions_asked": [],
     "answers_given": [],
-    "postings_fetched": 129,
-    "postings_analysed": 119,
-    "total_available": 211,
+    "postings_fetched": 150,
+    "postings_analysed": 140,
+    "total_available": 506,
     "retries_used": 0,
-    "assumptions": [
-      "Assuming mid-level seniority as none was specified.",
-      "Assuming local currency (INR) for any salary benchmarking."
-    ],
+    "assumptions": [],
     "logs": [
       "intake: clear=True",
       "plan_search: 4 variants, target=100",
-      "fetch_postings: pages_used=[1, 2, 1, 1, 1], fetched=129, unique=119, deduped=10, title_relevant=50, api_failed=False",
-      "prepare_analysis: prepared 119 postings for batch analysis",
+      "fetch_postings: pages used=[1, 2, 1], pages_used=[1, 2, 1], fetched=150, unique=140, deduped=10, title_relevant=56, api_failed=False",
+      "prepare_analysis: prepared 140 postings for batch analysis",
       "analyse_batch 1/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
       "analyse_batch 2/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
-      "analyse_batch 3/3: ok=19, dropped_hallucinated=0, filled_fallback=0",
-      "compute_stats: relevant=41, disclosed_pay=2, outlook=Competitive"
+      "analyse_batch 3/3: ok=40, dropped_hallucinated=0, filled_fallback=0",
+      "compute_stats: relevant=48, disclosed_pay=1, outlook=Competitive"
     ]
   },
   "evidence": {
-    "market_size": [
-      {
-        "id": "6000805333",
-        "title": "Clinical Data Analyst II",
-        "company": "Labcorp",
-        "url": "https://www.adzuna.in/details/6000805333?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6000805227",
-        "title": "Data Analyst",
-        "company": "Kyndryl",
-        "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6000804540",
-        "title": "Data Analyst",
-        "company": "Insight Global",
-        "url": "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "5999171090",
-        "title": "Analyst, Data Management",
-        "company": "BlackRock",
-        "url": "https://www.adzuna.in/details/5999171090?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "5998119869",
-        "title": "GIS Analyst - Data Solutions",
-        "company": "Azira",
-        "url": "https://www.adzuna.in/details/5998119869?utm_medium=api&utm_source=0cf96cfb"
-      }
-    ],
+    "market_size": [],
     "demand": [
       {
+        "id": "6001429083",
+        "title": "Senior Analyst/Associate - Data Analyst",
+        "company": "Future Standard",
+        "url": "https://www.adzuna.in/details/6001429083?utm_medium=api"
+      },
+      {
+        "id": "6000810165",
+        "title": "Senior Business System Analyst",
+        "company": "SanDisk",
+        "url": "https://www.adzuna.in/details/6000810165?utm_medium=api"
+      },
+      {
         "id": "6000805333",
         "title": "Clinical Data Analyst II",
         "company": "Labcorp",
-        "url": "https://www.adzuna.in/details/6000805333?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6000805227",
-        "title": "Data Analyst",
-        "company": "Kyndryl",
-        "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6000804540",
-        "title": "Data Analyst",
-        "company": "Insight Global",
-        "url": "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "5999171090",
-        "title": "Analyst, Data Management",
-        "company": "BlackRock",
-        "url": "https://www.adzuna.in/details/5999171090?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "5998119869",
-        "title": "GIS Analyst - Data Solutions",
-        "company": "Azira",
-        "url": "https://www.adzuna.in/details/5998119869?utm_medium=api&utm_source=0cf96cfb"
+        "url": "https://www.adzuna.in/details/6000805333?utm_medium=api"
       }
     ],
     "recency": [
       {
-        "id": "6000805333",
-        "title": "Clinical Data Analyst II",
-        "company": "Labcorp",
-        "url": "https://www.adzuna.in/details/6000805333?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001462765",
+        "title": "Technology Business Analyst, VP",
+        "company": "Natwest Group",
+        "url": "https://www.adzuna.in/details/6001462765?utm_medium=api"
       },
       {
-        "id": "6000805227",
+        "id": "6001461608",
         "title": "Data Analyst",
-        "company": "Kyndryl",
-        "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=0cf96cfb"
+        "company": "Cisco",
+        "url": "https://www.adzuna.in/details/6001461608?utm_medium=api"
       },
       {
-        "id": "6000804540",
-        "title": "Data Analyst",
-        "company": "Insight Global",
-        "url": "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "5999171090",
-        "title": "Analyst, Data Management",
-        "company": "BlackRock",
-        "url": "https://www.adzuna.in/details/5999171090?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "5998119869",
-        "title": "GIS Analyst - Data Solutions",
-        "company": "Azira",
-        "url": "https://www.adzuna.in/details/5998119869?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001458545",
+        "title": "Business Analyst | Bangalore | Paytm Money",
+        "company": "Paytm",
+        "url": "https://www.adzuna.in/details/6001458545?utm_medium=api"
       }
     ],
     "employers": [
       {
-        "id": "6000805333",
-        "title": "Clinical Data Analyst II",
-        "company": "Labcorp",
-        "url": "https://www.adzuna.in/details/6000805333?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001455052",
+        "title": "Business Analyst",
+        "company": "Cisco",
+        "url": "https://www.adzuna.in/details/6001455052?utm_medium=api"
       },
       {
-        "id": "6000805227",
-        "title": "Data Analyst",
-        "company": "Kyndryl",
-        "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=0cf96cfb"
+        "id": "5996926719",
+        "title": "Lead, Digital Governance and IT Data Analyst",
+        "company": "Schneider Electric",
+        "url": "https://www.adzuna.in/details/5996926719?utm_medium=api"
       },
       {
-        "id": "6000804540",
-        "title": "Data Analyst",
-        "company": "Insight Global",
-        "url": "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "5999171090",
-        "title": "Analyst, Data Management",
-        "company": "BlackRock",
-        "url": "https://www.adzuna.in/details/5999171090?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "5998119869",
-        "title": "GIS Analyst - Data Solutions",
-        "company": "Azira",
-        "url": "https://www.adzuna.in/details/5998119869?utm_medium=api&utm_source=0cf96cfb"
+        "id": "5991319463",
+        "title": "Data Analyst- Finance",
+        "company": "Paytm",
+        "url": "https://www.adzuna.in/details/5991319463?utm_medium=api"
       }
     ],
     "compensation": [
@@ -216,13 +141,7 @@
         "id": "5997996462",
         "title": "Senior Data Analyst",
         "company": "Scripbox",
-        "url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "5993596793",
-        "title": "Data Operation Analyst",
-        "company": "Acme Services Private Limited",
-        "url": "https://www.adzuna.in/details/5993596793?utm_medium=api&utm_source=0cf96cfb"
+        "url": "https://www.adzuna.in/details/5997996462?utm_medium=api"
       }
     ],
     "skills": [
@@ -230,31 +149,19 @@
         "id": "6000805227",
         "title": "Data Analyst",
         "company": "Kyndryl",
-        "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=0cf96cfb"
+        "url": "https://www.adzuna.in/details/6000805227?utm_medium=api"
       },
       {
-        "id": "5998119869",
-        "title": "GIS Analyst - Data Solutions",
-        "company": "Azira",
-        "url": "https://www.adzuna.in/details/5998119869?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6000795354",
+        "title": "SAS Python Business Analytics Analyst",
+        "company": "Citigroup",
+        "url": "https://www.adzuna.in/details/6000795354?utm_medium=api"
       },
       {
-        "id": "5996767200",
-        "title": "Senior Data Analyst",
-        "company": "Smiths Detection",
-        "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "5996255177",
-        "title": "Salesforce Data & Reporting Analyst",
-        "company": "Cushman & Wakefield",
-        "url": "https://www.adzuna.in/details/5996255177?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "5993596793",
-        "title": "Data Operation Analyst",
-        "company": "Acme Services Private Limited",
-        "url": "https://www.adzuna.in/details/5993596793?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6000593138",
+        "title": "Senior, ERP business Analyst",
+        "company": "Schneider Electric",
+        "url": "https://www.adzuna.in/details/6000593138?utm_medium=api"
       }
     ]
   }

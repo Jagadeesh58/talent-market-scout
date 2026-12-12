@@ -2,293 +2,203 @@
   "role": "Software Engineer",
   "location": "Texas",
   "country": "us",
-  "summary": "About 4,183 postings match this search on Adzuna. The talent market for Software Engineer in Texas shows active hiring with a median posting age of 0.5 days.",
+  "summary": "The talent market for Software Engineer in Texas shows moderate activity with about 4,117 search matches on Adzuna. Out of 155 unique listings fetched, 72 postings were found relevant to the role.",
   "insights": [
     {
       "id": "market_size",
-      "text": "About 4,183 postings match this search on Adzuna (138 sampled).",
-      "confidence": "High",
-      "n_postings": 4183
+      "text": "Adzuna reports about 4,117 search matches (unverified; 155 unique listings sampled).",
+      "confidence": "Medium",
+      "n_postings": 4117
     },
     {
       "id": "demand",
-      "text": "Found 41 postings relevant to the role out of 138 unique listings fetched.",
-      "confidence": "Low",
-      "n_postings": 138
+      "text": "Found 72 postings relevant to the role out of 155 unique listings fetched.",
+      "confidence": "Medium",
+      "n_postings": 155
     },
     {
       "id": "recency",
-      "text": "Median posting age is 0.5 days; 100% were posted in the last 14 days.",
-      "confidence": "Medium",
-      "n_postings": 41
+      "text": "Median posting age is 0.4 days; 100% were posted in the last 14 days.",
+      "confidence": "High",
+      "n_postings": 72
     },
     {
       "id": "employers",
-      "text": "Top hiring employers include Pinnacle Technical Resources, Care.com, Oracle.",
-      "confidence": "Medium",
-      "n_postings": 41
+      "text": "Top hiring employers include Oracle, Deloitte, Cisco.",
+      "confidence": "High",
+      "n_postings": 72
     },
     {
       "id": "compensation",
-      "text": "Disclosed pay (61% of postings) has a median of 140,000 USD (middle 50%: 113,000 USD to 172,000 USD).",
+      "text": "Disclosed pay (39% of postings) has a median of 142,000 USD (middle 50%: 136,000-169,000 USD).",
       "confidence": "Medium",
-      "n_postings": 25
+      "n_postings": 28
     },
     {
       "id": "skills",
-      "text": "Most-requested skills (46% of postings mention >=1 tool): Java, AWS, Python, Angular, React.",
-      "confidence": "Medium",
-      "n_postings": 41
+      "text": "Most-requested skills (36% of postings mention >=1 tool): Java (7 of 72 postings), .NET (7 of 72 postings), TypeScript (7 of 72 postings), AWS (7 of 72 postings), React (6 of 72 postings).",
+      "confidence": "Low",
+      "n_postings": 72
     }
   ],
   "recommendations": {
-    "suggested_title": "Software Engineer",
+    "suggested_title": "Any Software Engineer",
     "salary_band": {
       "currency": "USD",
       "period": "annual",
-      "p25": 113000.0,
-      "median": 140000.0,
-      "p75": 172000.0,
+      "p25": 136000.0,
+      "median": 142000.0,
+      "p75": 169000.0,
       "min_val": 103000.0,
-      "max_val": 200000.0,
-      "disclosed_count": 25,
-      "disclosure_rate": 0.61
+      "max_val": 198000.0,
+      "disclosed_count": 28,
+      "disclosure_rate": 0.389
     },
     "top_skills": [
       "Java",
-      "AWS",
-      "Python",
-      "Angular",
-      "React",
       ".NET",
-      "Spring Boot",
+      "TypeScript",
+      "AWS",
+      "React",
+      "Python",
       "C#",
-      "Azure",
-      "TypeScript"
+      "Vue.js",
+      "SQL Server",
+      "Node.js"
     ]
   },
   "hiring_outlook": {
-    "label": "Competitive",
-    "reason": "Capped due to low evidence (n=41); raw score 6/8 (volume=2/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
+    "label": "Hard to fill",
+    "reason": "Score 6/8 (volume=2/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
   },
   "run_notes": {
     "questions_asked": [
-      "What specific type of engineering role are you looking for (e.g., Software Engineer, Civil Engineer, Mechanical Engineer)?"
+      "What type of engineer are you looking to hire? (e.g., Software Engineer, Civil Engineer, Mechanical Engineer)"
     ],
     "answers_given": [
       "Software engineer"
     ],
     "postings_fetched": 200,
-    "postings_analysed": 138,
-    "total_available": 4183,
+    "postings_analysed": 155,
+    "total_available": 4117,
     "retries_used": 0,
     "assumptions": [
-      "Assumed no specific seniority requirement given the broad scope.",
-      "Assumed work mode preference as 'any'."
+      "Assumed seniority is open since none was specified.",
+      "Assumed currency is USD based on the US location."
     ],
     "logs": [
       "intake: clear=False",
       "clarify round 1: clear=True",
       "plan_search: 4 variants, target=100",
-      "fetch_postings: pages_used=[1, 2, 1, 2], fetched=200, unique=138, deduped=62, title_relevant=42, api_failed=False",
-      "prepare_analysis: prepared 138 postings for batch analysis",
-      "analyse_batch 1/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
-      "analyse_batch 2/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
-      "analyse_batch 3/3: ok=38, dropped_hallucinated=0, filled_fallback=0",
-      "compute_stats: relevant=41, disclosed_pay=25, outlook=Competitive"
+      "fetch_postings: pages used=[1, 2, 1, 1], pages_used=[1, 2, 1, 1], fetched=200, unique=155, deduped=45, title_relevant=75, api_failed=False",
+      "prepare_analysis: prepared 155 postings for batch analysis",
+      "analyse_batch 1/4: ok=50, dropped_hallucinated=0, filled_fallback=0",
+      "analyse_batch 2/4: ok=50, dropped_hallucinated=0, filled_fallback=0",
+      "analyse_batch 3/4: ok=50, dropped_hallucinated=0, filled_fallback=0",
+      "analyse_batch 4/4: ok=5, dropped_hallucinated=0, filled_fallback=0",
+      "compute_stats: relevant=72, disclosed_pay=28, outlook=Hard to fill"
     ]
   },
   "evidence": {
-    "market_size": [
-      {
-        "id": "6001209512",
-        "title": "Senior Audio Software Development Engineer",
-        "company": "HP",
-        "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6001194946",
-        "title": "Principal Software Engineer",
-        "company": "Care.com",
-        "url": "https://www.adzuna.com/details/6001194946?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6001194900",
-        "title": "Principal Software Engineer",
-        "company": "Care.com",
-        "url": "https://www.adzuna.com/details/6001194900?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6001190820",
-        "title": "Software Development Engineer, Workshop Studio",
-        "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
-      },
-      {
-        "id": "6001163642",
-        "title": "Software Development Engineer III - C# and Azure",
-        "company": "GM Financial",
-        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
-      }
-    ],
+    "market_size": [],
     "demand": [
       {
-        "id": "6001209512",
-        "title": "Senior Audio Software Development Engineer",
-        "company": "HP",
-        "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001444899",
+        "title": "Lead Software Engineer",
+        "company": "JPMorgan Chase",
+        "url": "https://www.adzuna.com/details/6001444899?utm_medium=api"
       },
       {
-        "id": "6001194946",
-        "title": "Principal Software Engineer",
-        "company": "Care.com",
-        "url": "https://www.adzuna.com/details/6001194946?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001443778",
+        "title": "Senior Software Engineer - Confluent, Product Security Access Management",
+        "company": "IBM",
+        "url": "https://www.adzuna.com/details/6001443778?utm_medium=api"
       },
       {
-        "id": "6001194900",
-        "title": "Principal Software Engineer",
-        "company": "Care.com",
-        "url": "https://www.adzuna.com/details/6001194900?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6001190820",
-        "title": "Software Development Engineer, Workshop Studio",
-        "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
-      },
-      {
-        "id": "6001163642",
-        "title": "Software Development Engineer III - C# and Azure",
-        "company": "GM Financial",
-        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001443780",
+        "title": "Senior Software Engineer - Confluent, Product Security Access Management",
+        "company": "IBM",
+        "url": "https://www.adzuna.com/details/6001443780?utm_medium=api"
       }
     ],
     "recency": [
       {
-        "id": "6001209512",
-        "title": "Senior Audio Software Development Engineer",
-        "company": "HP",
-        "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001449944",
+        "title": "Lead Principal Application Software Engineer",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001449944?utm_medium=api"
       },
       {
-        "id": "6001194946",
-        "title": "Principal Software Engineer",
-        "company": "Care.com",
-        "url": "https://www.adzuna.com/details/6001194946?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001449943",
+        "title": "Principal Platform Software Engineer",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001449943?utm_medium=api"
       },
       {
-        "id": "6001194900",
-        "title": "Principal Software Engineer",
-        "company": "Care.com",
-        "url": "https://www.adzuna.com/details/6001194900?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6001190820",
-        "title": "Software Development Engineer, Workshop Studio",
-        "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
-      },
-      {
-        "id": "6001163642",
-        "title": "Software Development Engineer III - C# and Azure",
-        "company": "GM Financial",
-        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001449718",
+        "title": "Senior Platform Software Engineer",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001449718?utm_medium=api"
       }
     ],
     "employers": [
       {
-        "id": "6001209512",
-        "title": "Senior Audio Software Development Engineer",
-        "company": "HP",
-        "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001449695",
+        "title": "Principal Application Software Engineer- Oracle Health",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001449695?utm_medium=api"
       },
       {
-        "id": "6001194946",
-        "title": "Principal Software Engineer",
-        "company": "Care.com",
-        "url": "https://www.adzuna.com/details/6001194946?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001449624",
+        "title": "Senior Software Engineer, Core Infrastructure",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001449624?utm_medium=api"
       },
       {
-        "id": "6001194900",
-        "title": "Principal Software Engineer",
-        "company": "Care.com",
-        "url": "https://www.adzuna.com/details/6001194900?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6001190820",
-        "title": "Software Development Engineer, Workshop Studio",
-        "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
-      },
-      {
-        "id": "6001163642",
-        "title": "Software Development Engineer III - C# and Azure",
-        "company": "GM Financial",
-        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001433401",
+        "title": "GPS HST Software Engineer III",
+        "company": "Deloitte",
+        "url": "https://www.adzuna.com/details/6001433401?utm_medium=api"
       }
     ],
     "compensation": [
       {
-        "id": "6001190820",
-        "title": "Software Development Engineer, Workshop Studio",
-        "company": "Workshop Studio",
-        "url": "https://www.adzuna.com/land/ad/6001190820?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
-      },
-      {
-        "id": "6001140569",
-        "title": "Senior Software Engineer, Core Infrastructure",
-        "company": "Oracle",
-        "url": "https://www.adzuna.com/details/6001140569?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6001012042",
-        "title": "Software Developer 3",
-        "company": "Oracle",
-        "url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6000995570",
-        "title": "Staff Software Engineer",
-        "company": "Visa",
-        "url": "https://www.adzuna.com/details/6000995570?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6000935031",
-        "title": "Sr. Software Development Engineer, Agentic AI",
+        "id": "6001423456",
+        "title": "Sr. Software Dev Engineer, Amazon Leo Customer Terminal Software",
         "company": "Amazon",
-        "url": "https://www.adzuna.com/land/ad/6000935031?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=432A4DE7B4557429B8EC8B24B85150E1E2F8ADB2"
+        "url": "https://www.adzuna.com/land/ad/6001423456?se=_HpWDFD28RGtX7yeciEipw&utm_medium=api&v=5120EDDDF976ED4297CEA119A1A939261313508E"
+      },
+      {
+        "id": "6001367453",
+        "title": "Senior Software Development Engineer in Test (SDET)",
+        "company": "Safety Chain",
+        "url": "https://www.adzuna.com/details/6001367453?utm_medium=api"
+      },
+      {
+        "id": "6001359358",
+        "title": "Software Developer 2",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001359358?utm_medium=api"
       }
     ],
     "skills": [
       {
-        "id": "6001163642",
-        "title": "Software Development Engineer III - C# and Azure",
-        "company": "GM Financial",
-        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001444797",
+        "title": "Software Engineer III - Python/Java/Django",
+        "company": "JPMorgan Chase",
+        "url": "https://www.adzuna.com/details/6001444797?utm_medium=api"
       },
       {
-        "id": "6000775212",
-        "title": "Senior Software Engineer",
-        "company": "Trident Consulting",
-        "url": "https://www.adzuna.com/details/6000775212?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001443450",
+        "title": "Senior Full Stack Engineer - NBA",
+        "company": "Humana",
+        "url": "https://www.adzuna.com/details/6001443450?utm_medium=api"
       },
       {
-        "id": "6000695834",
-        "title": "Software Engineer 1 (Mainframe/Cobol)",
-        "company": "U.S. Bank",
-        "url": "https://www.adzuna.com/land/ad/6000695834?se=7IPEIjL28RGSCe0hnxOY1A&utm_medium=api&utm_source=0cf96cfb&v=A647005451C3B169BC7D77FC304BC46C0EF5C145"
-      },
-      {
-        "id": "6000658792",
-        "title": "Senior Software Engineer",
-        "company": "Cowen Enterprises Group",
-        "url": "https://www.adzuna.com/details/6000658792?utm_medium=api&utm_source=0cf96cfb"
-      },
-      {
-        "id": "6000646528",
-        "title": "Staff Software Engineer, Enterprise Infrastructure",
-        "company": "T1 Energy",
-        "url": "https://www.adzuna.com/details/6000646528?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001431962",
+        "title": "Full Stack .NET Engineer",
+        "company": "Charles Schwab",
+        "url": "https://www.adzuna.com/details/6001431962?utm_medium=api"
       }
     ]
   }

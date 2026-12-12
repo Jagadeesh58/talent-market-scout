@@ -24,6 +24,7 @@ from scout.guard import (  # noqa: E402
 )
 from scout.graph import build_graph  # noqa: E402
 from scout.memory import load_prefs  # noqa: E402
+from scout.render import _EVIDENCE_LABELS  # noqa: E402
 from scout.runner import advance, initial_state, new_config  # noqa: E402
 from scout.ui_helpers import (  # noqa: E402
     NODE_LABELS,
@@ -92,6 +93,22 @@ def _run_step(payload: Any) -> None:
         ss.result = graph.get_state(cfg).values
 
 
+def _render_stepper(phase: str) -> None:
+    """Display a clean 4-step workflow indicator for the current phase."""
+    steps = [
+        ("form", "1. Request"),
+        ("clarify", "2. Clarify"),
+        ("plan", "3. Search Plan"),
+        ("done", "4. Market Brief"),
+    ]
+    cols = st.columns(len(steps))
+    for col, (key, label) in zip(cols, steps):
+        if phase == key:
+            col.markdown(f"**● {label}**")
+        else:
+            col.caption(f"○ {label}")
+
+
 def main() -> None:
     """Render the Talent Market Scout Streamlit interface."""
     _init_session()
@@ -104,11 +121,13 @@ def main() -> None:
         _run_step(payload)
 
     st.title("Talent Market Scout")
-    st.caption("Evidence-backed hiring market briefs powered by LangGraph")
+    st.caption("Evidence-backed hiring market intelligence — every metric computed in Python from Adzuna listings")
+    _render_stepper(ss.phase)
+    st.divider()
 
     with st.sidebar:
-        st.header("Settings")
-        user_id_raw = st.text_input("User ID", value="default", key="user_id")
+        st.header("Workspace")
+        user_id_raw = st.text_input("User ID", value="default", key="user_id", help="Used to remember your preferred currency across runs.")
         clean_uid = sanitize_user_id(user_id_raw)
         demo_mode = st.checkbox("Demo mode (no API keys needed)", value=True, key="demo_toggle")
         approve_plan = st.checkbox("Let me approve the search plan", value=False, key="approve_plan_toggle")
@@ -127,14 +146,16 @@ def main() -> None:
             else:
                 st.warning("Live mode is open to everyone (APP_PASSCODE is not set).")
 
+        st.divider()
+        st.subheader("Memory")
         saved_prefs = load_prefs(store, clean_uid)
         if saved_prefs:
-            st.info(f"Saved memory for `{clean_uid}`: currency = `{saved_prefs.get('currency', '')}`")
+            st.info(f"Saved for `{clean_uid}`: currency = `{saved_prefs.get('currency', '')}`")
         else:
             st.caption(f"No saved preferences yet for `{clean_uid}`.")
 
         st.divider()
-        st.caption("Data: The Adzuna API (https://www.adzuna.com)")
+        st.caption("Job data source: The Adzuna API (https://www.adzuna.com)")
 
     if ss.phase == "error":
         st.error(ss.error or "An unexpected error occurred.")
@@ -148,70 +169,77 @@ def main() -> None:
         return
 
     if ss.phase == "form":
-        st.subheader("New Hiring Request")
-        col1, col2 = st.columns(2)
-        with col1:
-            role = st.text_input("Role *", placeholder="e.g. Data Analyst", key="role")
-            seniority = st.selectbox("Seniority (optional)", list(VALID_SENIORITIES), key="seniority")
-            currency = st.text_input("Currency (optional, 3-letter ISO)", placeholder="e.g. USD, INR", key="currency")
-        with col2:
-            location = st.text_input("Location *", placeholder="e.g. Bangalore or Texas", key="location")
-            work_mode = st.selectbox("Work mode", list(VALID_WORK_MODES), key="work_mode")
+        with st.container(border=True):
+            st.subheader("New Hiring Request")
+            st.caption("Enter a target role and location. Ambiguous requests pause for clarification before any API call.")
+            col1, col2 = st.columns(2)
+            with col1:
+                role = st.text_input("Role *", placeholder="e.g. Data Analyst", key="role")
+                seniority = st.selectbox("Seniority (optional)", list(VALID_SENIORITIES), key="seniority")
+                currency = st.text_input("Currency (optional, 3-letter ISO)", placeholder="e.g. USD, INR", key="currency")
+            with col2:
+                location = st.text_input("Location *", placeholder="e.g. Bangalore or Texas", key="location")
+                work_mode = st.selectbox("Work mode", list(VALID_WORK_MODES), key="work_mode")
 
-        if st.button("Run", type="primary", key="start_button", disabled=live_blocked):
-            cleaned, errors = validate_request(role, location, currency, work_mode, seniority)
-            if errors:
-                for err in errors:
-                    st.error(err)
-            elif not demo_mode and expected_passcode and not check_passcode(given_passcode, expected_passcode):
-                st.error("Invalid passcode for live mode.")
-            else:
-                ok_limit, limit_msg = (True, "") if demo_mode else get_limiter().allow(ss.session_id)
-                if not ok_limit:
-                    st.error(limit_msg)
+            if st.button("Run", type="primary", key="start_button", disabled=live_blocked):
+                cleaned, errors = validate_request(role, location, currency, work_mode, seniority)
+                if errors:
+                    for err in errors:
+                        st.error(err)
+                elif not demo_mode and expected_passcode and not check_passcode(given_passcode, expected_passcode):
+                    st.error("Invalid passcode for live mode.")
                 else:
-                    ss.thread_id = str(uuid.uuid4())
-                    ss.result = None
-                    ss.pause = None
-                    ss.pending_payload = initial_state(
-                        cleaned,
-                        user_id=clean_uid,
-                        use_mock_jobs=demo_mode,
-                        require_plan_approval=approve_plan,
-                    )
-                    st.rerun()
+                    ok_limit, limit_msg = (True, "") if demo_mode else get_limiter().allow(ss.session_id)
+                    if not ok_limit:
+                        st.error(limit_msg)
+                    else:
+                        ss.thread_id = str(uuid.uuid4())
+                        ss.result = None
+                        ss.pause = None
+                        ss.pending_payload = initial_state(
+                            cleaned,
+                            user_id=clean_uid,
+                            use_mock_jobs=demo_mode,
+                            require_plan_approval=approve_plan,
+                        )
+                        st.rerun()
         return
 
     if ss.phase == "clarify" and isinstance(ss.pause, dict):
-        st.subheader(f"Clarify Request (Round {ss.pause.get('round', 1)})")
-        questions = ss.pause.get("questions", [])
-        with st.form("clarify_form"):
-            answers: list[str] = []
-            for idx, q in enumerate(questions):
-                answers.append(st.text_input(q, key=f"clarify_answer_{idx}"))
-            submitted = st.form_submit_button("Submit answers", key="clarify_submit")
-        if submitted:
-            ss.pending_payload = Command(resume=answers)
-            st.rerun()
+        with st.container(border=True):
+            st.subheader(f"Clarify Request (Round {ss.pause.get('round', 1)})")
+            st.caption("Your request needs a bit more detail so the search targets the right roles.")
+            questions = ss.pause.get("questions", [])
+            with st.form("clarify_form"):
+                answers: list[str] = []
+                for idx, q in enumerate(questions):
+                    answers.append(st.text_input(q, key=f"clarify_answer_{idx}"))
+                submitted = st.form_submit_button("Submit answers", key="clarify_submit", type="primary")
+            if submitted:
+                ss.pending_payload = Command(resume=answers)
+                st.rerun()
         return
 
     if ss.phase == "plan" and isinstance(ss.pause, dict):
-        st.subheader("Approve or Edit Search Plan")
-        plan = ss.pause.get("plan", {})
-        titles_default = "\n".join(plan.get("title_variants", []))
-        titles_text = st.text_area("Title variants (one per line)", value=titles_default, key="plan_titles")
-        col1, col2, col3 = st.columns(3)
-        with col1:
-            loc_edit = st.text_input("Location", value=str(plan.get("location", "")), key="plan_location")
-        with col2:
-            days_edit = st.number_input("Max days old", min_value=1, max_value=180, value=int(plan.get("max_days_old", 30)), key="plan_days")
-        with col3:
-            target_edit = st.number_input("Target postings", min_value=30, max_value=300, value=int(plan.get("target_postings", 100)), key="plan_target")
+        with st.container(border=True):
+            st.subheader("Approve or Edit Search Plan")
+            plan = ss.pause.get("plan", {})
+            if plan.get("rationale"):
+                st.info(f"**Plan rationale:** {plan['rationale']}")
+            titles_default = "\n".join(plan.get("title_variants", []))
+            titles_text = st.text_area("Title variants (one per line)", value=titles_default, key="plan_titles", height=110)
+            col1, col2, col3 = st.columns(3)
+            with col1:
+                loc_edit = st.text_input("Location", value=str(plan.get("location", "")), key="plan_location")
+            with col2:
+                days_edit = st.number_input("Max days old", min_value=1, max_value=180, value=int(plan.get("max_days_old", 30)), key="plan_days")
+            with col3:
+                target_edit = st.number_input("Target postings", min_value=30, max_value=300, value=int(plan.get("target_postings", 100)), key="plan_target")
 
-        if st.button("Approve & Fetch", type="primary", key="plan_approve"):
-            edits = plan_edits_from_form(plan, titles_text, loc_edit, int(days_edit), int(target_edit))
-            ss.pending_payload = Command(resume={"plan": edits} if edits else {"approved": True})
-            st.rerun()
+            if st.button("Approve & Fetch", type="primary", key="plan_approve"):
+                edits = plan_edits_from_form(plan, titles_text, loc_edit, int(days_edit), int(target_edit))
+                ss.pending_payload = Command(resume={"plan": edits} if edits else {"approved": True})
+                st.rerun()
         return
 
     if ss.phase == "done" and isinstance(ss.result, dict):
@@ -223,85 +251,121 @@ def main() -> None:
         if ss.result.get("api_failed") or counts.get("relevant", 0) == 0:
             st.warning("No usable postings were gathered (or the jobs API was unavailable). Showing an honest empty-data brief.")
 
+        header_l, header_r = st.columns([4, 1])
+        with header_l:
+            st.subheader(f"{brief.get('role', 'Target Role')} — {brief.get('location', '')} ({str(brief.get('country', '')).upper()})")
+        with header_r:
+            if st.button("New request", key="new_request_button", use_container_width=True):
+                ss.phase = "form"
+                ss.thread_id = None
+                ss.pause = None
+                ss.result = None
+                ss.error = ""
+                st.rerun()
+
         m1, m2, m3 = st.columns(3)
-        m1.metric("Matching on Adzuna", f"{counts.get('total_available', 0):,}")
-        m2.metric("Relevant Analysed", f"{counts.get('relevant', 0):,}")
+        m1.metric("Matching on Adzuna (search matches)", f"{counts.get('total_available', 0):,}", border=True)
+        m2.metric("Relevant Analysed", f"{counts.get('relevant', 0):,}", border=True)
         outlook = brief.get("hiring_outlook", {})
-        m3.metric("Hiring Outlook", outlook.get("label", "Competitive"))
+        m3.metric("Hiring Outlook", outlook.get("label", "Competitive"), border=True)
         st.caption(outlook.get("reason", ""))
 
-        st.subheader("Summary")
-        st.write(brief.get("summary", ""))
+        tab_overview, tab_evidence, tab_notes = st.tabs(
+            ["Overview & Recommendations", "Sample Evidence", "Run Notes & Export"]
+        )
 
-        st.subheader("Key Insights")
-        insights = brief.get("insights", [])
-        if insights:
-            st.table(
-                [
-                    {
-                        "Insight": i.get("text", ""),
-                        "Confidence": i.get("confidence", "Low"),
-                        "Postings": i.get("n_postings", 0),
-                    }
-                    for i in insights
-                ]
-            )
+        with tab_overview:
+            with st.container(border=True):
+                st.markdown("**Executive Summary**")
+                st.write(brief.get("summary", ""))
 
-        rec = brief.get("recommendations", {})
-        sal = rec.get("salary_band")
-        st.subheader("Recommendations")
-        st.write(f"**Suggested Job Title:** {rec.get('suggested_title', '')}")
-        if isinstance(sal, dict) and sal.get("median") is not None:
-            st.write(
-                f"**Salary Band ({sal.get('currency', 'USD')}, annual):** "
-                f"Median {format_money(sal.get('median'))} "
-                f"(Middle 50%: {format_money(sal.get('p25'))} – {format_money(sal.get('p75'))})"
-            )
-        else:
-            st.info("Recommended salary band suppressed (fewer than 5 postings disclosed pay).")
+            st.markdown("#### Key Insights")
+            insights = brief.get("insights", [])
+            if insights:
+                st.table(
+                    [
+                        {
+                            "Insight": i.get("text", ""),
+                            "Confidence": i.get("confidence", "Low"),
+                            "Postings": i.get("n_postings", 0),
+                        }
+                        for i in insights
+                    ]
+                )
 
-        chart_data = skills_chart_frame(stats)
-        if chart_data["Skill"]:
-            st.subheader("Top Skills")
-            st.bar_chart(chart_data, x="Skill", y="Postings")
+            rec = brief.get("recommendations", {})
+            sal = rec.get("salary_band")
+            rec_col, chart_col = st.columns(2)
+            with rec_col:
+                with st.container(border=True):
+                    st.markdown("#### Recommendations")
+                    st.write(f"**Suggested Job Title:** {rec.get('suggested_title', '')}")
+                    if isinstance(sal, dict) and sal.get("median") is not None:
+                        st.write(
+                            f"**Salary Band ({sal.get('currency', 'USD')}, annual):** "
+                            f"Median {format_money(sal.get('median'))} "
+                            f"(Middle 50%: {format_money(sal.get('p25'))} – {format_money(sal.get('p75'))})"
+                        )
+                    else:
+                        st.info("Recommended salary band suppressed (fewer than 5 postings disclosed pay).")
+                    rec_skills = rec.get("top_skills", [])
+                    st.write(
+                        f"**Top Skills to Lead With:** {', '.join(rec_skills) if rec_skills else 'None (no skill seen in >1 posting)'}"
+                    )
 
-        st.subheader("Sample Evidence")
-        for fact_id, refs in brief.get("evidence", {}).items():
-            if not refs:
-                continue
-            st.markdown(f"**{fact_id.replace('_', ' ').capitalize()}**")
-            for ref in refs[:3]:
-                url = safe_link(ref.get("url", ""))
-                title = ref.get("title", "Posting")
-                company = ref.get("company", "Unknown")
-                if url:
-                    st.markdown(f"- [{title}]({url}) — {company}")
-                else:
-                    st.write(f"- {title} — {company}")
+            with chart_col:
+                chart_data = skills_chart_frame(stats)
+                with st.container(border=True):
+                    st.markdown("#### Top Skills in Sample")
+                    if chart_data["Skill"]:
+                        st.bar_chart(chart_data, x="Skill", y="Postings")
+                    else:
+                        st.caption("No recurring technical skills extracted.")
 
-        with st.expander("Run notes & Q&A"):
+        with tab_evidence:
+            st.caption("Each insight links only to postings that directly support that specific finding.")
+            evidence_items = [(fid, refs) for fid, refs in brief.get("evidence", {}).items() if refs]
+            if not evidence_items:
+                st.info("No posting evidence links available for this run.")
+            else:
+                ev_cols = st.columns(2)
+                for idx, (fact_id, refs) in enumerate(evidence_items):
+                    heading = _EVIDENCE_LABELS.get(fact_id, fact_id.replace("_", " ").capitalize())
+                    with ev_cols[idx % 2]:
+                        with st.container(border=True):
+                            st.markdown(f"**{heading}**")
+                            for ref in refs[:3]:
+                                url = safe_link(ref.get("url", ""))
+                                title = ref.get("title", "Posting")
+                                company = ref.get("company", "Unknown")
+                                if url:
+                                    st.markdown(f"- [{title}]({url}) — {company}")
+                                else:
+                                    st.write(f"- {title} — {company}")
+
+        with tab_notes:
             rn = brief.get("run_notes", {})
-            for q, a in zip(rn.get("questions_asked", []), rn.get("answers_given", [])):
-                st.write(f"**Q:** {q} → **A:** {a}")
-            for log in rn.get("logs", []):
-                st.text(log)
+            if rn.get("questions_asked"):
+                st.markdown("**Clarifying Q&A**")
+                for q, a in zip(rn.get("questions_asked", []), rn.get("answers_given", [])):
+                    st.write(f"**Q:** {q} → **A:** {a}")
+            if rn.get("assumptions"):
+                st.markdown("**Assumptions**")
+                for asm in rn["assumptions"]:
+                    st.write(f"- {asm}")
+            with st.expander("Execution logs"):
+                for log in rn.get("logs", []):
+                    st.text(log)
+            with st.expander("Markdown brief"):
+                st.code(brief_md, language="markdown")
 
-        with st.expander("Markdown brief"):
-            st.code(brief_md, language="markdown")
+            d1, d2, d3 = st.columns(3)
+            d1.download_button("Download brief.json", json.dumps(brief, indent=2), file_name="brief.json", mime="application/json")
+            d2.download_button("Download brief.md", brief_md, file_name="brief.md", mime="text/markdown")
+            d3.download_button("Download stats.json", json.dumps(stats, indent=2), file_name="stats.json", mime="application/json")
 
-        d1, d2, d3 = st.columns(3)
-        d1.download_button("Download brief.json", json.dumps(brief, indent=2), file_name="brief.json", mime="application/json")
-        d2.download_button("Download brief.md", brief_md, file_name="brief.md", mime="text/markdown")
-        d3.download_button("Download stats.json", json.dumps(stats, indent=2), file_name="stats.json", mime="application/json")
-
+        st.divider()
         st.caption("Job data source: The Adzuna API (https://www.adzuna.com)")
-        if st.button("New request", key="new_request_button"):
-            ss.phase = "form"
-            ss.thread_id = None
-            ss.pause = None
-            ss.result = None
-            ss.error = ""
-            st.rerun()
 
 
 main()
