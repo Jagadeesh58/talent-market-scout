@@ -2,42 +2,42 @@
   "role": "Software Engineer",
   "location": "Texas",
   "country": "us",
-  "summary": "The talent market for Software Engineer in Texas features 4,085 total open postings with active hiring activity. Disclosed compensation has a median of 142,000 USD, providing a clear benchmark for competitive offers in the region.",
+  "summary": "About 4,089 postings match this search on Adzuna for Software Engineer roles in Texas. The market shows solid activity with recent postings and a moderate level of salary transparency.",
   "insights": [
     {
       "id": "market_size",
-      "text": "Adzuna reports 4,085 total open postings matching this search with 94 sampled.",
+      "text": "About 4,089 postings match this search on Adzuna.",
       "confidence": "High",
-      "n_postings": 4085
+      "n_postings": 4089
     },
     {
       "id": "demand",
-      "text": "Found 37 relevant postings out of 94 unique listings fetched.",
+      "text": "Found 37 postings relevant out of 95 postings unique listings fetched.",
       "confidence": "Low",
-      "n_postings": 94
+      "n_postings": 95
     },
     {
       "id": "recency",
-      "text": "Median posting age is 0.5 days; 100.0% were posted in the last 14 days.",
+      "text": "Median posting age is 0.5 days; 100% were posted in the last 14 days.",
       "confidence": "Medium",
       "n_postings": 37
     },
     {
       "id": "employers",
-      "text": "Top hiring employers include Pinnacle Technical Resources, DataAnnotation, Oracle, GM Financial, and Visa.",
+      "text": "Top hiring employers include Pinnacle Technical Resources, Care.com, Oracle, HP, NCR Voyix.",
       "confidence": "Medium",
       "n_postings": 37
     },
     {
       "id": "compensation",
-      "text": "Disclosed pay across 59.5% of postings has a median of 142,000 USD with a middle 50% range of 114,000 to 174,000 USD.",
+      "text": "Disclosed pay (62% of postings) has a median of 144,000 USD (middle 50%: 114,000 USD to 173,000 USD).",
       "confidence": "Medium",
-      "n_postings": 22
+      "n_postings": 23
     },
     {
       "id": "skills",
-      "text": "Most-requested skills include Spring Boot, Java, Python, Azure, and SQS.",
-      "confidence": "Medium",
+      "text": "Most-requested skills (38% of postings mention >=1 tool): AWS, Java, Spring Boot, Python, Lambda.",
+      "confidence": "Low",
       "n_postings": 37
     }
   ],
@@ -47,186 +47,191 @@
       "currency": "USD",
       "period": "annual",
       "p25": 114000.0,
-      "median": 142000.0,
-      "p75": 174000.0,
+      "median": 144000.0,
+      "p75": 173000.0,
       "min_val": 104000.0,
       "max_val": 200000.0,
-      "disclosed_count": 22,
-      "disclosure_rate": 0.595
+      "disclosed_count": 23,
+      "disclosure_rate": 0.622
     },
     "top_skills": [
-      "Spring Boot",
-      "Java",
-      "Python",
-      "Azure",
-      "SQS",
       "AWS",
+      "Java",
+      "Spring Boot",
+      "Python",
+      "Lambda",
       "ECS",
-      "SNS",
+      "SQS",
       "S3",
-      "Lambda"
+      "SNS",
+      "Terraform"
     ]
   },
   "hiring_outlook": {
-    "label": "Hard to fill",
-    "reason": "Score 6/8 (volume=2/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
+    "label": "Competitive",
+    "reason": "Capped due to low evidence (n=37); raw score 6/8 (volume=2/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
   },
   "run_notes": {
     "questions_asked": [
-      "What specific type of engineer are you looking to hire (e.g., Software Engineer, Civil Engineer, Mechanical Engineer)?"
+      "What specific type of engineering role are you looking for? (e.g., Software Engineer, Mechanical Engineer, Civil Engineer)"
     ],
     "answers_given": [
       "Software engineer"
     ],
     "postings_fetched": 100,
-    "postings_analysed": 94,
-    "total_available": 4085,
+    "postings_analysed": 95,
+    "total_available": 4089,
     "retries_used": 0,
     "assumptions": [
-      "Assumed no preference for seniority level",
-      "Assumed work mode can be any"
+      "Assuming no specific software engineering specialization was provided, defaulting to a general software engineer search"
     ],
     "logs": [
       "intake: clear=False",
       "clarify round 1: clear=True",
       "plan_search: 4 variants, target=100",
-      "fetch_postings: fetched=100, unique=94, deduped=6, title_relevant=37, api_failed=False",
-      "prepare_analysis: prepared 94 postings for batch analysis",
+      "fetch_postings: fetched=100, unique=95, deduped=5, title_relevant=37, api_failed=False",
+      "prepare_analysis: prepared 95 postings for batch analysis",
       "analyse_batch 1/2: ok=50, dropped_hallucinated=0, filled_fallback=0",
-      "analyse_batch 2/2: ok=44, dropped_hallucinated=0, filled_fallback=0",
-      "compute_stats: relevant=37, disclosed_pay=22, outlook=Hard to fill"
+      "analyse_batch 2/2: ok=45, dropped_hallucinated=0, filled_fallback=0",
+      "compute_stats: relevant=37, disclosed_pay=23, outlook=Competitive"
     ]
   },
   "evidence": {
     "market_size": [
       {
-        "id": "6001173042",
-        "title": "Full Stack Software Developer (part-time work from home) - AI Trainer",
-        "company": "DataAnnotation",
-        "url": "https://www.adzuna.com/land/ad/6001173042?se=2gYbZyv28RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=3235AFADF7B1E5440D57466E228FB5BA8DB76370"
+        "id": "6001209512",
+        "title": "Senior Audio Software Development Engineer",
+        "company": "HP",
+        "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001163642",
-        "title": "Software Development Engineer III - C# and Azure",
-        "company": "GM Financial",
-        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001205976",
+        "title": "Software Quality Engineer",
+        "company": "NCR Voyix",
+        "url": "https://www.adzuna.com/land/ad/6001205976?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=3196BD704D653649FFA50A8DE6793F1B1BA1D174"
       },
       {
-        "id": "6001153333",
-        "title": "Full Stack Software Developer (part-time work from home) - AI Trainer",
-        "company": "DataAnnotation",
-        "url": "https://www.adzuna.com/land/ad/6001153333?se=2gYbZyv28RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=9B0A4553AD88A2D83F85EEFB70654510DF135EEC"
+        "id": "6001194946",
+        "title": "Principal Software Engineer",
+        "company": "Care.com",
+        "url": "https://www.adzuna.com/details/6001194946?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001140569",
-        "title": "Senior Software Engineer, Core Infrastructure",
-        "company": "Oracle",
-        "url": "https://www.adzuna.com/details/6001140569?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001194900",
+        "title": "Principal Software Engineer",
+        "company": "Care.com",
+        "url": "https://www.adzuna.com/details/6001194900?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001012042",
-        "title": "Software Developer 3",
-        "company": "Oracle",
-        "url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001190820",
+        "title": "Software Development Engineer, Workshop Studio",
+        "company": "Workshop Studio",
+        "url": "https://www.adzuna.com/land/ad/6001190820?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
       }
     ],
     "demand": [
       {
-        "id": "6001173042",
-        "title": "Full Stack Software Developer (part-time work from home) - AI Trainer",
-        "company": "DataAnnotation",
-        "url": "https://www.adzuna.com/land/ad/6001173042?se=2gYbZyv28RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=3235AFADF7B1E5440D57466E228FB5BA8DB76370"
+        "id": "6001209512",
+        "title": "Senior Audio Software Development Engineer",
+        "company": "HP",
+        "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001163642",
-        "title": "Software Development Engineer III - C# and Azure",
-        "company": "GM Financial",
-        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001205976",
+        "title": "Software Quality Engineer",
+        "company": "NCR Voyix",
+        "url": "https://www.adzuna.com/land/ad/6001205976?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=3196BD704D653649FFA50A8DE6793F1B1BA1D174"
       },
       {
-        "id": "6001153333",
-        "title": "Full Stack Software Developer (part-time work from home) - AI Trainer",
-        "company": "DataAnnotation",
-        "url": "https://www.adzuna.com/land/ad/6001153333?se=2gYbZyv28RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=9B0A4553AD88A2D83F85EEFB70654510DF135EEC"
+        "id": "6001194946",
+        "title": "Principal Software Engineer",
+        "company": "Care.com",
+        "url": "https://www.adzuna.com/details/6001194946?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001140569",
-        "title": "Senior Software Engineer, Core Infrastructure",
-        "company": "Oracle",
-        "url": "https://www.adzuna.com/details/6001140569?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001194900",
+        "title": "Principal Software Engineer",
+        "company": "Care.com",
+        "url": "https://www.adzuna.com/details/6001194900?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001012042",
-        "title": "Software Developer 3",
-        "company": "Oracle",
-        "url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001190820",
+        "title": "Software Development Engineer, Workshop Studio",
+        "company": "Workshop Studio",
+        "url": "https://www.adzuna.com/land/ad/6001190820?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
       }
     ],
     "recency": [
       {
-        "id": "6001173042",
-        "title": "Full Stack Software Developer (part-time work from home) - AI Trainer",
-        "company": "DataAnnotation",
-        "url": "https://www.adzuna.com/land/ad/6001173042?se=2gYbZyv28RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=3235AFADF7B1E5440D57466E228FB5BA8DB76370"
+        "id": "6001209512",
+        "title": "Senior Audio Software Development Engineer",
+        "company": "HP",
+        "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001163642",
-        "title": "Software Development Engineer III - C# and Azure",
-        "company": "GM Financial",
-        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001205976",
+        "title": "Software Quality Engineer",
+        "company": "NCR Voyix",
+        "url": "https://www.adzuna.com/land/ad/6001205976?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=3196BD704D653649FFA50A8DE6793F1B1BA1D174"
       },
       {
-        "id": "6001153333",
-        "title": "Full Stack Software Developer (part-time work from home) - AI Trainer",
-        "company": "DataAnnotation",
-        "url": "https://www.adzuna.com/land/ad/6001153333?se=2gYbZyv28RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=9B0A4553AD88A2D83F85EEFB70654510DF135EEC"
+        "id": "6001194946",
+        "title": "Principal Software Engineer",
+        "company": "Care.com",
+        "url": "https://www.adzuna.com/details/6001194946?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001140569",
-        "title": "Senior Software Engineer, Core Infrastructure",
-        "company": "Oracle",
-        "url": "https://www.adzuna.com/details/6001140569?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001194900",
+        "title": "Principal Software Engineer",
+        "company": "Care.com",
+        "url": "https://www.adzuna.com/details/6001194900?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001012042",
-        "title": "Software Developer 3",
-        "company": "Oracle",
-        "url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001190820",
+        "title": "Software Development Engineer, Workshop Studio",
+        "company": "Workshop Studio",
+        "url": "https://www.adzuna.com/land/ad/6001190820?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
       }
     ],
     "employers": [
       {
-        "id": "6001173042",
-        "title": "Full Stack Software Developer (part-time work from home) - AI Trainer",
-        "company": "DataAnnotation",
-        "url": "https://www.adzuna.com/land/ad/6001173042?se=2gYbZyv28RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=3235AFADF7B1E5440D57466E228FB5BA8DB76370"
+        "id": "6001209512",
+        "title": "Senior Audio Software Development Engineer",
+        "company": "HP",
+        "url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001163642",
-        "title": "Software Development Engineer III - C# and Azure",
-        "company": "GM Financial",
-        "url": "https://www.adzuna.com/details/6001163642?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001205976",
+        "title": "Software Quality Engineer",
+        "company": "NCR Voyix",
+        "url": "https://www.adzuna.com/land/ad/6001205976?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=3196BD704D653649FFA50A8DE6793F1B1BA1D174"
       },
       {
-        "id": "6001153333",
-        "title": "Full Stack Software Developer (part-time work from home) - AI Trainer",
-        "company": "DataAnnotation",
-        "url": "https://www.adzuna.com/land/ad/6001153333?se=2gYbZyv28RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=9B0A4553AD88A2D83F85EEFB70654510DF135EEC"
+        "id": "6001194946",
+        "title": "Principal Software Engineer",
+        "company": "Care.com",
+        "url": "https://www.adzuna.com/details/6001194946?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001140569",
-        "title": "Senior Software Engineer, Core Infrastructure",
-        "company": "Oracle",
-        "url": "https://www.adzuna.com/details/6001140569?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001194900",
+        "title": "Principal Software Engineer",
+        "company": "Care.com",
+        "url": "https://www.adzuna.com/details/6001194900?utm_medium=api&utm_source=0cf96cfb"
       },
       {
-        "id": "6001012042",
-        "title": "Software Developer 3",
-        "company": "Oracle",
-        "url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=0cf96cfb"
+        "id": "6001190820",
+        "title": "Software Development Engineer, Workshop Studio",
+        "company": "Workshop Studio",
+        "url": "https://www.adzuna.com/land/ad/6001190820?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
       }
     ],
     "compensation": [
+      {
+        "id": "6001190820",
+        "title": "Software Development Engineer, Workshop Studio",
+        "company": "Workshop Studio",
+        "url": "https://www.adzuna.com/land/ad/6001190820?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+      },
       {
         "id": "6001140569",
         "title": "Senior Software Engineer, Core Infrastructure",
@@ -249,13 +254,7 @@
         "id": "6000935031",
         "title": "Sr. Software Development Engineer, Agentic AI",
         "company": "Amazon",
-        "url": "https://www.adzuna.com/land/ad/6000935031?se=2gYbZyv28RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=432A4DE7B4557429B8EC8B24B85150E1E2F8ADB2"
-      },
-      {
-        "id": "6000921102",
-        "title": "Full Stack Engineer 4",
-        "company": "Capital One",
-        "url": "https://www.adzuna.com/land/ad/6000921102?se=2gYbZyv28RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=22A4A5741BD2E37D2BDFE109C793D1BA4505066E"
+        "url": "https://www.adzuna.com/land/ad/6000935031?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=432A4DE7B4557429B8EC8B24B85150E1E2F8ADB2"
       }
     ],
     "skills": [
@@ -275,7 +274,7 @@
         "id": "6000695834",
         "title": "Software Engineer 1 (Mainframe/Cobol)",
         "company": "U.S. Bank",
-        "url": "https://www.adzuna.com/land/ad/6000695834?se=2gYbZyv28RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=A647005451C3B169BC7D77FC304BC46C0EF5C145"
+        "url": "https://www.adzuna.com/land/ad/6000695834?se=QjmXnS728RGyivIRQCfCHQ&utm_medium=api&utm_source=0cf96cfb&v=A647005451C3B169BC7D77FC304BC46C0EF5C145"
       },
       {
         "id": "6000658792",
