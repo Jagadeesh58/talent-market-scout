@@ -1,0 +1,232 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "country": "in",
+  "summary": "The talent market for Data Analyst in Bangalore shows low data confidence with 37 relevant postings out of 96 unique listings fetched. Pay disclosure is very low at 5.4% of postings, indicating that compensation details should be verified carefully. Overall, the market remains active with top hiring from employers like Amazon and Finastra Technology.",
+  "insights": [
+    {
+      "id": "demand",
+      "text": "Found 37 relevant postings out of 96 unique listings fetched.",
+      "confidence": "Low",
+      "n_postings": 96
+    },
+    {
+      "id": "recency",
+      "text": "Median posting age is 7.0 days; 100.0% were posted in the last 14 days.",
+      "confidence": "Medium",
+      "n_postings": 37
+    },
+    {
+      "id": "employers",
+      "text": "Top hiring employers include Amazon, Finastra Technology, India\u2019s first online school, Eurofins GSC IT DC, Kyndryl.",
+      "confidence": "Medium",
+      "n_postings": 37
+    },
+    {
+      "id": "compensation",
+      "text": "Disclosed pay (5.4% of postings) has a median of 1650000.0 INR (middle 50%: 1550000.0-1750000.0 INR).",
+      "confidence": "Low",
+      "n_postings": 2
+    },
+    {
+      "id": "skills",
+      "text": "Most-requested skills: Data Analysis, Data Analytics, Business Analysis, Analytics, Reporting.",
+      "confidence": "Medium",
+      "n_postings": 37
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Data Analyst",
+    "salary_band": {
+      "currency": "INR",
+      "period": "annual",
+      "p25": 1550000.0,
+      "median": 1650000.0,
+      "p75": 1750000.0,
+      "min_val": 1450000.0,
+      "max_val": 1850000.0,
+      "disclosed_count": 2,
+      "disclosure_rate": 0.054
+    },
+    "top_skills": [
+      "Data Analysis",
+      "Data Analytics",
+      "Business Analysis",
+      "Analytics",
+      "Reporting",
+      "Data Automation",
+      "Data Modeling",
+      "SQL",
+      "Data Pipelines",
+      "Business Analytics"
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "Score 5/8 (volume=1/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
+  },
+  "run_notes": {
+    "questions_asked": [],
+    "answers_given": [],
+    "postings_fetched": 100,
+    "postings_analysed": 96,
+    "retries_used": 0,
+    "assumptions": [
+      "Assumed mid-level seniority as none was specified.",
+      "Assumed INR currency for Bangalore, India."
+    ],
+    "logs": [
+      "intake: clear=True",
+      "plan_search: 3 variants, target=100",
+      "fetch_postings: fetched=100, unique=96, deduped=4, title_relevant=42, api_failed=False",
+      "prepare_analysis: prepared 96 postings for batch analysis",
+      "analyse_batch 1/2: ok=50, dropped_hallucinated=0, filled_fallback=0",
+      "analyse_batch 2/2: ok=46, dropped_hallucinated=0, filled_fallback=0",
+      "compute_stats: relevant=37, disclosed_pay=2, outlook=Competitive"
+    ]
+  },
+  "evidence": {
+    "demand": [
+      {
+        "id": "6000805227",
+        "title": "Data Analyst",
+        "company": "Kyndryl",
+        "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000804540",
+        "title": "Data Analyst",
+        "company": "Insight Global",
+        "url": "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5997996462",
+        "title": "Senior Data Analyst",
+        "company": "Scripbox",
+        "url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996926719",
+        "title": "Lead, Digital Governance and IT Data Analyst",
+        "company": "Schneider Electric",
+        "url": "https://www.adzuna.in/details/5996926719?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996767200",
+        "title": "Senior Data Analyst",
+        "company": "Smiths Detection",
+        "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ],
+    "recency": [
+      {
+        "id": "6000805227",
+        "title": "Data Analyst",
+        "company": "Kyndryl",
+        "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000804540",
+        "title": "Data Analyst",
+        "company": "Insight Global",
+        "url": "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5997996462",
+        "title": "Senior Data Analyst",
+        "company": "Scripbox",
+        "url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996926719",
+        "title": "Lead, Digital Governance and IT Data Analyst",
+        "company": "Schneider Electric",
+        "url": "https://www.adzuna.in/details/5996926719?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996767200",
+        "title": "Senior Data Analyst",
+        "company": "Smiths Detection",
+        "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ],
+    "employers": [
+      {
+        "id": "6000805227",
+        "title": "Data Analyst",
+        "company": "Kyndryl",
+        "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000804540",
+        "title": "Data Analyst",
+        "company": "Insight Global",
+        "url": "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5997996462",
+        "title": "Senior Data Analyst",
+        "company": "Scripbox",
+        "url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996926719",
+        "title": "Lead, Digital Governance and IT Data Analyst",
+        "company": "Schneider Electric",
+        "url": "https://www.adzuna.in/details/5996926719?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996767200",
+        "title": "Senior Data Analyst",
+        "company": "Smiths Detection",
+        "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ],
+    "compensation": [
+      {
+        "id": "5997996462",
+        "title": "Senior Data Analyst",
+        "company": "Scripbox",
+        "url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5995403659",
+        "title": "SAP IBP Consultant",
+        "company": "Zorba Consulting India",
+        "url": "https://www.adzuna.in/details/5995403659?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ],
+    "skills": [
+      {
+        "id": "6000805227",
+        "title": "Data Analyst",
+        "company": "Kyndryl",
+        "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5997996462",
+        "title": "Senior Data Analyst",
+        "company": "Scripbox",
+        "url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996926719",
+        "title": "Lead, Digital Governance and IT Data Analyst",
+        "company": "Schneider Electric",
+        "url": "https://www.adzuna.in/details/5996926719?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996767200",
+        "title": "Senior Data Analyst",
+        "company": "Smiths Detection",
+        "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996255177",
+        "title": "Salesforce Data & Reporting Analyst",
+        "company": "Cushman & Wakefield",
+        "url": "https://www.adzuna.in/details/5996255177?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ]
+  }
+}

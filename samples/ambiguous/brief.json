@@ -1,0 +1,255 @@
+{
+  "role": "Software engineer",
+  "location": "Texas",
+  "country": "us",
+  "summary": "The talent market for Software engineer in Texas shows high demand with 111 relevant listings and very fresh postings. Compensation data is available for 38.7% of postings, indicating a competitive median salary of 141000.0 USD.",
+  "insights": [
+    {
+      "id": "demand",
+      "text": "Found 111 relevant postings out of 132 unique listings fetched.",
+      "confidence": "High",
+      "n_postings": 132
+    },
+    {
+      "id": "recency",
+      "text": "Median posting age is 0.8 days; 100.0% were posted in the last 14 days.",
+      "confidence": "High",
+      "n_postings": 111
+    },
+    {
+      "id": "employers",
+      "text": "Top hiring employers include DataAnnotation, Maximus, Visa, Pinnacle Technical Resources, and Apex Systems.",
+      "confidence": "High",
+      "n_postings": 111
+    },
+    {
+      "id": "compensation",
+      "text": "Disclosed pay (38.7% of postings) has a median of 141000.0 USD (middle 50%: 135000.0-171000.0 USD).",
+      "confidence": "Medium",
+      "n_postings": 43
+    },
+    {
+      "id": "skills",
+      "text": "Most-requested skills: Full Stack, .NET, Backend, Java, Software Engineering.",
+      "confidence": "High",
+      "n_postings": 111
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Senior Software Engineer",
+    "salary_band": {
+      "currency": "USD",
+      "period": "annual",
+      "p25": 135000.0,
+      "median": 141000.0,
+      "p75": 171000.0,
+      "min_val": 103000.0,
+      "max_val": 230000.0,
+      "disclosed_count": 43,
+      "disclosure_rate": 0.387
+    },
+    "top_skills": [
+      "Full Stack",
+      ".NET",
+      "Backend",
+      "Java",
+      "Software Engineering",
+      "Microservices",
+      "AWS",
+      "React",
+      "REST APIs",
+      "DevOps"
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Hard to fill",
+    "reason": "Score 6/8 (volume=2/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
+  },
+  "run_notes": {
+    "questions_asked": [
+      "What specific engineering discipline are you looking for? (e.g., Software, Mechanical, Civil, Electrical)"
+    ],
+    "answers_given": [
+      "Software engineer"
+    ],
+    "postings_fetched": 150,
+    "postings_analysed": 132,
+    "retries_used": 0,
+    "assumptions": [
+      "Seniority assumed as any due to no preference"
+    ],
+    "logs": [
+      "intake: clear=False",
+      "clarify round 1: clear=True",
+      "plan_search: 4 variants, target=100",
+      "fetch_postings: fetched=150, unique=132, deduped=18, title_relevant=77, api_failed=False",
+      "prepare_analysis: prepared 132 postings for batch analysis",
+      "analyse_batch 1/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
+      "analyse_batch 2/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
+      "analyse_batch 3/3: ok=32, dropped_hallucinated=0, filled_fallback=0",
+      "compute_stats: relevant=111, disclosed_pay=43, outlook=Hard to fill"
+    ]
+  },
+  "evidence": {
+    "demand": [
+      {
+        "id": "6001109714",
+        "title": "Sr Engineer, Data",
+        "company": "External Crown Castle Careers",
+        "url": "https://www.adzuna.com/land/ad/6001109714?se=gD0yTST28RGj6o5JssM-ew&utm_medium=api&utm_source=0cf96cfb&v=0C9BD2592D879D4B168AEC12EBA3565C64002D93"
+      },
+      {
+        "id": "6001092841",
+        "title": "Sr. Manager, Software Engineering",
+        "company": "Q2 Software",
+        "url": "https://www.adzuna.com/details/6001092841?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6001012042",
+        "title": "Software Developer 3",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000995570",
+        "title": "Staff Software Engineer",
+        "company": "Visa",
+        "url": "https://www.adzuna.com/details/6000995570?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000949054",
+        "title": "KG-3X Software Programmer (Cryptologic Systems)",
+        "company": "ATTAINX",
+        "url": "https://www.adzuna.com/details/6000949054?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ],
+    "recency": [
+      {
+        "id": "6001109714",
+        "title": "Sr Engineer, Data",
+        "company": "External Crown Castle Careers",
+        "url": "https://www.adzuna.com/land/ad/6001109714?se=gD0yTST28RGj6o5JssM-ew&utm_medium=api&utm_source=0cf96cfb&v=0C9BD2592D879D4B168AEC12EBA3565C64002D93"
+      },
+      {
+        "id": "6001092841",
+        "title": "Sr. Manager, Software Engineering",
+        "company": "Q2 Software",
+        "url": "https://www.adzuna.com/details/6001092841?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6001012042",
+        "title": "Software Developer 3",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000995570",
+        "title": "Staff Software Engineer",
+        "company": "Visa",
+        "url": "https://www.adzuna.com/details/6000995570?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000949054",
+        "title": "KG-3X Software Programmer (Cryptologic Systems)",
+        "company": "ATTAINX",
+        "url": "https://www.adzuna.com/details/6000949054?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ],
+    "employers": [
+      {
+        "id": "6001109714",
+        "title": "Sr Engineer, Data",
+        "company": "External Crown Castle Careers",
+        "url": "https://www.adzuna.com/land/ad/6001109714?se=gD0yTST28RGj6o5JssM-ew&utm_medium=api&utm_source=0cf96cfb&v=0C9BD2592D879D4B168AEC12EBA3565C64002D93"
+      },
+      {
+        "id": "6001092841",
+        "title": "Sr. Manager, Software Engineering",
+        "company": "Q2 Software",
+        "url": "https://www.adzuna.com/details/6001092841?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6001012042",
+        "title": "Software Developer 3",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000995570",
+        "title": "Staff Software Engineer",
+        "company": "Visa",
+        "url": "https://www.adzuna.com/details/6000995570?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000949054",
+        "title": "KG-3X Software Programmer (Cryptologic Systems)",
+        "company": "ATTAINX",
+        "url": "https://www.adzuna.com/details/6000949054?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ],
+    "compensation": [
+      {
+        "id": "6001109714",
+        "title": "Sr Engineer, Data",
+        "company": "External Crown Castle Careers",
+        "url": "https://www.adzuna.com/land/ad/6001109714?se=gD0yTST28RGj6o5JssM-ew&utm_medium=api&utm_source=0cf96cfb&v=0C9BD2592D879D4B168AEC12EBA3565C64002D93"
+      },
+      {
+        "id": "6001012042",
+        "title": "Software Developer 3",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000995570",
+        "title": "Staff Software Engineer",
+        "company": "Visa",
+        "url": "https://www.adzuna.com/details/6000995570?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000949054",
+        "title": "KG-3X Software Programmer (Cryptologic Systems)",
+        "company": "ATTAINX",
+        "url": "https://www.adzuna.com/details/6000949054?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000935031",
+        "title": "Sr. Software Development Engineer, Agentic AI",
+        "company": "Amazon",
+        "url": "https://www.adzuna.com/land/ad/6000935031?se=gD0yTST28RGj6o5JssM-ew&utm_medium=api&utm_source=0cf96cfb&v=432A4DE7B4557429B8EC8B24B85150E1E2F8ADB2"
+      }
+    ],
+    "skills": [
+      {
+        "id": "6001109714",
+        "title": "Sr Engineer, Data",
+        "company": "External Crown Castle Careers",
+        "url": "https://www.adzuna.com/land/ad/6001109714?se=gD0yTST28RGj6o5JssM-ew&utm_medium=api&utm_source=0cf96cfb&v=0C9BD2592D879D4B168AEC12EBA3565C64002D93"
+      },
+      {
+        "id": "6001092841",
+        "title": "Sr. Manager, Software Engineering",
+        "company": "Q2 Software",
+        "url": "https://www.adzuna.com/details/6001092841?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6001012042",
+        "title": "Software Developer 3",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000995570",
+        "title": "Staff Software Engineer",
+        "company": "Visa",
+        "url": "https://www.adzuna.com/details/6000995570?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000949054",
+        "title": "KG-3X Software Programmer (Cryptologic Systems)",
+        "company": "ATTAINX",
+        "url": "https://www.adzuna.com/details/6000949054?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ]
+  }
+}

@@ -48,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Starting Talent Market Scout ({'DEMO' if args.demo else 'LIVE'})...")
         pause = advance(graph, state, cfg, on_node=lambda n: print(f"  [done] {n}"))
         answer_queue = [a.strip() for a in args.answers.split("|")] if args.answers else []
+        non_interactive = bool(args.answers)
 
         while pause is not None:
             questions = pause.get("questions", [])
@@ -57,6 +58,9 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  ? {q}")
                 if answer_queue:
                     ans = answer_queue.pop(0)
+                    print(f"  > {ans}")
+                elif non_interactive:
+                    ans = "no preference"
                     print(f"  > {ans}")
                 else:
                     ans = input("  > ").strip()

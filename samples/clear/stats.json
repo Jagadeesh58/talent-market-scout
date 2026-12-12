@@ -1,0 +1,476 @@
+{
+  "counts": {
+    "raw_fetched": 100,
+    "unique": 96,
+    "relevant": 37
+  },
+  "recency": {
+    "median_age_days": 7.0,
+    "within_7d_share": 0.649,
+    "within_14d_share": 1.0,
+    "within_30d_share": 1.0
+  },
+  "top_employers": [
+    {
+      "name": "Amazon",
+      "count": 3,
+      "share": 0.081
+    },
+    {
+      "name": "Finastra Technology",
+      "count": 2,
+      "share": 0.054
+    },
+    {
+      "name": "India\u2019s first online school",
+      "count": 2,
+      "share": 0.054
+    },
+    {
+      "name": "Eurofins GSC IT DC",
+      "count": 2,
+      "share": 0.054
+    },
+    {
+      "name": "Kyndryl",
+      "count": 1,
+      "share": 0.027
+    }
+  ],
+  "top_titles": [
+    {
+      "title": "Senior Data Analyst",
+      "count": 5
+    },
+    {
+      "title": "Data Analyst",
+      "count": 4
+    },
+    {
+      "title": "Business Analyst",
+      "count": 3
+    },
+    {
+      "title": "Senior Analyst, Data Automation",
+      "count": 3
+    },
+    {
+      "title": "Consultant - Environmental",
+      "count": 2
+    }
+  ],
+  "salary": {
+    "currency": "INR",
+    "period": "annual",
+    "p25": 1550000.0,
+    "median": 1650000.0,
+    "p75": 1750000.0,
+    "min_val": 1450000.0,
+    "max_val": 1850000.0,
+    "disclosed_count": 2,
+    "disclosure_rate": 0.054,
+    "predicted_excluded": 0,
+    "implausible_dropped": 0,
+    "outliers_dropped": 0,
+    "hourly_converted": 0
+  },
+  "skills": [
+    {
+      "skill": "Data Analysis",
+      "count": 17,
+      "share": 0.459,
+      "posting_ids": [
+        "5997996462",
+        "5996255177",
+        "5996252513",
+        "5995666089",
+        "5994548741"
+      ]
+    },
+    {
+      "skill": "Data Analytics",
+      "count": 5,
+      "share": 0.135,
+      "posting_ids": [
+        "6000805227",
+        "5993356835",
+        "5989786317",
+        "5988869393",
+        "5988869388"
+      ]
+    },
+    {
+      "skill": "Business Analysis",
+      "count": 5,
+      "share": 0.135,
+      "posting_ids": [
+        "5990725336",
+        "5990725079",
+        "5989807319",
+        "5989549926",
+        "5989225523"
+      ]
+    },
+    {
+      "skill": "Analytics",
+      "count": 3,
+      "share": 0.081,
+      "posting_ids": [
+        "5996926719",
+        "5996767200",
+        "5990725336"
+      ]
+    },
+    {
+      "skill": "Reporting",
+      "count": 3,
+      "share": 0.081,
+      "posting_ids": [
+        "5996926719",
+        "5996255177",
+        "5989786317"
+      ]
+    },
+    {
+      "skill": "Data Automation",
+      "count": 3,
+      "share": 0.081,
+      "posting_ids": [
+        "5990446853",
+        "5989815714",
+        "5989225267"
+      ]
+    },
+    {
+      "skill": "Data Modeling",
+      "count": 2,
+      "share": 0.054,
+      "posting_ids": [
+        "6000805227",
+        "5991347751"
+      ]
+    },
+    {
+      "skill": "SQL",
+      "count": 2,
+      "share": 0.054,
+      "posting_ids": [
+        "6000805227",
+        "5996767200"
+      ]
+    },
+    {
+      "skill": "Data Pipelines",
+      "count": 2,
+      "share": 0.054,
+      "posting_ids": [
+        "5997996462",
+        "5991347751"
+      ]
+    },
+    {
+      "skill": "Business Analytics",
+      "count": 2,
+      "share": 0.054,
+      "posting_ids": [
+        "5991347751",
+        "5988259882"
+      ]
+    },
+    {
+      "skill": "Environmental Data Analysis",
+      "count": 2,
+      "share": 0.054,
+      "posting_ids": [
+        "5991347456",
+        "5990729497"
+      ]
+    },
+    {
+      "skill": "Data Management",
+      "count": 2,
+      "share": 0.054,
+      "posting_ids": [
+        "5991347456",
+        "5990729497"
+      ]
+    },
+    {
+      "skill": "GIS",
+      "count": 2,
+      "share": 0.054,
+      "posting_ids": [
+        "5991347456",
+        "5990729497"
+      ]
+    },
+    {
+      "skill": "Data Governance",
+      "count": 2,
+      "share": 0.054,
+      "posting_ids": [
+        "5989786317",
+        "5988271203"
+      ]
+    },
+    {
+      "skill": "Business Intelligence",
+      "count": 2,
+      "share": 0.054,
+      "posting_ids": [
+        "5989225523",
+        "5988869393"
+      ]
+    }
+  ],
+  "skill_coverage": 0.973,
+  "work_mode_shares": {
+    "onsite": 1.0
+  },
+  "seniority_shares": {
+    "senior": 0.714,
+    "mid": 0.238,
+    "executive": 0.048
+  },
+  "facts": [
+    {
+      "id": "demand",
+      "n_postings": 96,
+      "agreement": 0.385,
+      "confidence": "Low",
+      "data": {
+        "raw_fetched": 100,
+        "unique": 96,
+        "relevant": 37
+      },
+      "default_text": "Found 37 relevant postings out of 96 unique listings fetched."
+    },
+    {
+      "id": "recency",
+      "n_postings": 37,
+      "agreement": 1.0,
+      "confidence": "Medium",
+      "data": {
+        "median_age_days": 7.0,
+        "within_7d_pct": 64.9,
+        "within_14d_pct": 100.0
+      },
+      "default_text": "Median posting age is 7.0 days; 100.0% were posted in the last 14 days."
+    },
+    {
+      "id": "employers",
+      "n_postings": 37,
+      "agreement": 1.0,
+      "confidence": "Medium",
+      "data": {
+        "top_employers": [
+          {
+            "name": "Amazon",
+            "count": 3,
+            "share": 0.081
+          },
+          {
+            "name": "Finastra Technology",
+            "count": 2,
+            "share": 0.054
+          },
+          {
+            "name": "India\u2019s first online school",
+            "count": 2,
+            "share": 0.054
+          },
+          {
+            "name": "Eurofins GSC IT DC",
+            "count": 2,
+            "share": 0.054
+          },
+          {
+            "name": "Kyndryl",
+            "count": 1,
+            "share": 0.027
+          }
+        ]
+      },
+      "default_text": "Top hiring employers include Amazon, Finastra Technology, India\u2019s first online school."
+    },
+    {
+      "id": "compensation",
+      "n_postings": 2,
+      "agreement": 0.939,
+      "confidence": "Low",
+      "data": {
+        "currency": "INR",
+        "p25": 1550000.0,
+        "median": 1650000.0,
+        "p75": 1750000.0,
+        "disclosure_pct": 5.4
+      },
+      "default_text": "Disclosed pay (5.4% of postings) has a median of 1650000.0 INR (middle 50%: 1550000.0-1750000.0 INR)."
+    },
+    {
+      "id": "skills",
+      "n_postings": 37,
+      "agreement": 0.973,
+      "confidence": "Medium",
+      "data": {
+        "top_skills": [
+          "Data Analysis",
+          "Data Analytics",
+          "Business Analysis",
+          "Analytics",
+          "Reporting"
+        ],
+        "coverage_pct": 97.3
+      },
+      "default_text": "Most-requested skills: Data Analysis, Data Analytics, Business Analysis, Analytics, Reporting."
+    }
+  ],
+  "evidence": {
+    "demand": [
+      {
+        "id": "6000805227",
+        "title": "Data Analyst",
+        "company": "Kyndryl",
+        "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000804540",
+        "title": "Data Analyst",
+        "company": "Insight Global",
+        "url": "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5997996462",
+        "title": "Senior Data Analyst",
+        "company": "Scripbox",
+        "url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996926719",
+        "title": "Lead, Digital Governance and IT Data Analyst",
+        "company": "Schneider Electric",
+        "url": "https://www.adzuna.in/details/5996926719?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996767200",
+        "title": "Senior Data Analyst",
+        "company": "Smiths Detection",
+        "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ],
+    "recency": [
+      {
+        "id": "6000805227",
+        "title": "Data Analyst",
+        "company": "Kyndryl",
+        "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000804540",
+        "title": "Data Analyst",
+        "company": "Insight Global",
+        "url": "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5997996462",
+        "title": "Senior Data Analyst",
+        "company": "Scripbox",
+        "url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996926719",
+        "title": "Lead, Digital Governance and IT Data Analyst",
+        "company": "Schneider Electric",
+        "url": "https://www.adzuna.in/details/5996926719?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996767200",
+        "title": "Senior Data Analyst",
+        "company": "Smiths Detection",
+        "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ],
+    "employers": [
+      {
+        "id": "6000805227",
+        "title": "Data Analyst",
+        "company": "Kyndryl",
+        "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000804540",
+        "title": "Data Analyst",
+        "company": "Insight Global",
+        "url": "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5997996462",
+        "title": "Senior Data Analyst",
+        "company": "Scripbox",
+        "url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996926719",
+        "title": "Lead, Digital Governance and IT Data Analyst",
+        "company": "Schneider Electric",
+        "url": "https://www.adzuna.in/details/5996926719?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996767200",
+        "title": "Senior Data Analyst",
+        "company": "Smiths Detection",
+        "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ],
+    "compensation": [
+      {
+        "id": "5997996462",
+        "title": "Senior Data Analyst",
+        "company": "Scripbox",
+        "url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5995403659",
+        "title": "SAP IBP Consultant",
+        "company": "Zorba Consulting India",
+        "url": "https://www.adzuna.in/details/5995403659?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ],
+    "skills": [
+      {
+        "id": "6000805227",
+        "title": "Data Analyst",
+        "company": "Kyndryl",
+        "url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5997996462",
+        "title": "Senior Data Analyst",
+        "company": "Scripbox",
+        "url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996926719",
+        "title": "Lead, Digital Governance and IT Data Analyst",
+        "company": "Schneider Electric",
+        "url": "https://www.adzuna.in/details/5996926719?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996767200",
+        "title": "Senior Data Analyst",
+        "company": "Smiths Detection",
+        "url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "5996255177",
+        "title": "Salesforce Data & Reporting Analyst",
+        "company": "Cushman & Wakefield",
+        "url": "https://www.adzuna.in/details/5996255177?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ]
+  },
+  "outlook": {
+    "label": "Competitive",
+    "reason": "Score 5/8 (volume=1/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
+  }
+}

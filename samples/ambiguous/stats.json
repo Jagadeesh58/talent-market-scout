@@ -1,0 +1,531 @@
+{
+  "counts": {
+    "raw_fetched": 150,
+    "unique": 132,
+    "relevant": 111
+  },
+  "recency": {
+    "median_age_days": 0.8,
+    "within_7d_share": 1.0,
+    "within_14d_share": 1.0,
+    "within_30d_share": 1.0
+  },
+  "top_employers": [
+    {
+      "name": "DataAnnotation",
+      "count": 9,
+      "share": 0.081
+    },
+    {
+      "name": "Maximus",
+      "count": 9,
+      "share": 0.081
+    },
+    {
+      "name": "Visa",
+      "count": 6,
+      "share": 0.054
+    },
+    {
+      "name": "Pinnacle Technical Resources",
+      "count": 5,
+      "share": 0.045
+    },
+    {
+      "name": "Apex Systems",
+      "count": 5,
+      "share": 0.045
+    }
+  ],
+  "top_titles": [
+    {
+      "title": "Senior Full Stack Software Engineer",
+      "count": 4
+    },
+    {
+      "title": "Backend Software Developer",
+      "count": 4
+    },
+    {
+      "title": "Senior Software Engineer",
+      "count": 3
+    },
+    {
+      "title": "Software Engineer Full Stack / Backend I (Full Time) - United States",
+      "count": 3
+    },
+    {
+      "title": "Programmer (part-time work from home) - AI Trainer",
+      "count": 2
+    }
+  ],
+  "salary": {
+    "currency": "USD",
+    "period": "annual",
+    "p25": 135000.0,
+    "median": 141000.0,
+    "p75": 171000.0,
+    "min_val": 103000.0,
+    "max_val": 230000.0,
+    "disclosed_count": 43,
+    "disclosure_rate": 0.387,
+    "predicted_excluded": 68,
+    "implausible_dropped": 0,
+    "outliers_dropped": 0,
+    "hourly_converted": 0
+  },
+  "skills": [
+    {
+      "skill": "Full Stack",
+      "count": 30,
+      "share": 0.27,
+      "posting_ids": [
+        "6000878231",
+        "6000759432",
+        "6000692375",
+        "6000570381",
+        "6000570306"
+      ]
+    },
+    {
+      "skill": ".NET",
+      "count": 18,
+      "share": 0.162,
+      "posting_ids": [
+        "6000583274",
+        "6000564321",
+        "6000560071",
+        "6000451682",
+        "6000451685"
+      ]
+    },
+    {
+      "skill": "Backend",
+      "count": 18,
+      "share": 0.162,
+      "posting_ids": [
+        "6000565021",
+        "6000491318",
+        "6000390887",
+        "6000295602",
+        "6000210619"
+      ]
+    },
+    {
+      "skill": "Java",
+      "count": 15,
+      "share": 0.135,
+      "posting_ids": [
+        "6000570381",
+        "6000488072",
+        "6000390887",
+        "6000301951",
+        "6000210619"
+      ]
+    },
+    {
+      "skill": "Software Engineering",
+      "count": 12,
+      "share": 0.108,
+      "posting_ids": [
+        "6001092841",
+        "6000949054",
+        "6000893378",
+        "6000583990",
+        "6000583210"
+      ]
+    },
+    {
+      "skill": "Microservices",
+      "count": 12,
+      "share": 0.108,
+      "posting_ids": [
+        "6000775212",
+        "6000583274",
+        "6000488072",
+        "6000390887",
+        "6000301951"
+      ]
+    },
+    {
+      "skill": "AWS",
+      "count": 11,
+      "share": 0.099,
+      "posting_ids": [
+        "6000646528",
+        "6000570306",
+        "6000488072",
+        "6000451682",
+        "6000451685"
+      ]
+    },
+    {
+      "skill": "React",
+      "count": 10,
+      "share": 0.09,
+      "posting_ids": [
+        "6000767078",
+        "6000570381",
+        "6000570306",
+        "6000560071",
+        "6000301951"
+      ]
+    },
+    {
+      "skill": "REST APIs",
+      "count": 10,
+      "share": 0.09,
+      "posting_ids": [
+        "6000584463",
+        "6000557424",
+        "6000451682",
+        "6000451685",
+        "6000451679"
+      ]
+    },
+    {
+      "skill": "DevOps",
+      "count": 9,
+      "share": 0.081,
+      "posting_ids": [
+        "6000943003",
+        "6000759450",
+        "6000759432",
+        "6000759286",
+        "6000695368"
+      ]
+    },
+    {
+      "skill": "Machine Learning",
+      "count": 9,
+      "share": 0.081,
+      "posting_ids": [
+        "6000943003",
+        "6000759450",
+        "6000759432",
+        "6000759286",
+        "6000695368"
+      ]
+    },
+    {
+      "skill": "Spring Boot",
+      "count": 9,
+      "share": 0.081,
+      "posting_ids": [
+        "6000775212",
+        "6000570381",
+        "6000488072",
+        "6000390887",
+        "6000301951"
+      ]
+    },
+    {
+      "skill": "Python",
+      "count": 9,
+      "share": 0.081,
+      "posting_ids": [
+        "6000584463",
+        "6000570306",
+        "6000567834",
+        "6000565021",
+        "6000295602"
+      ]
+    },
+    {
+      "skill": "C#",
+      "count": 9,
+      "share": 0.081,
+      "posting_ids": [
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678",
+        "6000450672"
+      ]
+    },
+    {
+      "skill": "AI",
+      "count": 8,
+      "share": 0.072,
+      "posting_ids": [
+        "6000887414",
+        "6000774048",
+        "5999669441",
+        "5999249385",
+        "5999247675"
+      ]
+    }
+  ],
+  "skill_coverage": 0.964,
+  "work_mode_shares": {
+    "onsite": 0.3,
+    "remote": 0.48,
+    "hybrid": 0.22
+  },
+  "seniority_shares": {
+    "senior": 0.701,
+    "intern": 0.03,
+    "mid": 0.03,
+    "junior": 0.03,
+    "lead": 0.209
+  },
+  "facts": [
+    {
+      "id": "demand",
+      "n_postings": 132,
+      "agreement": 0.841,
+      "confidence": "High",
+      "data": {
+        "raw_fetched": 150,
+        "unique": 132,
+        "relevant": 111
+      },
+      "default_text": "Found 111 relevant postings out of 132 unique listings fetched."
+    },
+    {
+      "id": "recency",
+      "n_postings": 111,
+      "agreement": 1.0,
+      "confidence": "High",
+      "data": {
+        "median_age_days": 0.8,
+        "within_7d_pct": 100.0,
+        "within_14d_pct": 100.0
+      },
+      "default_text": "Median posting age is 0.8 days; 100.0% were posted in the last 14 days."
+    },
+    {
+      "id": "employers",
+      "n_postings": 111,
+      "agreement": 1.0,
+      "confidence": "High",
+      "data": {
+        "top_employers": [
+          {
+            "name": "DataAnnotation",
+            "count": 9,
+            "share": 0.081
+          },
+          {
+            "name": "Maximus",
+            "count": 9,
+            "share": 0.081
+          },
+          {
+            "name": "Visa",
+            "count": 6,
+            "share": 0.054
+          },
+          {
+            "name": "Pinnacle Technical Resources",
+            "count": 5,
+            "share": 0.045
+          },
+          {
+            "name": "Apex Systems",
+            "count": 5,
+            "share": 0.045
+          }
+        ]
+      },
+      "default_text": "Top hiring employers include DataAnnotation, Maximus, Visa."
+    },
+    {
+      "id": "compensation",
+      "n_postings": 43,
+      "agreement": 0.872,
+      "confidence": "Medium",
+      "data": {
+        "currency": "USD",
+        "p25": 135000.0,
+        "median": 141000.0,
+        "p75": 171000.0,
+        "disclosure_pct": 38.7
+      },
+      "default_text": "Disclosed pay (38.7% of postings) has a median of 141000.0 USD (middle 50%: 135000.0-171000.0 USD)."
+    },
+    {
+      "id": "skills",
+      "n_postings": 111,
+      "agreement": 0.964,
+      "confidence": "High",
+      "data": {
+        "top_skills": [
+          "Full Stack",
+          ".NET",
+          "Backend",
+          "Java",
+          "Software Engineering"
+        ],
+        "coverage_pct": 96.4
+      },
+      "default_text": "Most-requested skills: Full Stack, .NET, Backend, Java, Software Engineering."
+    }
+  ],
+  "evidence": {
+    "demand": [
+      {
+        "id": "6001109714",
+        "title": "Sr Engineer, Data",
+        "company": "External Crown Castle Careers",
+        "url": "https://www.adzuna.com/land/ad/6001109714?se=gD0yTST28RGj6o5JssM-ew&utm_medium=api&utm_source=0cf96cfb&v=0C9BD2592D879D4B168AEC12EBA3565C64002D93"
+      },
+      {
+        "id": "6001092841",
+        "title": "Sr. Manager, Software Engineering",
+        "company": "Q2 Software",
+        "url": "https://www.adzuna.com/details/6001092841?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6001012042",
+        "title": "Software Developer 3",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000995570",
+        "title": "Staff Software Engineer",
+        "company": "Visa",
+        "url": "https://www.adzuna.com/details/6000995570?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000949054",
+        "title": "KG-3X Software Programmer (Cryptologic Systems)",
+        "company": "ATTAINX",
+        "url": "https://www.adzuna.com/details/6000949054?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ],
+    "recency": [
+      {
+        "id": "6001109714",
+        "title": "Sr Engineer, Data",
+        "company": "External Crown Castle Careers",
+        "url": "https://www.adzuna.com/land/ad/6001109714?se=gD0yTST28RGj6o5JssM-ew&utm_medium=api&utm_source=0cf96cfb&v=0C9BD2592D879D4B168AEC12EBA3565C64002D93"
+      },
+      {
+        "id": "6001092841",
+        "title": "Sr. Manager, Software Engineering",
+        "company": "Q2 Software",
+        "url": "https://www.adzuna.com/details/6001092841?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6001012042",
+        "title": "Software Developer 3",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000995570",
+        "title": "Staff Software Engineer",
+        "company": "Visa",
+        "url": "https://www.adzuna.com/details/6000995570?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000949054",
+        "title": "KG-3X Software Programmer (Cryptologic Systems)",
+        "company": "ATTAINX",
+        "url": "https://www.adzuna.com/details/6000949054?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ],
+    "employers": [
+      {
+        "id": "6001109714",
+        "title": "Sr Engineer, Data",
+        "company": "External Crown Castle Careers",
+        "url": "https://www.adzuna.com/land/ad/6001109714?se=gD0yTST28RGj6o5JssM-ew&utm_medium=api&utm_source=0cf96cfb&v=0C9BD2592D879D4B168AEC12EBA3565C64002D93"
+      },
+      {
+        "id": "6001092841",
+        "title": "Sr. Manager, Software Engineering",
+        "company": "Q2 Software",
+        "url": "https://www.adzuna.com/details/6001092841?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6001012042",
+        "title": "Software Developer 3",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000995570",
+        "title": "Staff Software Engineer",
+        "company": "Visa",
+        "url": "https://www.adzuna.com/details/6000995570?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000949054",
+        "title": "KG-3X Software Programmer (Cryptologic Systems)",
+        "company": "ATTAINX",
+        "url": "https://www.adzuna.com/details/6000949054?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ],
+    "compensation": [
+      {
+        "id": "6001109714",
+        "title": "Sr Engineer, Data",
+        "company": "External Crown Castle Careers",
+        "url": "https://www.adzuna.com/land/ad/6001109714?se=gD0yTST28RGj6o5JssM-ew&utm_medium=api&utm_source=0cf96cfb&v=0C9BD2592D879D4B168AEC12EBA3565C64002D93"
+      },
+      {
+        "id": "6001012042",
+        "title": "Software Developer 3",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000995570",
+        "title": "Staff Software Engineer",
+        "company": "Visa",
+        "url": "https://www.adzuna.com/details/6000995570?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000949054",
+        "title": "KG-3X Software Programmer (Cryptologic Systems)",
+        "company": "ATTAINX",
+        "url": "https://www.adzuna.com/details/6000949054?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000935031",
+        "title": "Sr. Software Development Engineer, Agentic AI",
+        "company": "Amazon",
+        "url": "https://www.adzuna.com/land/ad/6000935031?se=gD0yTST28RGj6o5JssM-ew&utm_medium=api&utm_source=0cf96cfb&v=432A4DE7B4557429B8EC8B24B85150E1E2F8ADB2"
+      }
+    ],
+    "skills": [
+      {
+        "id": "6001109714",
+        "title": "Sr Engineer, Data",
+        "company": "External Crown Castle Careers",
+        "url": "https://www.adzuna.com/land/ad/6001109714?se=gD0yTST28RGj6o5JssM-ew&utm_medium=api&utm_source=0cf96cfb&v=0C9BD2592D879D4B168AEC12EBA3565C64002D93"
+      },
+      {
+        "id": "6001092841",
+        "title": "Sr. Manager, Software Engineering",
+        "company": "Q2 Software",
+        "url": "https://www.adzuna.com/details/6001092841?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6001012042",
+        "title": "Software Developer 3",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000995570",
+        "title": "Staff Software Engineer",
+        "company": "Visa",
+        "url": "https://www.adzuna.com/details/6000995570?utm_medium=api&utm_source=0cf96cfb"
+      },
+      {
+        "id": "6000949054",
+        "title": "KG-3X Software Programmer (Cryptologic Systems)",
+        "company": "ATTAINX",
+        "url": "https://www.adzuna.com/details/6000949054?utm_medium=api&utm_source=0cf96cfb"
+      }
+    ]
+  },
+  "outlook": {
+    "label": "Hard to fill",
+    "reason": "Score 6/8 (volume=2/2, freshness=2/2, skill_stack=0/2, seniority=2/2)."
+  }
+}

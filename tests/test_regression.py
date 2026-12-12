@@ -1,4 +1,4 @@
-"""Regression tests for bugs found in the Day 1 review (all offline)."""
+"""Regression tests for intake, country inference, and tool-model fallback (all offline)."""
 
 import pytest
 from langchain_core.runnables import RunnableLambda
@@ -61,3 +61,45 @@ def test_tool_model_outage_still_queries_jobs_api(monkeypatch, graph, searched) 
     assert searched, "jobs API was never called"
     assert values["api_failed"] is False
     assert any("tool-calling model failed" in n for n in values["run_notes"])
+
+
+def test_intake_infers_country_before_calling_llm(monkeypatch) -> None:
+    """intake must infer country='in' for Bangalore BEFORE sending the request to the LLM."""
+    import json
+    from scout.nodes import intake
+
+    seen_payloads: list[dict] = []
+
+    class _SpyFakeLLM(FakeLLM):
+        def _respond(self, schema, msgs):
+            seen_payloads.append(json.loads(str(msgs[-1].content)))
+            return super()._respond(schema, msgs)
+
+    _use(monkeypatch, _SpyFakeLLM())
+    out = intake({"raw_request": {"role": "Data Analyst", "location": "Bangalore"}})
+    assert seen_payloads[0]["request"]["country"] == "in"
+    assert out["needs_clarification"] is False
+
+
+def test_intake_filters_optional_field_questions(monkeypatch) -> None:
+    """intake drops LLM questions asking about optional fields like seniority or currency."""
+    from scout.nodes import intake
+    from scout.schemas import HiringRequest, IntakeAssessment
+
+    class _GreedyFakeLLM(FakeLLM):
+        def _respond(self, schema, msgs):
+            if schema is IntakeAssessment:
+                return IntakeAssessment(
+                    request=HiringRequest(role="Engineer", location="Texas", country="us"),
+                    is_clear=False,
+                    questions=[
+                        "Which engineering specialty are you hiring for?",
+                        "What level of seniority do you prefer?",
+                        "What currency should we use?",
+                    ],
+                )
+            return super()._respond(schema, msgs)
+
+    _use(monkeypatch, _GreedyFakeLLM())
+    out = intake({"raw_request": {"role": "Engineer", "location": "Texas"}})
+    assert out["questions"] == ["Which engineering specialty are you hiring for?"]

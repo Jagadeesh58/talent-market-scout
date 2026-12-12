@@ -48,6 +48,16 @@ from scout.stats import compute_stats
 from scout.tools import build_search_tool
 
 _VAGUE_ANSWERS = {"", "idk", "any", "no preference", "whatever", "not sure"}
+_OPTIONAL_QUESTION_KEYWORDS = ("seniority", "work mode", "work-mode", "remote", "hybrid", "on-site", "onsite", "currency", "salary", "pay")
+
+
+def _filter_optional_questions(questions: list[str]) -> list[str]:
+    """Drop questions that ask about optional fields (seniority, work mode, currency)."""
+    return [
+        q
+        for q in questions
+        if not any(kw in q.lower() for kw in _OPTIONAL_QUESTION_KEYWORDS)
+    ]
 
 
 class BatchInput(TypedDict):
@@ -133,10 +143,13 @@ def _fix_country(request: dict, raw: dict) -> dict:
 def intake(state: AgentState) -> dict:
     """Validate the hiring request and ask 1-3 clarifying questions only if truly ambiguous."""
     raw = state.get("raw_request", {})
+    location = str(raw.get("location", "")).strip()
+    typed_country = str(raw.get("country", "")).strip().lower()
+    inferred_country = typed_country or guess_country(location, "us")
     req = HiringRequest(
         role=str(raw.get("role", "")).strip(),
-        location=str(raw.get("location", "")).strip(),
-        country=str(raw.get("country", "us")).strip() or "us",
+        location=location,
+        country=inferred_country,
         seniority=str(raw.get("seniority", "")).strip(),
         work_mode=str(raw.get("work_mode", "any")).strip() or "any",
         currency=str(raw.get("currency", "")).strip(),
@@ -163,7 +176,7 @@ def intake(state: AgentState) -> dict:
                 HumanMessage(content=json.dumps({"request": req.model_dump(), "qa_log": state.get("qa_log", [])})),
             ]
         )
-        questions = assessment.questions[:3] if not assessment.is_clear else []
+        questions = _filter_optional_questions(assessment.questions)[:3] if not assessment.is_clear else []
         return {
             "request": _fix_country(assessment.request.model_dump(), raw),
             "needs_clarification": not assessment.is_clear and bool(questions),
