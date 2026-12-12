@@ -117,3 +117,30 @@ def test_clarify_followed_by_plan_pause(fake, graph) -> None:
     p3 = resume(graph, {"approved": True}, cfg)
     assert p3 is None
     assert graph.get_state(cfg).values["request"]["role"] == "Software Engineer"
+
+
+def test_editing_plan_changes_what_is_fetched(fake, graph) -> None:
+    """Editing location in approve_plan changes the postings fetched and triggers broadening for Smalltown."""
+    cfg_orig = new_config("plan-fetch-orig")
+    advance(
+        graph,
+        initial_state({"role": "Data Analyst", "location": "Bangalore"}, use_mock_jobs=True, require_plan_approval=False),
+        cfg_orig,
+    )
+    orig_vals = graph.get_state(cfg_orig).values
+
+    cfg_edit = new_config("plan-fetch-edit")
+    pause = advance(
+        graph,
+        initial_state({"role": "Data Analyst", "location": "Bangalore"}, use_mock_jobs=True, require_plan_approval=True),
+        cfg_edit,
+    )
+    assert pause and pause["type"] == "approve_plan"
+    resume(graph, {"plan": {"location": "Smalltown", "country": "us"}}, cfg_edit)
+    edited_vals = graph.get_state(cfg_edit).values
+
+    assert edited_vals["search_plan"]["location"] != "Bangalore"
+    assert edited_vals["n_raw_fetched"] != orig_vals["n_raw_fetched"]
+    assert edited_vals["retry_count"] >= 1
+    assert any("Smalltown" in str(p.get("location", "")) or "US" in str(p.get("location", "")) for p in edited_vals["postings"])
+

@@ -233,7 +233,7 @@ def test_total_available_captured_in_brief(fake, graph) -> None:
     assert vals["total_available"] == 140
     assert vals["stats"]["counts"]["total_available"] == 140
     assert any(i["id"] == "market_size" for i in vals["brief"]["insights"])
-    assert "Total Open Postings in Market" in vals["brief_markdown"]
+    assert "Adzuna Search Matches" in vals["brief_markdown"]
 
 
 def test_write_brief_suppresses_salary_band_below_5_disclosed(fake, graph) -> None:

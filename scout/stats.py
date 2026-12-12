@@ -122,6 +122,21 @@ def _to_refs(posts: list[dict[str, Any]], limit: int = 5) -> list[dict[str, str]
     ]
 
 
+def _pick_evidence(
+    candidates: list[dict[str, Any]],
+    used_ids: set[str],
+    limit: int = 3,
+) -> list[dict[str, str]]:
+    """Pick up to `limit` evidence refs from candidates, avoiding ids already used under other insights."""
+    fresh = [p for p in candidates if str(p.get("id", "")) not in used_ids]
+    chosen = fresh[:limit] if fresh else candidates[:limit]
+    for p in chosen:
+        pid = str(p.get("id", ""))
+        if pid:
+            used_ids.add(pid)
+    return _to_refs(chosen, limit=limit)
+
+
 def compute_stats(
     postings: list[dict[str, Any]],
     extractions: list[dict[str, Any]],
@@ -235,8 +250,7 @@ def compute_stats(
         canon_set = {canon_skill(s) for s in raw_skills if canon_skill(s)}
         if canon_set:
             posts_with_skills += 1
-            if len(skill_posts_sample) < 5:
-                skill_posts_sample.append(p)
+            skill_posts_sample.append(p)
         for sk in canon_set:
             skill_counts[sk] += 1
             skill_posting_ids.setdefault(sk, []).append(pid)
@@ -281,22 +295,39 @@ def compute_stats(
 
     # Confidence & Facts
     demand_agreement = (n_rel / n_unique) if n_unique else 0.0
+    relevant_share = demand_agreement
     if med_sal and p25 is not None and p75 is not None and med_sal > 0:
         sal_agreement = max(0.0, 1.0 - min(1.0, (p75 - p25) / (2.0 * med_sal)))
     else:
         sal_agreement = 0.0
 
+    skill_unit = "posting" if n_rel == 1 else "postings"
+    formatted_top_skills = [f"{s['skill']} ({s['count']} of {n_rel} {skill_unit})" for s in top_skills[:5]]
+    thin_skill_note = (
+        f" Thin skill evidence: only {_n_postings(posts_with_skills)} mentioned extractable skills."
+        if (insufficient_skill_data and n_rel > 0)
+        else ""
+    )
+
+    if total_available > 0:
+        sample_market_conf = confidence_for(n_unique, relevant_share)
+        market_confidence: Literal["High", "Medium", "Low"] = (
+            "Medium" if sample_market_conf == "High" else sample_market_conf
+        )
+    else:
+        market_confidence = "Low"
+
     facts: list[dict[str, Any]] = [
         {
             "id": "market_size",
             "n_postings": total_available if total_available > 0 else n_unique,
-            "agreement": 1.0 if total_available > 0 else 0.0,
-            "confidence": confidence_for(total_available, 1.0) if total_available > 0 else "Low",
+            "agreement": round(relevant_share, 3) if total_available > 0 else 0.0,
+            "confidence": market_confidence,
             "data": {"total_available": total_available, "sampled": n_unique},
             "default_text": (
-                f"About {total_available:,} postings match this search on Adzuna ({n_unique} sampled)."
+                f"Adzuna reports about {total_available:,} search matches (unverified; {n_unique} unique listings sampled)."
                 if total_available > 0
-                else f"Sampled {n_unique} unique postings (total market count unavailable)."
+                else f"Sampled {n_unique} unique listings (search-match total unavailable)."
             ),
         },
         {
@@ -360,23 +391,45 @@ def compute_stats(
             "n_postings": n_rel,
             "agreement": skill_coverage,
             "confidence": confidence_for(n_rel, skill_coverage),
-            "data": {"top_skills": [s["skill"] for s in top_skills[:5]], "pct_mentioning_skills": round(skill_coverage * 100)},
+            "data": {
+                "top_skills": formatted_top_skills,
+                "pct_mentioning_skills": round(skill_coverage * 100),
+                "posts_with_skills": posts_with_skills,
+                "thin_skill_evidence": insufficient_skill_data,
+            },
             "default_text": (
-                f"Most-requested skills ({round(skill_coverage * 100)}% of postings mention ≥1 tool): "
-                f"{', '.join(s['skill'] for s in top_skills[:5])}."
+                (
+                    f"Most-requested skills ({round(skill_coverage * 100)}% of postings mention ≥1 tool): "
+                    f"{', '.join(formatted_top_skills)}.{thin_skill_note}"
+                )
                 if top_skills
-                else "No recurring technical skills were extracted."
+                else f"No recurring technical skills were extracted.{thin_skill_note}"
             ),
         },
     ]
 
+    used_evidence_ids: set[str] = set()
+    recency_posts = sorted(
+        [p for p in relevant_posts if age_days(str(p.get("created", ""))) <= 14.0],
+        key=lambda p: str(p.get("created", "")),
+        reverse=True,
+    )
+    top_emp_names = {e["name"] for e in top_employers[:3]}
+    employer_posts = [p for p in relevant_posts if str(p.get("company", "")).strip() in top_emp_names]
+
+    comp_ev = _pick_evidence(salary_posts, used_evidence_ids)
+    skills_ev = _pick_evidence(skill_posts_sample, used_evidence_ids)
+    recency_ev = _pick_evidence(recency_posts, used_evidence_ids)
+    employers_ev = _pick_evidence(employer_posts, used_evidence_ids)
+    demand_ev = _pick_evidence(relevant_posts, used_evidence_ids)
+
     evidence = {
-        "market_size": _to_refs(relevant_posts),
-        "demand": _to_refs(relevant_posts),
-        "recency": _to_refs(relevant_posts),
-        "employers": _to_refs(relevant_posts),
-        "compensation": _to_refs(salary_posts),
-        "skills": _to_refs(skill_posts_sample or relevant_posts),
+        "market_size": [],
+        "demand": demand_ev,
+        "recency": recency_ev,
+        "employers": employers_ev,
+        "compensation": comp_ev,
+        "skills": skills_ev,
     }
 
     relevant_share = (n_rel / n_unique) if n_unique else 0.0

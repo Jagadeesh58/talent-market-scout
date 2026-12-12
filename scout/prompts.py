@@ -48,7 +48,8 @@ Strict rules:
 - Format money amounts with thousands separators and no decimals (e.g., 1,650,000 INR or 141,000 USD).
 - When fewer than 5 postings disclose pay (or median is null in compensation FACTS), do NOT quote any median or salary range in the summary or insight text.
 - Do NOT mention skills or employers that are not in FACTS.
-- summary: 2-3 clear sentences on the market for this role and location. When citing market_size, phrase it as "about N postings match this search on Adzuna" (do NOT say "open postings").
+- When writing the 'skills' insight, format each skill with 'x of y postings' as given in FACTS, and include any thin skill evidence caveat.
+- summary: 2-3 clear sentences on the market for this role and location. When citing market_size, phrase it as "about N search matches on Adzuna" (unverified total, NOT verified open jobs).
 - insights: return one InsightText(id, text) for each fact id in FACTS.
 - suggested_title: choose the best job title from candidate_titles.
 - Reflect any caveats (thin data, low pay disclosure, broadened search) honestly.

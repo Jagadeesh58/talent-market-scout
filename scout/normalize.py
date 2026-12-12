@@ -4,6 +4,7 @@ import html
 import re
 from datetime import datetime, timezone
 from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from scout.config import (
     COUNTRY_CURRENCY,
@@ -185,6 +186,19 @@ def clean_text(text: str | None) -> str:
     return _WS_RE.sub(" ", no_tags).strip()
 
 
+def clean_url(url: str) -> str:
+    """Strip tracking parameters like utm_source from a posting URL while keeping it working."""
+    raw = str(url or "").strip()
+    if not raw:
+        return ""
+    parts = urlsplit(raw)
+    if not parts.scheme or not parts.netloc:
+        return raw
+    kept_params = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k.lower() != "utm_source"]
+    new_query = urlencode(kept_params, doseq=True)
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, new_query, parts.fragment))
+
+
 def to_posting(raw: dict[str, Any], country: str = "us") -> dict[str, Any]:
     """Flatten a raw Adzuna job result into a normalized posting dictionary."""
     company = raw.get("company") or {}
@@ -200,7 +214,7 @@ def to_posting(raw: dict[str, Any], country: str = "us") -> dict[str, Any]:
         "salary_min": raw.get("salary_min"),
         "salary_max": raw.get("salary_max"),
         "salary_predicted": str(raw.get("salary_is_predicted", "0")) == "1",
-        "url": str(raw.get("redirect_url", "")),
+        "url": clean_url(str(raw.get("redirect_url", ""))),
         "country": country.lower() or "us",
     }
 

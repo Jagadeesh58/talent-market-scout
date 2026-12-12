@@ -728,7 +728,11 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
         if disclosed_count >= 5
         else None
     )
-    top_skills = [str(s.get("skill", "")) for s in stats.get("skills", [])[:10] if s.get("skill")]
+    top_skills = [
+        str(s.get("skill", ""))
+        for s in stats.get("skills", [])
+        if s.get("skill") and int(s.get("count", 0)) > 1
+    ][:10]
     requested_seniority = str(req.get("seniority", "")).strip()
     if requested_seniority:
         top_title_list = [t["title"] for t in stats.get("top_titles", []) if t.get("title")]
@@ -759,7 +763,7 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
         allowed_nums = set(_extract_numbers(json.dumps(facts)))
         total_avail = int(stats.get("counts", {}).get("total_available", 0))
         template_summary = (
-            f"About {total_avail:,} postings match this search on Adzuna for {role} in {location or country.upper()} "
+            f"Adzuna reports about {total_avail:,} search matches for {role} in {location or country.upper()} "
             f"({relevant_count} relevant in sample), indicating a {hiring_outlook.label.lower()} hiring market."
             if total_avail > 0
             else f"Analysis of {relevant_count} relevant {role} postings in {location or country.upper()} "
