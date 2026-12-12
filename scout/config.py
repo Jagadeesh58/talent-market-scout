@@ -20,6 +20,8 @@ MIN_RELEVANT_POSTINGS: int = int(os.getenv("MIN_RELEVANT_POSTINGS", "30"))
 MAX_BROADEN_RETRIES: int = 2
 MAX_CLARIFY_ROUNDS: int = 2
 MAX_TOOL_ROUNDS: int = 5
+ADAPTIVE_TARGET_RELEVANT: int = 50
+MAX_FETCH_PAGES: int = 5
 
 # Adzuna API credentials (optional in --demo mode)
 ADZUNA_APP_ID: str = os.getenv("ADZUNA_APP_ID", "")

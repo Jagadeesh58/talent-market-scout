@@ -321,3 +321,39 @@ def test_summary_uses_about_postings_match_adzuna_wording(fake, graph) -> None:
     assert "about " in summary
     assert "postings match this search on adzuna" in summary
     assert "open postings" not in summary
+
+
+def test_adaptive_fetch_stops_at_50_relevant_or_5_pages(monkeypatch, fake) -> None:
+    """fetch_postings stops at >=50 relevant postings or 5 pages and logs pages_used."""
+    from scout.nodes import fetch_postings
+
+    def _sparse_mock(what="", where="", country="us", page=1, max_days_old=30, title_only=False):
+        return {
+            "count": 200,
+            "results": [
+                {
+                    "id": f"p-{page}-{i}",
+                    "title": "Data Analyst",
+                    "company": {"display_name": f"Co-{page}-{i}"},
+                    "location": {"display_name": "Bangalore"},
+                    "created": "2026-12-10T00:00:00Z",
+                    "description": "SQL Python",
+                    "redirect_url": f"https://example.com/{page}/{i}",
+                }
+                for i in range(15)
+            ],
+        }
+
+    monkeypatch.setattr("scout.tools.mock_search", _sparse_mock)
+    out = fetch_postings(
+        {
+            "use_mock_jobs": True,
+            "search_plan": {"title_variants": ["Data Analyst"], "location": "Bangalore", "country": "in", "max_days_old": 30},
+            "postings": [],
+            "n_raw_fetched": 0,
+            "total_available": 0,
+        }
+    )
+    # 15 relevant per page -> stops after page 4 (60 >= 50)
+    assert any("pages_used=[1, 2, 3, 4]" in n for n in out["run_notes"])
+    assert out["n_title_relevant"] == 60

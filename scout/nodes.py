@@ -280,11 +280,25 @@ def approve_plan(state: AgentState) -> dict:
     return {"run_notes": ["[stub] approve_plan"]}
 
 
+def _count_relevant_posts(posts: list[dict[str, Any]], variants: list[str]) -> int:
+    """Count unique title-relevant, non-gig postings."""
+    unique_posts, _ = dedupe(posts)
+    return sum(
+        1
+        for p in unique_posts
+        if title_relevant(p.get("title", ""), variants)
+        and not is_gig_or_crowd_work(
+            str(p.get("title", "")),
+            str(p.get("company", "")),
+            str(p.get("description", "")),
+        )
+    )
+
+
 def fetch_postings(state: AgentState) -> dict:
-    """Let the model drive search_jobs tool calls, deduplicate, and count title-relevant hits."""
+    """Let the model drive search_jobs tool calls up to 50 relevant postings or 5 pages."""
     plan = state.get("search_plan", {})
     variants = plan.get("title_variants") or [state.get("request", {}).get("role", "")]
-    target = int(plan.get("target_postings", 100))
     use_mock = bool(state.get("use_mock_jobs", False))
 
     tool = build_search_tool(mock=use_mock)
@@ -299,6 +313,8 @@ def fetch_postings(state: AgentState) -> dict:
     had_error = False  # True only when the JOBS API or tool failed
     model_notes: list[str] = []
     max_total_available = int(state.get("total_available", 0))
+    pages_used: list[int] = []
+    existing_posts = list(state.get("postings", []))
 
     for _ in range(MAX_TOOL_ROUNDS):
         throttle()
@@ -315,11 +331,13 @@ def fetch_postings(state: AgentState) -> dict:
 
         for tc in tool_calls:
             tc_id = str(tc.get("id", "call"))
+            tc_args = {**tc.get("args", {}), "country": plan.get("country", "us")}
+            pages_used.append(int(tc_args.get("page", 1)))
             try:
                 tm = tool.invoke(
                     {
                         "name": tc.get("name", "search_jobs"),
-                        "args": {**tc.get("args", {}), "country": plan.get("country", "us")},
+                        "args": tc_args,
                         "id": tc_id,
                         "type": "tool_call",
                     }
@@ -344,12 +362,16 @@ def fetch_postings(state: AgentState) -> dict:
             if artifact:
                 newly_fetched.extend(artifact)
 
-        if len(newly_fetched) >= target:
+        cur_rel = _count_relevant_posts(existing_posts + newly_fetched, variants)
+        if cur_rel >= config.ADAPTIVE_TARGET_RELEVANT or len(pages_used) >= config.MAX_FETCH_PAGES:
             break
 
     # Deterministic fallback if nothing was fetched and the jobs API itself has not failed
     if not newly_fetched and not had_error:
         for variant in variants[:2]:
+            if len(pages_used) >= config.MAX_FETCH_PAGES:
+                break
+            pages_used.append(1)
             try:
                 tm = tool.invoke(
                     {
@@ -379,7 +401,7 @@ def fetch_postings(state: AgentState) -> dict:
             except Exception:
                 had_error = True
 
-    combined = list(state.get("postings", [])) + newly_fetched
+    combined = existing_posts + newly_fetched
     unique_posts, removed = dedupe(combined)
     n_relevant = sum(
         1
@@ -402,8 +424,8 @@ def fetch_postings(state: AgentState) -> dict:
         "api_failed": api_failed,
         "run_notes": [
             *model_notes,
-            f"fetch_postings: fetched={len(newly_fetched)}, unique={len(unique_posts)}, "
-            f"deduped={removed}, title_relevant={n_relevant}, api_failed={api_failed}"
+            f"fetch_postings: pages_used={pages_used}, fetched={len(newly_fetched)}, unique={len(unique_posts)}, "
+            f"deduped={removed}, title_relevant={n_relevant}, api_failed={api_failed}",
         ],
     }
 

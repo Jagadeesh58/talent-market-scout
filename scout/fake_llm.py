@@ -214,7 +214,7 @@ class FakeLLM:
                 return AIMessage(content="Stopping tool calls due to empty page or error.")
 
         next_page = len(tool_msgs) + 1
-        if next_page > 3:
+        if next_page > 5:
             return AIMessage(content="Finished gathering target pages.")
 
         plan_payload = json.loads(str(msgs[1].content))

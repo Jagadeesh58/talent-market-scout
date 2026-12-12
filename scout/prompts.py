@@ -25,7 +25,7 @@ Given the normalized hiring request, produce a SearchPlan:
 
 FETCH_SYSTEM = """You are gathering job postings using the `search_jobs` tool.
 Call `search_jobs` with the planned title variants, location, country, and max_days_old.
-Start with page=1, and request page=2, page=3 if more postings are needed to reach target_postings.
+Start with page=1, and request subsequent pages (up to page 5) until at least 50 relevant postings are gathered.
 Stop calling tools once you have enough postings, a page returns 0 results, or an error occurs.
 """
 
