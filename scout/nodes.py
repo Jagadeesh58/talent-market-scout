@@ -542,13 +542,20 @@ def stats_node(state: AgentState) -> dict:
         n_raw_fetched=state.get("n_raw_fetched", 0),
         total_available=state.get("total_available", 0),
     )
+    rel_count = computed["counts"]["relevant"]
+    notes = [
+        f"compute_stats: relevant={rel_count}, "
+        f"disclosed_pay={computed['salary']['disclosed_count']}, "
+        f"outlook={computed['outlook']['label']}"
+    ]
+    if rel_count < MIN_RELEVANT_POSTINGS:
+        notes.append(
+            f"Thin data caveat: only {rel_count} relevant postings analysed "
+            f"(below {MIN_RELEVANT_POSTINGS}); findings are directional."
+        )
     return {
         "stats": computed,
-        "run_notes": [
-            f"compute_stats: relevant={computed['counts']['relevant']}, "
-            f"disclosed_pay={computed['salary']['disclosed_count']}, "
-            f"outlook={computed['outlook']['label']}"
-        ],
+        "run_notes": notes,
     }
 
 
@@ -673,6 +680,17 @@ def write_brief(state: AgentState) -> dict:
             msg = f"write_brief: LLM failed ({exc}); used deterministic template text"
             notes_log.append(msg)
             new_notes.append(msg)
+
+        if relevant_count < MIN_RELEVANT_POSTINGS:
+            caveat = (
+                f"Note: Only {relevant_count} relevant posting{'s' if relevant_count != 1 else ''} "
+                f"analysed (below {MIN_RELEVANT_POSTINGS}), so these findings are directional."
+            )
+            if not any(w in summary.lower() for w in ("directional", "thin", "small sample", "limited sample")):
+                summary = f"{summary} {caveat}"
+            if not any("Thin data caveat" in n for n in notes_log):
+                notes_log.append(caveat)
+            new_notes.append(caveat)
 
         insights = []
         for f in facts:

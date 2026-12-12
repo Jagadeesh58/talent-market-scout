@@ -293,3 +293,21 @@ def test_suggested_title_respects_seniority_setting(fake, graph) -> None:
 
     with_sen = write_brief({"request": {"role": "Data Analyst", "location": "Austin", "country": "us", "seniority": "Senior"}, "stats": base_stats})
     assert with_sen["brief"]["recommendations"]["suggested_title"] == "Senior Data Analyst"
+
+
+def test_thin_data_adds_caveat_to_summary_and_run_notes(monkeypatch, fake, graph) -> None:
+    """When final relevant postings < MIN_RELEVANT_POSTINGS, summary and run_notes include a caveat."""
+    from scout import tools
+
+    orig_mock = tools.mock_search
+    monkeypatch.setattr("scout.tools.mock_search", lambda **kw: orig_mock(**{**kw, "where": "Smalltown"}))
+    cfg = new_config("thin-caveat")
+    advance(
+        graph,
+        initial_state({"role": "Data Analyst", "location": "Smalltown"}, use_mock_jobs=True),
+        cfg,
+    )
+    vals = graph.get_state(cfg).values
+    assert vals["stats"]["counts"]["relevant"] < 30
+    assert "directional" in vals["brief"]["summary"].lower()
+    assert any("directional" in n.lower() for n in vals["brief"]["run_notes"]["logs"])
