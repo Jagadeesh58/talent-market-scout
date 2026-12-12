@@ -1,0 +1,183 @@
+"""Unit tests for schemas, normalizers, and statistics."""
+
+from scout.schemas import HiringRequest, PostingExtraction, SearchPlan
+
+
+def test_hiring_request_normalizes_fields() -> None:
+    """HiringRequest lower-cases country, upper-cases currency, and maps work_mode."""
+    req = HiringRequest(
+        role="Data Analyst",
+        location="Bangalore",
+        country=" IN ",
+        work_mode="On-Site",
+        currency=" inr ",
+    )
+    assert req.country == "in"
+    assert req.currency == "INR"
+    assert req.work_mode == "onsite"
+
+    req_unknown = HiringRequest(role="Chef", location="NYC", work_mode="spaceship")
+    assert req_unknown.work_mode == "any"
+
+
+def test_search_plan_clamps_ranges() -> None:
+    """SearchPlan clamps max_days_old to 1-180 and target_postings to 30-300."""
+    low = SearchPlan(title_variants=["Analyst"], max_days_old=0, target_postings=5, country="GB")
+    assert low.max_days_old == 1
+    assert low.target_postings == 30
+    assert low.country == "gb"
+
+    high = SearchPlan(title_variants=["Analyst"], max_days_old=999, target_postings=999)
+    assert high.max_days_old == 180
+    assert high.target_postings == 300
+
+
+def test_posting_extraction_maps_unknown_values() -> None:
+    """PostingExtraction lower-cases seniority/work_mode and maps unknown values to 'unknown'."""
+    item = PostingExtraction(id="1", relevant=True, skills=["SQL"], seniority="SENIOR", work_mode="WFH")
+    assert item.seniority == "senior"
+    assert item.work_mode == "remote"
+
+    bad = PostingExtraction(id="2", relevant=True, seniority="wizard", work_mode="moon")
+    assert bad.seniority == "unknown"
+    assert bad.work_mode == "unknown"
+
+
+from scout.normalize import (
+    annual_salary,
+    canon_skill,
+    clean_text,
+    convert,
+    dedupe,
+    scan_skills,
+    title_relevant,
+    to_posting,
+)
+
+
+def test_clean_text_and_to_posting() -> None:
+    """clean_text strips HTML and to_posting caps description at 700 chars and flags predicted pay."""
+    assert clean_text("<p>Hello <b>World</b> &amp; Co</p>") == "Hello World & Co"
+    raw = {
+        "id": 123,
+        "title": "<b>Data Analyst</b>",
+        "company": {"display_name": "Acme"},
+        "location": {"display_name": "Austin, TX"},
+        "created": "2026-12-10T00:00:00Z",
+        "description": "<p>" + ("x" * 800) + "</p>",
+        "salary_min": 80000,
+        "salary_max": 100000,
+        "salary_is_predicted": "1",
+        "redirect_url": "https://example.com/123",
+    }
+    post = to_posting(raw, country="US")
+    assert post["id"] == "123"
+    assert post["title"] == "Data Analyst"
+    assert len(post["description"]) == 700
+    assert post["salary_predicted"] is True
+    assert post["country"] == "us"
+
+
+def test_dedupe_keeps_newest_and_counts_removed() -> None:
+    """dedupe removes duplicates by id and by (title, company, location), keeping newest."""
+    posts = [
+        {"id": "1", "title": "Data Analyst", "company": "Acme", "location": "NYC", "created": "2026-12-01T00:00:00Z"},
+        {"id": "2", "title": "data analyst", "company": "ACME", "location": "nyc", "created": "2026-12-05T00:00:00Z"},
+        {"id": "2", "title": "Other", "company": "Beta", "location": "NYC", "created": "2026-12-02T00:00:00Z"},
+    ]
+    kept, removed = dedupe(posts)
+    assert len(kept) == 1
+    assert kept[0]["id"] == "2"
+    assert removed == 2
+
+
+def test_title_relevant_and_salary_and_skills() -> None:
+    """Verify 60% title overlap, hourly->annual salary conversion, FX, and skill aliases."""
+    assert title_relevant("Senior Data Analysts", ["Data Analyst"]) is True
+    assert title_relevant("Truck Driver", ["Data Analyst"]) is False
+
+    # Hourly -> annual (50 * 2080 = 104000)
+    assert annual_salary(40, 60, "USD") == 104000.0
+    # Below annual floor (e.g., 1000 USD -> 1000 >= 500 threshold, < 5000 floor -> None)
+    assert annual_salary(1000, 1000, "USD") is None
+    # INR hourly threshold is 2000 (1000 * 2080 = 2,080,000)
+    assert annual_salary(1000, 1000, "INR") == 2080000.0
+
+    assert convert(100.0, "USD", "USD") == 100.0
+    assert convert(100.0, "GBP", "USD") == 127.0
+
+    assert canon_skill("Postgres") == "PostgreSQL"
+    assert canon_skill("k8s") == "Kubernetes"
+    assert canon_skill("PowerBI") == "Power BI"
+    # scan_skills skips ambiguous 'r' and 'go'
+    skills = scan_skills("Looking for Postgres, MS Excel, and good communication to go far.")
+    assert "PostgreSQL" in skills
+    assert "Excel" in skills
+    assert "Go" not in skills
+    assert "R" not in skills
+
+
+from scout.stats import compute_outlook, compute_stats, confidence_for, percentile
+
+
+def test_percentile_hand_computed() -> None:
+    """percentile interpolates linearly on sorted values."""
+    vals = [10.0, 20.0, 30.0, 40.0, 50.0]
+    assert percentile(vals, 0.0) == 10.0
+    assert percentile(vals, 0.25) == 20.0
+    assert percentile(vals, 0.50) == 30.0
+    assert percentile(vals, 0.75) == 40.0
+    assert percentile([], 0.5) is None
+
+
+def test_skills_once_per_posting_and_predicted_salary_excluded() -> None:
+    """Skills are counted once per posting with Postgres/PostgreSQL merged; predicted salaries are excluded."""
+    postings = [
+        {
+            "id": "p1",
+            "title": "Data Analyst",
+            "company": "A",
+            "created": "2026-12-10T00:00:00Z",
+            "salary_min": 100000,
+            "salary_max": 120000,
+            "salary_predicted": False,
+            "country": "us",
+            "url": "https://example.com/1",
+        },
+        {
+            "id": "p2",
+            "title": "Data Analyst",
+            "company": "B",
+            "created": "2026-12-11T00:00:00Z",
+            "salary_min": 50000,
+            "salary_max": 60000,
+            "salary_predicted": True,  # MUST be excluded
+            "country": "us",
+            "url": "https://example.com/2",
+        },
+    ]
+    extractions = [
+        {"id": "p1", "relevant": True, "skills": ["Postgres", "PostgreSQL", "SQL"], "seniority": "mid", "work_mode": "remote"},
+        {"id": "p2", "relevant": True, "skills": ["PostgreSQL"], "seniority": "senior", "work_mode": "hybrid"},
+    ]
+    st = compute_stats(postings, extractions, title_variants=["Data Analyst"], target_currency="USD")
+    skill_map = {s["skill"]: s["count"] for s in st["skills"]}
+    assert skill_map["PostgreSQL"] == 2  # once for p1 (merged), once for p2
+    assert skill_map["SQL"] == 1
+    assert st["salary"]["predicted_excluded"] == 1
+    assert st["salary"]["disclosed_count"] == 1
+    assert st["salary"]["median"] == 110000.0
+
+
+def test_confidence_thresholds_and_outlook_rules() -> None:
+    """Verify High/Medium/Low confidence thresholds and Favourable/Competitive/Hard to fill outlook rules."""
+    assert confidence_for(50, 0.70) == "High"
+    assert confidence_for(49, 0.90) == "Medium"
+    assert confidence_for(15, 0.40) == "Medium"
+    assert confidence_for(14, 0.90) == "Low"
+    assert confidence_for(60, 0.30) == "Low"
+
+    assert compute_outlook(5, 0.9, 6, 0.8)["label"] == "Competitive"  # <10 thin data
+    assert compute_outlook(20, 0.2, 1, 0.1)["label"] == "Favourable"  # 0+0+0+0=0
+    assert compute_outlook(50, 0.5, 3, 0.3)["label"] == "Competitive"  # 1+1+1+1=4
+    assert compute_outlook(120, 0.8, 6, 0.6)["label"] == "Hard to fill"  # 2+2+2+2=8

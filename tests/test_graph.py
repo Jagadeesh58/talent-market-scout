@@ -1,0 +1,225 @@
+"""Graph integration tests for intake, clarify pause/resume, and retries."""
+
+from langgraph.types import Command
+
+from scout import config
+from scout.config import MAX_CLARIFY_ROUNDS
+from scout.fake_llm import FakeLLM
+from scout.runner import advance, get_pause, initial_state, new_config, resume
+
+
+def test_ambiguous_request_pauses_and_resumes(fake, graph) -> None:
+    """Ambiguous request pauses at clarify and completes when resumed on the same thread_id."""
+    cfg = new_config("hitl-1")
+    pause = advance(graph, initial_state({"role": "Engineer", "location": "Texas"}), cfg)
+    assert pause is not None
+    assert pause["type"] == "clarify"
+    assert graph.get_state(cfg).next == ("clarify",)
+
+    pause2 = resume(graph, ["Software engineer"], cfg)
+    assert pause2 is None
+    snap = graph.get_state(cfg)
+    assert snap.next == ()
+    assert snap.values["request"]["role"] == "Software Engineer"
+    assert snap.values["request"]["country"] == "us"
+    assert len(snap.values["qa_log"]) == 1
+
+
+def test_vague_answer_never_exceeds_max_clarify_rounds(fake, graph) -> None:
+    """A vague answer ('no preference') is resolved with an assumption and never loops forever."""
+    cfg = new_config("hitl-vague")
+    pause = advance(graph, initial_state({"role": "Manager", "location": "London"}), cfg)
+    assert pause is not None
+
+    pause2 = resume(graph, Command(resume=["no preference"]).resume, cfg)
+    assert pause2 is None
+    snap = graph.get_state(cfg)
+    assert snap.values["clarification_rounds"] <= MAX_CLARIFY_ROUNDS
+    assert snap.values["request"]["role"] == "Project Manager"
+    assert len(snap.values["assumptions"]) >= 1
+
+
+def test_malformed_llm_output_retries_and_succeeds(monkeypatch, graph) -> None:
+    """structured_chain retries when the model raises on malformed output and still succeeds."""
+    flaky = FakeLLM(fail_structured_times=2)
+    monkeypatch.setattr(config, "LLM_MIN_INTERVAL_SECONDS", 0.0)
+    monkeypatch.setattr("scout.llm.get_llm", lambda: flaky)
+    monkeypatch.setattr("scout.llm.get_fallback_llm", lambda: flaky)
+    monkeypatch.setattr("scout.nodes.get_llm", lambda: flaky)
+
+    cfg = new_config("retry-test")
+    pause = advance(graph, initial_state({"role": "Data Analyst", "location": "Bangalore"}), cfg)
+    assert pause is None
+    assert get_pause(graph, cfg) is None
+    assert flaky.structured_calls >= 3
+    snap = graph.get_state(cfg)
+    assert snap.values["request"]["country"] == "in"
+
+
+def test_smalltown_broadens_at_most_twice(fake, graph) -> None:
+    """A niche location ('smalltown') triggers broaden_search (1-2 retries) and still finishes."""
+    cfg = new_config("smalltown-1")
+    pause = advance(
+        graph,
+        initial_state({"role": "Data Analyst", "location": "Smalltown"}, use_mock_jobs=True),
+        cfg,
+    )
+    assert pause is None
+    snap = graph.get_state(cfg)
+    assert snap.next == ()
+    assert 1 <= snap.values["retry_count"] <= 2
+
+
+def test_api_down_gives_honest_result(monkeypatch, fake, graph) -> None:
+    """When the jobs API fails, api_failed=True and broaden_search is skipped (retry_count=0)."""
+    from scout.tools import JobsAPIError
+
+    def _boom(*args, **kwargs):
+        raise JobsAPIError("Service unavailable", retryable=True)
+
+    monkeypatch.setattr("scout.tools.adzuna_search", _boom)
+    cfg = new_config("api-down")
+    pause = advance(
+        graph,
+        initial_state({"role": "Data Analyst", "location": "Austin"}, use_mock_jobs=False),
+        cfg,
+    )
+    assert pause is None
+    snap = graph.get_state(cfg)
+    assert snap.values["api_failed"] is True
+    assert snap.values["retry_count"] == 0
+
+
+def test_send_parallel_batches_merge_without_duplicates(monkeypatch, fake, graph) -> None:
+    """With BATCH_SIZE=40, >1 Send batches run, drop hallucinated-id, and merge without duplicate IDs."""
+    monkeypatch.setattr(config, "BATCH_SIZE", 40)
+    cfg = new_config("multi-batch")
+    pause = advance(
+        graph,
+        initial_state({"role": "Data Analyst", "location": "Bangalore"}, use_mock_jobs=True),
+        cfg,
+    )
+    assert pause is None
+    snap = graph.get_state(cfg)
+    batch_results = snap.values["batch_results"]
+    ids = [item["id"] for item in batch_results]
+    assert len(ids) > 40  # more than 1 batch ran
+    assert len(ids) == len(set(ids))  # no duplicate IDs
+    assert "hallucinated-id" not in ids
+    assert any("analyse_batch 2/" in note for note in snap.values["run_notes"])
+
+
+def test_batch_llm_failure_falls_back_to_keywords(monkeypatch, graph) -> None:
+    """When BatchExtraction fails completely, analyse_batch falls back to keyword scanning."""
+    from scout.fake_llm import FakeLLM
+    from scout.schemas import BatchExtraction
+
+    class _BatchFailingFakeLLM(FakeLLM):
+        def _respond(self, schema, msgs):
+            if schema is BatchExtraction:
+                raise RuntimeError("Batch LLM unavailable")
+            return super()._respond(schema, msgs)
+
+    broken = _BatchFailingFakeLLM()
+    monkeypatch.setattr(config, "LLM_MIN_INTERVAL_SECONDS", 0.0)
+    monkeypatch.setattr("scout.llm.get_llm", lambda: broken)
+    monkeypatch.setattr("scout.llm.get_fallback_llm", lambda: broken)
+    monkeypatch.setattr("scout.nodes.get_llm", lambda: broken)
+
+    cfg = new_config("batch-fallback")
+    pause = advance(
+        graph,
+        initial_state({"role": "Data Analyst", "location": "Bangalore"}, use_mock_jobs=True),
+        cfg,
+    )
+    assert pause is None
+    snap = graph.get_state(cfg)
+    assert len(snap.values["batch_results"]) > 0
+    assert len(snap.values["stats"]["skills"]) > 0
+    assert any("used keyword fallback" in note for note in snap.values["run_notes"])
+
+
+def test_clear_request_produces_valid_brief_and_markdown(fake, graph) -> None:
+    """Clear request produces a validated MarketBrief and Markdown ending with Adzuna attribution."""
+    from scout.schemas import MarketBrief
+
+    cfg = new_config("brief-clear")
+    pause = advance(
+        graph,
+        initial_state({"role": "Data Analyst", "location": "Bangalore"}, use_mock_jobs=True),
+        cfg,
+    )
+    assert pause is None
+    snap = graph.get_state(cfg)
+    brief = MarketBrief(**snap.values["brief"])
+    assert brief.role == "Data Analyst"
+    assert brief.recommendations.salary_band.currency == "INR"
+    assert len(brief.insights) >= 4
+    md = snap.values["brief_markdown"]
+    assert "Job data source: The Adzuna API (https://www.adzuna.com)" in md
+
+
+def test_number_guard_replaces_invented_number(monkeypatch, graph) -> None:
+    """An invented number (>10) in BriefNarrative is caught and replaced with default_text."""
+    from scout.fake_llm import FakeLLM
+    from scout.schemas import BriefNarrative, InsightText
+
+    class _HallucinatingBriefFakeLLM(FakeLLM):
+        def _respond(self, schema, msgs):
+            if schema is BriefNarrative:
+                return BriefNarrative(
+                    summary="There are 999999 secret jobs in this market.",
+                    insights=[InsightText(id="demand", text="Demand is 888888 openings.")],
+                    suggested_title="Data Analyst",
+                )
+            return super()._respond(schema, msgs)
+
+    liar = _HallucinatingBriefFakeLLM()
+    monkeypatch.setattr(config, "LLM_MIN_INTERVAL_SECONDS", 0.0)
+    monkeypatch.setattr("scout.llm.get_llm", lambda: liar)
+    monkeypatch.setattr("scout.llm.get_fallback_llm", lambda: liar)
+    monkeypatch.setattr("scout.nodes.get_llm", lambda: liar)
+
+    cfg = new_config("number-guard")
+    pause = advance(
+        graph,
+        initial_state({"role": "Data Analyst", "location": "Bangalore"}, use_mock_jobs=True),
+        cfg,
+    )
+    assert pause is None
+    snap = graph.get_state(cfg)
+    brief = snap.values["brief"]
+    assert "999999" not in brief["summary"]
+    demand_ins = next(i for i in brief["insights"] if i["id"] == "demand")
+    assert "888888" not in demand_ins["text"]
+    assert any("number guard replaced" in note for note in snap.values["run_notes"])
+
+
+def test_zero_postings_brief_skips_narrative_llm(monkeypatch, graph) -> None:
+    """Zero relevant postings produce an honest empty-data brief without calling BriefNarrative."""
+    from scout.fake_llm import FakeLLM
+    from scout.schemas import BriefNarrative
+    from scout.tools import JobsAPIError
+
+    class _NoBriefCallFakeLLM(FakeLLM):
+        def _respond(self, schema, msgs):
+            if schema is BriefNarrative:
+                raise AssertionError("BriefNarrative LLM must NOT be called when relevant=0")
+            return super()._respond(schema, msgs)
+
+    monkeypatch.setattr(config, "LLM_MIN_INTERVAL_SECONDS", 0.0)
+    no_brief_llm = _NoBriefCallFakeLLM()
+    monkeypatch.setattr("scout.llm.get_llm", lambda: no_brief_llm)
+    monkeypatch.setattr("scout.llm.get_fallback_llm", lambda: no_brief_llm)
+    monkeypatch.setattr("scout.nodes.get_llm", lambda: no_brief_llm)
+    monkeypatch.setattr("scout.tools.adzuna_search", lambda *a, **kw: (_ for _ in ()).throw(JobsAPIError("down", retryable=True)))
+
+    cfg = new_config("zero-postings")
+    pause = advance(
+        graph,
+        initial_state({"role": "Data Analyst", "location": "Austin"}, use_mock_jobs=False),
+        cfg,
+    )
+    assert pause is None
+    snap = graph.get_state(cfg)
+    assert "No usable postings" in snap.values["brief"]["summary"]
