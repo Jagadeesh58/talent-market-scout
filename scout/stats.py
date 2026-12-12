@@ -348,10 +348,10 @@ def compute_stats(
                 f"{round(med_sal):,} {target_currency} (middle 50%: {round(p25):,}-{round(p75):,} {target_currency})."
                 if disclosed_count >= 5 and med_sal is not None and p25 is not None and p75 is not None
                 else (
-                    f"Only {_n_postings(disclosed_count)} disclosed pay ({round(disclosure_rate * 100)}%), "
-                    f"which is too few (<5) for a recommended salary band."
+                    f"Only {_n_postings(disclosed_count)} disclosed pay ({round(disclosure_rate * 100)}%); "
+                    f"too few postings disclosed pay for a reliable figure."
                     if disclosed_count > 0
-                    else "No real disclosed salary data was available in these postings."
+                    else "Too few postings disclosed pay for a reliable figure."
                 )
             ),
         },

@@ -468,3 +468,16 @@ def test_skill_stack_insufficient_skill_data_below_10() -> None:
     ]
     st = compute_stats(posts, exts, title_variants=["Data Analyst"], total_available=50)
     assert "skill_stack=0/2 (insufficient skill data)" in st["outlook"]["reason"]
+
+
+def test_compensation_text_says_too_few_postings_disclosed_pay() -> None:
+    """When <5 postings disclose pay, insight text uses 'too few postings disclosed pay for a reliable figure'."""
+    posts = [
+        {"id": "1", "title": "Data Analyst", "company": "A", "created": "2026-12-10T00:00:00Z", "salary_min": 100000, "salary_max": 120000, "country": "us"},
+        {"id": "2", "title": "Data Analyst", "company": "B", "created": "2026-12-10T00:00:00Z", "country": "us"},
+    ]
+    exts = [{"id": "1", "relevant": True, "skills": []}, {"id": "2", "relevant": True, "skills": []}]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"])
+    comp = next(f for f in st["facts"] if f["id"] == "compensation")
+    assert "too few postings disclosed pay for a reliable figure" in comp["default_text"].lower()
+    assert "110,000" not in comp["default_text"]
