@@ -49,6 +49,7 @@ Strict rules:
 - When fewer than 5 postings disclose pay (or median is null in compensation FACTS), do NOT quote any median or salary range in the summary or insight text.
 - Do NOT mention skills or employers that are not in FACTS.
 - When writing the 'skills' insight, format each skill with 'x of y postings' as given in FACTS, and include any thin skill evidence caveat.
+- When writing the 'recency' insight, specify that it is "among the newest N listings sampled".
 - summary: 2-3 clear sentences on the market for this role and location. When citing market_size, phrase it as "about N search matches on Adzuna" (unverified total, NOT verified open jobs).
 - insights: return one InsightText(id, text) for each fact id in FACTS.
 - suggested_title: choose the best job title from candidate_titles.

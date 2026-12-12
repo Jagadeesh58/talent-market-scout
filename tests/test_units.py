@@ -657,5 +657,22 @@ def test_to_posting_removes_utm_source_and_keeps_link_working() -> None:
     assert p2["url"] == "https://www.adzuna.com/details/102"
 
 
+def test_recency_labelled_newest_sampled_capped_medium_and_outlook_excludes_freshness() -> None:
+    """Recency insight labels 'among the newest N ... sampled', caps confidence at Medium, and outlook excludes freshness."""
+    posts = [
+        {"id": str(i), "title": "Data Analyst", "company": f"Co{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
+        for i in range(55)
+    ]
+    exts = [{"id": str(i), "relevant": True, "skills": ["SQL", "Python", "AWS"], "seniority": "mid"} for i in range(55)]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"], total_available=200)
+    rec = next(f for f in st["facts"] if f["id"] == "recency")
+    assert "among the newest" in rec["default_text"].lower()
+    assert "sampled" in rec["default_text"].lower()
+    assert rec["confidence"] == "Medium"
+    assert "freshness" not in st["outlook"]["reason"].lower()
+    assert "/6" in st["outlook"]["reason"]
+
+
+
 
 

@@ -62,7 +62,7 @@ def compute_outlook(
     low_evidence: bool = False,
     insufficient_skill_data: bool = False,
 ) -> dict[str, str]:
-    """Score market hiring difficulty (0-8) into Favourable / Competitive / Hard to fill."""
+    """Score market hiring difficulty (0-6) into Favourable / Competitive / Hard to fill."""
     if relevant < 10:
         return {
             "label": "Competitive",
@@ -71,14 +71,15 @@ def compute_outlook(
 
     vol_count = total_available if (total_available is not None and total_available > 0) else relevant
     volume = 0 if vol_count < 30 else (1 if vol_count < 100 else 2)
-    freshness = 0 if share_14d < 0.40 else (1 if share_14d < 0.70 else 2)
+    # Fetch sorts by date, so freshness is biased by sampling and excluded from difficulty scoring.
+    _ = share_14d
     skill_stack = 0 if insufficient_skill_data else (0 if skills_over_35_pct <= 2 else (1 if skills_over_35_pct <= 5 else 2))
     seniority = 0 if senior_lead_share < 0.25 else (1 if senior_lead_share < 0.50 else 2)
-    total = volume + freshness + skill_stack + seniority
+    total = volume + skill_stack + seniority
 
-    if total <= 2:
+    if total <= 1:
         label = "Favourable"
-    elif total <= 5:
+    elif total <= 4:
         label = "Competitive"
     else:
         label = "Hard to fill"
@@ -88,17 +89,17 @@ def compute_outlook(
         if label == "Hard to fill":
             label = "Competitive"
             reason = (
-                f"Capped due to low evidence (n={relevant}); raw score {total}/8 "
-                f"(volume={volume}/2, freshness={freshness}/2, {skill_str}, seniority={seniority}/2)."
+                f"Capped due to low evidence (n={relevant}); raw score {total}/6 "
+                f"(volume={volume}/2, {skill_str}, seniority={seniority}/2)."
             )
         else:
             reason = (
-                f"Score {total}/8 — low evidence (n={relevant}) "
-                f"(volume={volume}/2, freshness={freshness}/2, {skill_str}, seniority={seniority}/2)."
+                f"Score {total}/6 — low evidence (n={relevant}) "
+                f"(volume={volume}/2, {skill_str}, seniority={seniority}/2)."
             )
     else:
         reason = (
-            f"Score {total}/8 (volume={volume}/2, freshness={freshness}/2, "
+            f"Score {total}/6 (volume={volume}/2, "
             f"{skill_str}, seniority={seniority}/2)."
         )
     return {"label": label, "reason": reason}
@@ -345,9 +346,16 @@ def compute_stats(
             "id": "recency",
             "n_postings": n_rel,
             "agreement": 1.0 if n_rel else 0.0,
-            "confidence": confidence_for(n_rel, 1.0 if n_rel else 0.0),
+            "confidence": (
+                "Medium"
+                if confidence_for(n_rel, 1.0 if n_rel else 0.0) == "High"
+                else confidence_for(n_rel, 1.0 if n_rel else 0.0)
+            ),
             "data": {"median_age_days": med_age, "within_7d_pct": round(share_7d * 100), "within_14d_pct": round(share_14d * 100)},
-            "default_text": f"Median posting age is {med_age} days; {round(share_14d * 100)}% were posted in the last 14 days.",
+            "default_text": (
+                f"Among the newest {_n_postings(n_rel).replace('posting', 'listing')} sampled, "
+                f"median age is {med_age} days and {round(share_14d * 100)}% were posted in the last 14 days."
+            ),
         },
         {
             "id": "employers",
