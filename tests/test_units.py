@@ -732,4 +732,23 @@ def test_readme_documents_sampling_and_skill_snippet_limitations() -> None:
     assert "insufficient skill data" in text and "snippet" in text
 
 
-def te
+def test_license_and_readme_live_demo_section() -> None:
+    """Repository includes a LICENSE file and a Live demo entry near the top of README."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    lic = root / "LICENSE"
+    assert lic.exists()
+    assert "MIT License" in lic.read_text(encoding="utf-8")
+
+    readme_head = (root / "README.md").read_text(encoding="utf-8")[:600].lower()
+    assert "live demo" in readme_head
+
+
+
+
+
+
+
+
+

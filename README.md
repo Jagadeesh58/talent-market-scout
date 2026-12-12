@@ -2,6 +2,8 @@
 
 A human-in-the-loop AI agent built with **LangGraph**, **LangChain**, and **Streamlit** that turns a hiring request (e.g., `"Data Analyst, Bangalore"` or `"Engineer, Texas"`) into an evidence-backed talent market brief in JSON, Markdown, and an interactive web UI.
 
+**Live demo:** *(pending deployed Streamlit Community Cloud URL — run locally via `.venv\Scripts\streamlit.exe run app.py` or see [docs/DEPLOY.md](docs/DEPLOY.md))*
+
 **Core principle:** Every number in the brief is computed in Python (`scout/stats.py`) from real job postings. The LLM only clarifies ambiguity, drives tool calls, extracts structured attributes from text, and writes narrative prose checked by a Python number guard.
 
 ## Features
