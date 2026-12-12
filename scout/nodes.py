@@ -560,8 +560,9 @@ def stats_node(state: AgentState) -> dict:
         f"outlook={computed['outlook']['label']}"
     ]
     if rel_count < MIN_RELEVANT_POSTINGS:
+        noun = "posting" if rel_count == 1 else "postings"
         notes.append(
-            f"Thin data caveat: only {rel_count} relevant postings analysed "
+            f"Thin data caveat: only {rel_count} relevant {noun} analysed "
             f"(below {MIN_RELEVANT_POSTINGS}); findings are directional."
         )
     return {

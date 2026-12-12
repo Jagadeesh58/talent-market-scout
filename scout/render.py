@@ -5,6 +5,22 @@ from typing import Any
 from scout.schemas import MarketBrief
 
 
+_EVIDENCE_LABELS = {
+    "market_size": "Market size",
+    "demand": "Demand",
+    "recency": "Recency",
+    "employers": "Top employers",
+    "compensation": "Compensation",
+    "skills": "Skills",
+    "work_mode": "Work mode",
+}
+
+
+def _n_postings(n: int) -> str:
+    """Format a count with singular/plural 'posting(s)'."""
+    return f"{n:,} posting" if n == 1 else f"{n:,} postings"
+
+
 def _fmt_money(val: float | int | None) -> str:
     """Format a salary figure with thousands separators and no decimals."""
     if val is None:
@@ -47,7 +63,7 @@ def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
         lines.append(
             f"- **Salary Band ({cur}, {sal.get('period', 'annual')})**: "
             f"Median {_fmt_money(sal['median'])} (Middle 50%: {_fmt_money(sal.get('p25'))} – {_fmt_money(sal.get('p75'))}; "
-            f"disclosed in {sal.get('disclosed_count', 0)} postings, {round(sal.get('disclosure_rate', 0.0) * 100, 1)}%)"
+            f"disclosed in {_n_postings(int(sal.get('disclosed_count', 0)))}, {round(sal.get('disclosure_rate', 0.0) * 100)}%)"
         )
     else:
         lines.append("- **Salary Band**: Suppressed (fewer than 5 postings disclosed pay)")
@@ -59,7 +75,8 @@ def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
     for fact_id, refs in evidence.items():
         if not refs:
             continue
-        lines.append(f"### {fact_id.title()}")
+        heading = _EVIDENCE_LABELS.get(fact_id, fact_id.replace("_", " ").capitalize())
+        lines.append(f"### {heading}")
         for ref in refs[:3]:
             title = ref.get("title", "Posting")
             company = ref.get("company", "Unknown")

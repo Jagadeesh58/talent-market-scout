@@ -329,3 +329,40 @@ def test_gig_and_ai_trainer_postings_excluded() -> None:
     st = compute_stats(posts, exts, title_variants=["Software Engineer"])
     assert st["counts"]["relevant"] == 1
     assert st["top_employers"] == [{"name": "Stripe", "count": 1, "share": 1.0}]
+
+
+def test_wording_singular_whole_pct_and_plain_evidence_headings() -> None:
+    """Verify '1 posting', whole-number percentages (100%), and plain-word evidence headings."""
+    from scout.render import render_markdown
+    from scout.schemas import HiringOutlook, MarketBrief, PostingRef, Recommendations, RunNotes, SalaryBand
+
+    st = compute_stats(
+        [{"id": "1", "title": "Data Analyst", "company": "Acme", "created": "2026-12-10T00:00:00Z", "country": "us"}],
+        [{"id": "1", "relevant": True, "skills": ["SQL"]}],
+        title_variants=["Data Analyst"],
+    )
+    demand_text = next(f["default_text"] for f in st["facts"] if f["id"] == "demand")
+    recency_text = next(f["default_text"] for f in st["facts"] if f["id"] == "recency")
+    skills_text = next(f["default_text"] for f in st["facts"] if f["id"] == "skills")
+    assert "1 posting " in demand_text and "1 postings" not in demand_text
+    assert "100%" in recency_text and "100.0%" not in recency_text
+    assert "100%" in skills_text and "coverage rate" not in skills_text.lower()
+
+    brief = MarketBrief(
+        role="Data Analyst",
+        location="Austin",
+        country="us",
+        summary="Test.",
+        insights=[],
+        recommendations=Recommendations(
+            suggested_title="Data Analyst",
+            salary_band=SalaryBand(currency="USD", p25=90000, median=100000, p75=110000, disclosed_count=5, disclosure_rate=1.0),
+            top_skills=["SQL"],
+        ),
+        hiring_outlook=HiringOutlook(label="Competitive", reason="Score 4/8."),
+        run_notes=RunNotes(),
+        evidence={"market_size": [PostingRef(id="1", title="Data Analyst", company="Acme", url="https://example.com")]},
+    )
+    md = render_markdown(brief)
+    assert "### Market size" in md and "### Market_Size" not in md
+    assert "100%" in md and "100.0%" not in md

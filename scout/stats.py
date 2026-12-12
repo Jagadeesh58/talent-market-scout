@@ -96,6 +96,11 @@ def compute_outlook(
     return {"label": label, "reason": reason}
 
 
+def _n_postings(n: int) -> str:
+    """Format a count with singular/plural 'posting(s)'."""
+    return f"{n:,} posting" if n == 1 else f"{n:,} postings"
+
+
 def _to_refs(posts: list[dict[str, Any]], limit: int = 5) -> list[dict[str, str]]:
     """Build up to `limit` traceable PostingRef dicts."""
     return [
@@ -287,15 +292,15 @@ def compute_stats(
             "agreement": round(demand_agreement, 3),
             "confidence": confidence_for(n_unique, demand_agreement),
             "data": {"raw_fetched": raw_count, "unique": n_unique, "relevant": n_rel},
-            "default_text": f"Found {n_rel} relevant postings out of {n_unique} unique listings fetched.",
+            "default_text": f"Found {_n_postings(n_rel)} relevant out of {_n_postings(n_unique)} unique listings fetched.",
         },
         {
             "id": "recency",
             "n_postings": n_rel,
             "agreement": 1.0 if n_rel else 0.0,
             "confidence": confidence_for(n_rel, 1.0 if n_rel else 0.0),
-            "data": {"median_age_days": med_age, "within_7d_pct": round(share_7d * 100, 1), "within_14d_pct": round(share_14d * 100, 1)},
-            "default_text": f"Median posting age is {med_age} days; {round(share_14d * 100, 1)}% were posted in the last 14 days.",
+            "data": {"median_age_days": med_age, "within_7d_pct": round(share_7d * 100), "within_14d_pct": round(share_14d * 100)},
+            "default_text": f"Median posting age is {med_age} days; {round(share_14d * 100)}% were posted in the last 14 days.",
         },
         {
             "id": "employers",
@@ -319,14 +324,14 @@ def compute_stats(
                 "p25": round(p25) if p25 is not None else None,
                 "median": round(med_sal) if med_sal is not None else None,
                 "p75": round(p75) if p75 is not None else None,
-                "disclosure_pct": round(disclosure_rate * 100, 1),
+                "disclosure_pct": round(disclosure_rate * 100),
             },
             "default_text": (
-                f"Disclosed pay ({round(disclosure_rate * 100, 1)}% of postings) has a median of "
+                f"Disclosed pay ({round(disclosure_rate * 100)}% of postings) has a median of "
                 f"{round(med_sal):,} {target_currency} (middle 50%: {round(p25):,}-{round(p75):,} {target_currency})."
                 if disclosed_count >= 5 and med_sal is not None and p25 is not None and p75 is not None
                 else (
-                    f"Only {disclosed_count} postings disclosed pay ({round(disclosure_rate * 100, 1)}%), "
+                    f"Only {_n_postings(disclosed_count)} disclosed pay ({round(disclosure_rate * 100)}%), "
                     f"which is too few (<5) for a recommended salary band."
                     if disclosed_count > 0
                     else "No real disclosed salary data was available in these postings."
@@ -338,9 +343,10 @@ def compute_stats(
             "n_postings": n_rel,
             "agreement": skill_coverage,
             "confidence": confidence_for(n_rel, skill_coverage),
-            "data": {"top_skills": [s["skill"] for s in top_skills[:5]], "coverage_pct": round(skill_coverage * 100, 1)},
+            "data": {"top_skills": [s["skill"] for s in top_skills[:5]], "pct_mentioning_skills": round(skill_coverage * 100)},
             "default_text": (
-                f"Most-requested skills: {', '.join(s['skill'] for s in top_skills[:5])}."
+                f"Most-requested skills ({round(skill_coverage * 100)}% of postings mention ≥1 tool): "
+                f"{', '.join(s['skill'] for s in top_skills[:5])}."
                 if top_skills
                 else "No recurring technical skills were extracted."
             ),
