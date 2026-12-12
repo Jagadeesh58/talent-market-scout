@@ -23,4 +23,4 @@
 | Tool-model outage | Search the planned titles directly from Python | A model failure is not a jobs API failure; the run should still collect real postings. |
 | Model names | `gemini-3.5-flash-lite`, fallback `gemini-3.8-flash` | `gemini-2.5-flash` is deprecated and redirected since 1 December 2026. |
 | Outlook low-evidence threshold | `LOW_EVIDENCE_N = 50` (distinct from `MIN_RELEVANT_POSTINGS = 30`) | `LOW_EVIDENCE_N` caps `Hard to fill` at `Competitive` when relevant postings `< 50`; `MIN_RELEVANT_POSTINGS` only controls broadening and the thin-data caveat. |
-| Skill-stack denominator | Prevalence among postings with `>= 1` extracted skill | Short Adzuna snippets often omit skill lists; dividing by skill-bearing postings prevents `skill_stack` from defaulting to `0/2`. |
+| Skill-stack denominator | Prevalence among postings with `>= 1` extracted skill (min 10 postings) | Short Adzuna snippets often omit skill lists; dividing by skill-bearing postings avoids false `0/2` when snippets are sparse, and `<10` skill-bearing postings reports `insufficient skill data`. |

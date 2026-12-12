@@ -60,6 +60,7 @@ def compute_outlook(
     senior_lead_share: float,
     total_available: int | None = None,
     low_evidence: bool = False,
+    insufficient_skill_data: bool = False,
 ) -> dict[str, str]:
     """Score market hiring difficulty (0-8) into Favourable / Competitive / Hard to fill."""
     if relevant < 10:
@@ -71,7 +72,7 @@ def compute_outlook(
     vol_count = total_available if (total_available is not None and total_available > 0) else relevant
     volume = 0 if vol_count < 30 else (1 if vol_count < 100 else 2)
     freshness = 0 if share_14d < 0.40 else (1 if share_14d < 0.70 else 2)
-    skill_stack = 0 if skills_over_35_pct <= 2 else (1 if skills_over_35_pct <= 5 else 2)
+    skill_stack = 0 if insufficient_skill_data else (0 if skills_over_35_pct <= 2 else (1 if skills_over_35_pct <= 5 else 2))
     seniority = 0 if senior_lead_share < 0.25 else (1 if senior_lead_share < 0.50 else 2)
     total = volume + freshness + skill_stack + seniority
 
@@ -82,22 +83,23 @@ def compute_outlook(
     else:
         label = "Hard to fill"
 
+    skill_str = "skill_stack=0/2 (insufficient skill data)" if insufficient_skill_data else f"skill_stack={skill_stack}/2"
     if low_evidence:
         if label == "Hard to fill":
             label = "Competitive"
             reason = (
                 f"Capped due to low evidence (n={relevant}); raw score {total}/8 "
-                f"(volume={volume}/2, freshness={freshness}/2, skill_stack={skill_stack}/2, seniority={seniority}/2)."
+                f"(volume={volume}/2, freshness={freshness}/2, {skill_str}, seniority={seniority}/2)."
             )
         else:
             reason = (
                 f"Score {total}/8 — low evidence (n={relevant}) "
-                f"(volume={volume}/2, freshness={freshness}/2, skill_stack={skill_stack}/2, seniority={seniority}/2)."
+                f"(volume={volume}/2, freshness={freshness}/2, {skill_str}, seniority={seniority}/2)."
             )
     else:
         reason = (
             f"Score {total}/8 (volume={volume}/2, freshness={freshness}/2, "
-            f"skill_stack={skill_stack}/2, seniority={seniority}/2)."
+            f"{skill_str}, seniority={seniority}/2)."
         )
     return {"label": label, "reason": reason}
 
@@ -249,9 +251,10 @@ def compute_stats(
         }
         for sk, cnt in skill_counts.most_common(15)
     ]
+    insufficient_skill_data = posts_with_skills < 10
     skills_over_35_pct = (
         sum(1 for s in top_skills if (s["count"] / posts_with_skills) >= 0.35)
-        if posts_with_skills > 0
+        if not insufficient_skill_data
         else 0
     )
 
@@ -387,6 +390,7 @@ def compute_stats(
         senior_lead_share,
         total_available=est_relevant_market,
         low_evidence=low_evidence,
+        insufficient_skill_data=insufficient_skill_data,
     )
 
     return {

@@ -454,3 +454,17 @@ def test_low_evidence_n_constant_controls_outlook() -> None:
     exts_50 = [{"id": str(i), "relevant": True, "skills": [], "seniority": "mid"} for i in range(50)]
     st_50 = compute_stats(posts_50, exts_50, title_variants=["Data Analyst"], total_available=50)
     assert "low evidence" not in st_50["outlook"]["reason"].lower()
+
+
+def test_skill_stack_insufficient_skill_data_below_10() -> None:
+    """When fewer than 10 postings have extracted skills, skill_stack is 0 with 'insufficient skill data'."""
+    posts = [
+        {"id": str(i), "title": "Data Analyst", "company": f"C{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
+        for i in range(30)
+    ]
+    exts = [
+        {"id": str(i), "relevant": True, "skills": ["SQL", "Python", "Tableau", "AWS"] if i < 9 else []}
+        for i in range(30)
+    ]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"], total_available=50)
+    assert "skill_stack=0/2 (insufficient skill data)" in st["outlook"]["reason"]
