@@ -1,0 +1,98 @@
+"""Command-line interface for running Talent Market Scout (live or offline --demo)."""
+
+import argparse
+import json
+from pathlib import Path
+from unittest.mock import patch
+
+from scout import config
+from scout.fake_llm import FakeLLM
+from scout.graph import build_graph
+from scout.runner import advance, initial_state, new_config, resume
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Talent Market Scout — LangGraph hiring market analyst")
+    parser.add_argument("--role", required=True, help="Target job role (e.g. 'Data Analyst')")
+    parser.add_argument("--location", required=True, help="Target location (e.g. 'Bangalore' or 'Texas')")
+    parser.add_argument("--seniority", default="", help="Optional seniority (e.g. 'Senior')")
+    parser.add_argument("--work-mode", default="any", help="Optional work mode: remote, hybrid, onsite, any")
+    parser.add_argument("--currency", default="", help="Optional target currency (e.g. USD, INR, GBP)")
+    parser.add_argument("--user", default="", help="Optional user identifier")
+    parser.add_argument("--demo", action="store_true", help="Run offline using FakeLLM and mock jobs (no keys needed)")
+    parser.add_argument("--answers", default="", help="Pipe-separated answers for pause prompts (e.g. 'Software engineer')")
+    parser.add_argument("--out", default="output/latest", help="Output directory for brief.json, brief.md, stats.json, questions.json")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Execute a full Talent Market Scout run, handling any human-in-the-loop pause."""
+    args = _build_parser().parse_args(argv)
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    raw_request = {
+        "role": args.role,
+        "location": args.location,
+        "seniority": args.seniority,
+        "work_mode": args.work_mode,
+        "currency": args.currency,
+    }
+    state = initial_state(raw_request, user_id=args.user, use_mock_jobs=args.demo)
+    cfg = new_config()
+
+    def _run_graph() -> dict:
+        graph = build_graph()
+        print(f"Starting Talent Market Scout ({'DEMO' if args.demo else 'LIVE'})...")
+        pause = advance(graph, state, cfg, on_node=lambda n: print(f"  [done] {n}"))
+        answer_queue = [a.strip() for a in args.answers.split("|")] if args.answers else []
+
+        while pause is not None:
+            questions = pause.get("questions", [])
+            print(f"\n[PAUSE - Clarify Round {pause.get('round', 1)}]")
+            responses: list[str] = []
+            for q in questions:
+                print(f"  ? {q}")
+                if answer_queue:
+                    ans = answer_queue.pop(0)
+                    print(f"  > {ans}")
+                else:
+                    ans = input("  > ").strip()
+                responses.append(ans)
+            pause = resume(graph, responses, cfg, on_node=lambda n: print(f"  [done] {n}"))
+
+        return graph.get_state(cfg).values
+
+    if args.demo:
+        fake = FakeLLM()
+        old_interval = config.LLM_MIN_INTERVAL_SECONDS
+        config.LLM_MIN_INTERVAL_SECONDS = 0.0
+        try:
+            with (
+                patch("scout.llm.get_llm", return_value=fake),
+                patch("scout.llm.get_fallback_llm", return_value=fake),
+                patch("scout.nodes.get_llm", return_value=fake),
+            ):
+                final_state = _run_graph()
+        finally:
+            config.LLM_MIN_INTERVAL_SECONDS = old_interval
+    else:
+        final_state = _run_graph()
+
+    brief = final_state.get("brief", {})
+    brief_md = final_state.get("brief_markdown", "")
+    stats = final_state.get("stats", {})
+    qa_log = final_state.get("qa_log", [])
+
+    (out_dir / "brief.json").write_text(json.dumps(brief, indent=2), encoding="utf-8")
+    (out_dir / "brief.md").write_text(brief_md, encoding="utf-8")
+    (out_dir / "stats.json").write_text(json.dumps(stats, indent=2), encoding="utf-8")
+    (out_dir / "questions.json").write_text(json.dumps(qa_log, indent=2), encoding="utf-8")
+
+    print(f"\nBrief written to {out_dir.resolve()}")
+    print(f"Outlook: {brief.get('hiring_outlook', {}).get('label')} — {brief.get('hiring_outlook', {}).get('reason')}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
