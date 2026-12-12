@@ -1,5 +1,6 @@
 """LLM initialization, rate-limit throttling, and retry-with-fallback structured chains."""
 
+import os
 import threading
 import time
 from typing import Any, TypeVar
@@ -36,22 +37,28 @@ def _throttle_pass(value: Any) -> Any:
     return value
 
 
-def get_llm():
-    """Return the primary chat model configured in config.py."""
-    return init_chat_model(
-        config.LLM_MODEL,
-        model_provider=config.LLM_PROVIDER,
-        temperature=config.LLM_TEMPERATURE,
-    )
+def get_llm(demo: bool = False):
+    """Return FakeLLM when demo=True, else the primary chat model from env/config."""
+    if demo:
+        from scout.fake_llm import FakeLLM
+
+        return FakeLLM()
+    provider = os.getenv("LLM_PROVIDER", config.LLM_PROVIDER)
+    model = os.getenv("LLM_MODEL", config.LLM_MODEL)
+    temp = float(os.getenv("LLM_TEMPERATURE", str(config.LLM_TEMPERATURE)))
+    return init_chat_model(model, model_provider=provider, temperature=temp)
 
 
-def get_fallback_llm():
-    """Return the lighter fallback chat model configured in config.py."""
-    return init_chat_model(
-        config.FALLBACK_LLM_MODEL,
-        model_provider=config.LLM_PROVIDER,
-        temperature=config.LLM_TEMPERATURE,
-    )
+def get_fallback_llm(demo: bool = False):
+    """Return FakeLLM when demo=True, else the fallback chat model from env/config."""
+    if demo:
+        from scout.fake_llm import FakeLLM
+
+        return FakeLLM()
+    provider = os.getenv("LLM_PROVIDER", config.LLM_PROVIDER)
+    model = os.getenv("FALLBACK_LLM_MODEL", config.FALLBACK_LLM_MODEL)
+    temp = float(os.getenv("LLM_TEMPERATURE", str(config.LLM_TEMPERATURE)))
+    return init_chat_model(model, model_provider=provider, temperature=temp)
 
 
 def _ensure(schema: type[T]) -> Runnable:
@@ -65,17 +72,26 @@ def _ensure(schema: type[T]) -> Runnable:
     return RunnableLambda(_check)
 
 
-def structured_chain(schema: type[T]) -> Runnable:
+def _call_llm(fn, demo: bool):
+    """Call a model getter with demo=demo, falling back to fn() for 0-arg test stubs."""
+    try:
+        return fn(demo=demo)
+    except TypeError:
+        return fn()
+
+
+def structured_chain(schema: type[T], demo: bool = False) -> Runnable:
     """Build a structured-output chain with exponential retry and fallback model."""
+    throttle_step = RunnableLambda(lambda x: x) if demo else RunnableLambda(_throttle_pass)
     primary = (
-        RunnableLambda(_throttle_pass)
-        | get_llm().with_structured_output(schema)
+        throttle_step
+        | _call_llm(get_llm, demo).with_structured_output(schema)
         | _ensure(schema)
     ).with_retry(stop_after_attempt=4, wait_exponential_jitter=True)
 
     fallback = (
-        RunnableLambda(_throttle_pass)
-        | get_fallback_llm().with_structured_output(schema)
+        throttle_step
+        | _call_llm(get_fallback_llm, demo).with_structured_output(schema)
         | _ensure(schema)
     ).with_retry(stop_after_attempt=2, wait_exponential_jitter=True)
 

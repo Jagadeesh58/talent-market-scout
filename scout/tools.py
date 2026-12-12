@@ -1,6 +1,7 @@
 """Adzuna jobs API client, offline mock data generator, and LangChain @tool wrapper."""
 
 import json
+import os
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -30,13 +31,15 @@ def adzuna_search(
     title_only: bool = False,
 ) -> dict[str, Any]:
     """Query the Adzuna jobs search API with retries on 429/5xx/timeouts and fail-fast on 401/403."""
-    if not config.ADZUNA_APP_ID or not config.ADZUNA_APP_KEY:
+    app_id = os.getenv("ADZUNA_APP_ID", "") or config.ADZUNA_APP_ID
+    app_key = os.getenv("ADZUNA_APP_KEY", "") or config.ADZUNA_APP_KEY
+    if not app_id or not app_key:
         raise JobsAPIError("Missing ADZUNA_APP_ID or ADZUNA_APP_KEY.", retryable=False)
 
     url = f"https://api.adzuna.com/v1/api/jobs/{country.lower()}/search/{page}"
     params: dict[str, Any] = {
-        "app_id": config.ADZUNA_APP_ID,
-        "app_key": config.ADZUNA_APP_KEY,
+        "app_id": app_id,
+        "app_key": app_key,
         "results_per_page": 50,
         "max_days_old": max_days_old,
         "sort_by": "date",

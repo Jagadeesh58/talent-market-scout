@@ -72,6 +72,7 @@ class BatchInput(TypedDict):
     batch: list[dict]
     batch_no: int
     n_batches: int
+    demo: bool
 
 
 def route_after_intake(state: AgentState) -> str:
@@ -107,6 +108,7 @@ def fan_out(state: AgentState) -> list[Send] | str:
     role = state.get("request", {}).get("role", "")
     title_variants = state.get("search_plan", {}).get("title_variants", [role] if role else [])
     chunks = [posts[i : i + config.BATCH_SIZE] for i in range(0, len(posts), config.BATCH_SIZE)]
+    demo = bool(state.get("use_mock_jobs", False))
     return [
         Send(
             "analyse_batch",
@@ -116,6 +118,7 @@ def fan_out(state: AgentState) -> list[Send] | str:
                 "batch": chunk,
                 "batch_no": idx + 1,
                 "n_batches": len(chunks),
+                "demo": demo,
             },
         )
         for idx, chunk in enumerate(chunks)
@@ -184,7 +187,8 @@ def intake(state: AgentState, *, store: BaseStore | None = None) -> dict:
         }
 
     try:
-        assessment: IntakeAssessment = structured_chain(IntakeAssessment).invoke(
+        demo = bool(state.get("use_mock_jobs", False))
+        assessment: IntakeAssessment = structured_chain(IntakeAssessment, demo=demo).invoke(
             [
                 SystemMessage(content=INTAKE_SYSTEM),
                 HumanMessage(content=json.dumps({"request": req.model_dump(), "qa_log": state.get("qa_log", [])})),
@@ -229,7 +233,8 @@ def clarify(state: AgentState) -> dict:
 
     req_dict = dict(state.get("request", {}))
     try:
-        assessment: IntakeAssessment = structured_chain(IntakeAssessment).invoke(
+        demo = bool(state.get("use_mock_jobs", False))
+        assessment: IntakeAssessment = structured_chain(IntakeAssessment, demo=demo).invoke(
             [
                 SystemMessage(content=INTAKE_SYSTEM),
                 HumanMessage(content=json.dumps({"request": req_dict, "qa_log": all_qa})),
@@ -267,9 +272,10 @@ def plan_search(state: AgentState) -> dict:
     role = str(req.get("role", "Data Analyst")).strip() or "Data Analyst"
     location = str(req.get("location", "")).strip()
     country = str(req.get("country", "us")).strip().lower() or "us"
+    demo = bool(state.get("use_mock_jobs", False))
 
     try:
-        plan: SearchPlan = structured_chain(SearchPlan).invoke(
+        plan: SearchPlan = structured_chain(SearchPlan, demo=demo).invoke(
             [
                 SystemMessage(content=PLAN_SYSTEM),
                 HumanMessage(content=json.dumps({"request": req})),
@@ -339,7 +345,10 @@ def fetch_postings(state: AgentState) -> dict:
     use_mock = bool(state.get("use_mock_jobs", False))
 
     tool = build_search_tool(mock=use_mock)
-    model = get_llm().bind_tools([tool])
+    try:
+        model = get_llm(demo=use_mock).bind_tools([tool])
+    except TypeError:
+        model = get_llm().bind_tools([tool])
 
     messages: list[Any] = [
         SystemMessage(content=FETCH_SYSTEM),
@@ -361,7 +370,8 @@ def fetch_postings(state: AgentState) -> dict:
         if total_calls >= config.MAX_ADZUNA_CALLS_PER_RUN:
             model_notes.append(f"fetch_postings: reached MAX_ADZUNA_CALLS_PER_RUN={config.MAX_ADZUNA_CALLS_PER_RUN}")
             break
-        throttle()
+        if not use_mock:
+            throttle()
         try:
             ai_msg = model.invoke(messages)
         except Exception as exc:
@@ -591,8 +601,9 @@ def analyse_batch(input: BatchInput) -> dict:
     dropped_hallucinated = 0
     used_fallback = False
 
+    demo = bool(input.get("demo", False))
     try:
-        res: BatchExtraction = structured_chain(BatchExtraction).invoke(
+        res: BatchExtraction = structured_chain(BatchExtraction, demo=demo).invoke(
             [
                 SystemMessage(content=BATCH_SYSTEM),
                 HumanMessage(
@@ -758,8 +769,9 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
         summary = template_summary
         suggested_title = candidate_titles[0]
 
+        demo = bool(state.get("use_mock_jobs", False))
         try:
-            narrative: BriefNarrative = structured_chain(BriefNarrative).invoke(
+            narrative: BriefNarrative = structured_chain(BriefNarrative, demo=demo).invoke(
                 [
                     SystemMessage(content=BRIEF_SYSTEM),
                     HumanMessage(

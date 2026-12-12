@@ -30,9 +30,9 @@ def fake(monkeypatch: pytest.MonkeyPatch) -> FakeLLM:
     """Patch LLM getters with FakeLLM and disable throttle sleep for fast tests."""
     llm = FakeLLM()
     monkeypatch.setattr(config, "LLM_MIN_INTERVAL_SECONDS", 0.0)
-    monkeypatch.setattr("scout.llm.get_llm", lambda: llm)
-    monkeypatch.setattr("scout.llm.get_fallback_llm", lambda: llm)
-    monkeypatch.setattr("scout.nodes.get_llm", lambda: llm)
+    monkeypatch.setattr("scout.llm.get_llm", lambda *args, **kwargs: llm)
+    monkeypatch.setattr("scout.llm.get_fallback_llm", lambda *args, **kwargs: llm)
+    monkeypatch.setattr("scout.nodes.get_llm", lambda *args, **kwargs: llm)
     return llm
 
 

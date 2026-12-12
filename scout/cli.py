@@ -3,10 +3,7 @@
 import argparse
 import json
 from pathlib import Path
-from unittest.mock import patch
 
-from scout import config
-from scout.fake_llm import FakeLLM
 from scout.graph import build_graph
 from scout.runner import advance, initial_state, new_config, parse_plan_edits, resume
 
@@ -94,21 +91,7 @@ def main(argv: list[str] | None = None) -> int:
 
         return graph.get_state(cfg).values
 
-    if args.demo:
-        fake = FakeLLM()
-        old_interval = config.LLM_MIN_INTERVAL_SECONDS
-        config.LLM_MIN_INTERVAL_SECONDS = 0.0
-        try:
-            with (
-                patch("scout.llm.get_llm", return_value=fake),
-                patch("scout.llm.get_fallback_llm", return_value=fake),
-                patch("scout.nodes.get_llm", return_value=fake),
-            ):
-                final_state = _run_graph()
-        finally:
-            config.LLM_MIN_INTERVAL_SECONDS = old_interval
-    else:
-        final_state = _run_graph()
+    final_state = _run_graph()
 
     brief = final_state.get("brief", {})
     brief_md = final_state.get("brief_markdown", "")
