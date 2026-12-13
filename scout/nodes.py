@@ -25,6 +25,7 @@ from scout.config import (
 from scout.llm import get_llm, structured_chain, throttle
 from scout.memory import load_prefs, save_prefs
 from scout.normalize import (
+    canon_skill,
     dedupe,
     dedupe_with_report,
     default_currency_for_country,
@@ -854,25 +855,51 @@ def analyse_batch(input: BatchInput) -> dict:
         note_err = ""
 
     filled_fallback = 0
+    supplemented_fallback = 0
     results: list[dict[str, Any]] = []
     for p in batch:
         pid = str(p.get("id", ""))
+        title = str(p.get("title", ""))
+        desc = str(p.get("description", ""))
+        kw_skills = scan_skills(f"{title} {desc}")
         if pid in extracted_by_id:
-            results.append(extracted_by_id[pid])
+            item = dict(extracted_by_id[pid])
+            llm_skills = [canon_skill(str(s)) for s in item.get("skills", []) if canon_skill(str(s))]
+            merged_skills: list[str] = []
+            seen_sk: set[str] = set()
+            for sk in [*llm_skills, *kw_skills]:
+                if sk and sk not in seen_sk:
+                    seen_sk.add(sk)
+                    merged_skills.append(sk)
+            if not llm_skills and kw_skills:
+                supplemented_fallback += 1
+                src = "fallback"
+            elif llm_skills and kw_skills:
+                src = "both"
+            elif llm_skills:
+                src = "llm"
+            else:
+                src = "empty"
+            item["skills"] = merged_skills
+            item["extraction_source"] = src
+            results.append(item)
         else:
             filled_fallback += 1
-            results.append(_fallback_extraction(p, variants))
+            fb = _fallback_extraction(p, variants)
+            fb["extraction_source"] = "fallback" if fb.get("skills") else "empty"
+            results.append(fb)
 
     note = (
         note_err
         if used_fallback
         else f"analyse_batch {input['batch_no']}/{input['n_batches']}: ok={len(extracted_by_id)}, "
-        f"dropped_hallucinated={dropped_hallucinated}, filled_fallback={filled_fallback}"
+        f"dropped_hallucinated={dropped_hallucinated}, filled_fallback={filled_fallback}, "
+        f"supplemented_fallback={supplemented_fallback}"
     )
     batch_flags: list[str] = []
     if used_fallback:
         batch_flags.append("llm_failure_batch")
-    if used_fallback or filled_fallback > 0:
+    if used_fallback or filled_fallback > 0 or supplemented_fallback > 0:
         batch_flags.append("keyword_fallback_used")
     return {"batch_results": results, "run_notes": [note], "quality_flags": batch_flags}
 
@@ -938,6 +965,7 @@ def stats_node(state: AgentState) -> dict:
 
 
 _NUM_RE = re.compile(r"\d+(?:\.\d+)?")
+_LIST_PREFIX_RE = re.compile(r"(?:^|\n)\s*\d+\.\s+")
 
 
 def _extract_numbers(text: str) -> list[float]:
@@ -947,9 +975,14 @@ def _extract_numbers(text: str) -> list[float]:
 
 
 def _numbers_allowed(text: str, allowed: set[float]) -> bool:
-    """Return True if every number > 10 in text exists in `allowed`."""
-    for val in _extract_numbers(text):
-        if val > 10.0 and val not in allowed:
+    """Return True if every quantitative number in text exists in `allowed` (list prefixes at line start exempt)."""
+    no_commas = re.sub(r"(?<=\d),(?=\d)", "", text)
+    exempt_spans = [(m.start(), m.end()) for m in _LIST_PREFIX_RE.finditer(no_commas)]
+    for m in _NUM_RE.finditer(no_commas):
+        if any(s <= m.start() < e for s, e in exempt_spans):
+            continue
+        val = round(float(m.group(0)), 2)
+        if val not in allowed:
             return False
     return True
 
@@ -984,7 +1017,9 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
             max_val=sal_data.get("max_val"),
             disclosed_count=disclosed_count,
             disclosure_rate=float(sal_data.get("disclosure_rate", 0.0)),
+            verified_count=int(sal_data.get("verified_count", max(0, disclosed_count - int(sal_data.get("assumed_annual_count", 0))))),
             assumed_annual_count=int(sal_data.get("assumed_annual_count", 0)),
+            is_indicative=bool(sal_data.get("is_indicative", False)),
         )
         if disclosed_count >= 5
         else None
@@ -998,6 +1033,16 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
         and n_rel > 0
         and (int(s.get("count", 0)) / n_rel) >= SKILL_MIN_SHARE
     ][:10]
+    posts_with_skills = int(stats.get("posts_with_skills", 0))
+    directional_skills = (
+        [
+            f"{s['skill']} ({s['count']}/{n_rel})"
+            for s in stats.get("skills", [])
+            if s.get("skill") and int(s.get("count", 0)) >= 2
+        ][:5]
+        if (not top_skills and posts_with_skills >= SKILL_MIN_POSTINGS and n_rel > 0)
+        else []
+    )
     requested_seniority = str(req.get("seniority", "")).strip()
     if requested_seniority:
         top_title_list = [t["title"] for t in stats.get("top_titles", []) if t.get("title")]
@@ -1149,6 +1194,7 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
             suggested_title=suggested_title,
             salary_band=salary_band,
             top_skills=top_skills,
+            directional_skills=directional_skills,
         ),
         hiring_outlook=hiring_outlook,
         run_notes=RunNotes(

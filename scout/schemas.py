@@ -165,7 +165,9 @@ class SalaryBand(BaseModel):
     max_val: float | None = None
     disclosed_count: int = 0
     disclosure_rate: float = 0.0
+    verified_count: int = 0
     assumed_annual_count: int = 0
+    is_indicative: bool = False
 
 
 class Recommendations(BaseModel):
@@ -174,6 +176,7 @@ class Recommendations(BaseModel):
     suggested_title: str
     salary_band: SalaryBand | None = None
     top_skills: list[str] = Field(default_factory=list)
+    directional_skills: list[str] = Field(default_factory=list)
 
 
 class HiringOutlook(BaseModel):

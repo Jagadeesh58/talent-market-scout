@@ -66,7 +66,8 @@ def compute_outlook(
         skill_suffix = " (insufficient skill data)." if insufficient_skill_data else "."
         return {
             "label": "Competitive",
-            "reason": f"Low evidence (n={relevant}): data is too thin to score hiring difficulty reliably{skill_suffix}",
+            "confidence": "Low",
+            "reason": f"Low evidence (n={relevant}): data is too thin to score employer demand reliably{skill_suffix}",
         }
 
     vol_count = total_available if (total_available is not None and total_available > 0) else relevant
@@ -84,25 +85,29 @@ def compute_outlook(
     else:
         label = "Hard to fill"
 
+    outlook_conf: Literal["High", "Medium", "Low"] = (
+        "Low" if (low_evidence or insufficient_skill_data or relevant < 15) else "Medium"
+    )
     skill_str = "skill_stack=0/2 (insufficient skill data)" if insufficient_skill_data else f"skill_stack={skill_stack}/2"
+    proxy_note = "employer-demand proxy, no candidate-supply data"
     if low_evidence:
         if label == "Hard to fill":
             label = "Competitive"
             reason = (
-                f"Capped due to low evidence (n={relevant}); raw score {total}/6 "
-                f"(volume={volume}/2, {skill_str}, seniority={seniority}/2)."
+                f"Capped due to low evidence (n={relevant}); raw score {total}/6 ({proxy_note}; "
+                f"volume={volume}/2, {skill_str}, seniority={seniority}/2)."
             )
         else:
             reason = (
-                f"Score {total}/6 — low evidence (n={relevant}) "
-                f"(volume={volume}/2, {skill_str}, seniority={seniority}/2)."
+                f"Score {total}/6 — low evidence (n={relevant}) ({proxy_note}; "
+                f"volume={volume}/2, {skill_str}, seniority={seniority}/2)."
             )
     else:
         reason = (
-            f"Score {total}/6 (volume={volume}/2, "
+            f"Score {total}/6 ({proxy_note}; volume={volume}/2, "
             f"{skill_str}, seniority={seniority}/2)."
         )
-    return {"label": label, "reason": reason}
+    return {"label": label, "confidence": outlook_conf, "reason": reason}
 
 
 def _n_postings(n: int) -> str:
@@ -213,7 +218,7 @@ def compute_stats(
     monthly_converted = 0
     annual_count = 0
     assumed_annual_count = 0
-    salary_pairs: list[tuple[float, dict[str, Any]]] = []
+    salary_pairs: list[tuple[float, dict[str, Any], bool]] = []
 
     for p in relevant_posts:
         s_min = p.get("salary_min")
@@ -252,45 +257,62 @@ def compute_stats(
             monthly_converted += 1
         elif period == "year":
             annual_count += 1
-        if norm.get("period_source") == "assumed_annual":
+        is_assumed = norm.get("period_source") == "assumed_annual"
+        if is_assumed:
             assumed_annual_count += 1
 
         local_cur = default_currency_for_country(str(p.get("country", "us")))
         converted_val = convert(float(norm["annual_amount"]), local_cur, target_currency)
-        salary_pairs.append((converted_val, p))
+        salary_pairs.append((converted_val, p, is_assumed))
 
     outliers_dropped = 0
     if len(salary_pairs) >= 5:
-        prelim_med = percentile(sorted(v for v, _ in salary_pairs), 0.5)
+        prelim_med = percentile(sorted(v for v, _, _ in salary_pairs), 0.5)
         if prelim_med and prelim_med > 0:
-            filtered_pairs = [(v, p) for v, p in salary_pairs if (prelim_med / 10.0) <= v <= (prelim_med * 10.0)]
+            filtered_pairs = [(v, p, a) for v, p, a in salary_pairs if (prelim_med / 10.0) <= v <= (prelim_med * 10.0)]
             outliers_dropped = len(salary_pairs) - len(filtered_pairs)
             salary_pairs = filtered_pairs
 
     salary_pairs.sort(key=lambda item: item[0])
-    converted_vals = [v for v, _ in salary_pairs]
-    salary_posts = [p for _, p in salary_pairs]
+    converted_vals = [v for v, _, _ in salary_pairs]
+    verified_vals = [v for v, _, a in salary_pairs if not a]
+    salary_posts = [p for _, p, _ in salary_pairs]
     disclosed_count = len(converted_vals)
+    verified_count = len(verified_vals)
+    assumed_annual_count = disclosed_count - verified_count
+    is_indicative_band = disclosed_count >= 5 and verified_count < 5
+    primary_vals = verified_vals if verified_count >= 5 else converted_vals
     disclosure_rate = round(disclosed_count / n_rel, 3) if n_rel else 0.0
-    p25 = round_sig(percentile(converted_vals, 0.25) or 0.0) if disclosed_count else None
-    med_sal = round_sig(percentile(converted_vals, 0.50) or 0.0) if disclosed_count else None
-    p75 = round_sig(percentile(converted_vals, 0.75) or 0.0) if disclosed_count else None
-    min_sal = round_sig(converted_vals[0]) if disclosed_count else None
-    max_sal = round_sig(converted_vals[-1]) if disclosed_count else None
+    p25 = round_sig(percentile(primary_vals, 0.25) or 0.0) if primary_vals else None
+    med_sal = round_sig(percentile(primary_vals, 0.50) or 0.0) if primary_vals else None
+    p75 = round_sig(percentile(primary_vals, 0.75) or 0.0) if primary_vals else None
+    min_sal = round_sig(primary_vals[0]) if primary_vals else None
+    max_sal = round_sig(primary_vals[-1]) if primary_vals else None
 
     # Skills (counted ONCE per posting, canonicalized)
     skill_counts: Counter[str] = Counter()
     skill_posting_ids: dict[str, list[str]] = {}
     posts_with_skills = 0
+    llm_extraction_count = 0
+    deterministic_fallback_count = 0
+    empty_extraction_count = 0
     skill_posts_sample: list[dict[str, Any]] = []
 
     for p in relevant_posts:
         pid = str(p.get("id", ""))
-        raw_skills = ext_by_id.get(pid, {}).get("skills", [])
+        ext = ext_by_id.get(pid, {})
+        raw_skills = ext.get("skills", [])
         canon_set = {canon_skill(s) for s in raw_skills if canon_skill(s)}
+        src = str(ext.get("extraction_source", ""))
         if canon_set:
             posts_with_skills += 1
             skill_posts_sample.append(p)
+            if src in ("llm", "both"):
+                llm_extraction_count += 1
+            elif src == "fallback":
+                deterministic_fallback_count += 1
+        else:
+            empty_extraction_count += 1
         for sk in canon_set:
             skill_counts[sk] += 1
             skill_posting_ids.setdefault(sk, []).append(pid)
@@ -423,13 +445,9 @@ def compute_stats(
             "n_postings": disclosed_count,
             "agreement": round(sal_agreement, 3),
             "confidence": (
-                "Medium"
-                if (
-                    confidence_for(disclosed_count, sal_agreement) == "High"
-                    and disclosed_count > 0
-                    and assumed_annual_count > (disclosed_count / 2)
-                )
-                else confidence_for(disclosed_count, sal_agreement)
+                "Low"
+                if (verified_count < 15 or assumed_annual_count > verified_count or is_indicative_band)
+                else confidence_for(verified_count, sal_agreement)
             ),
             "data": {
                 "currency": target_currency,
@@ -437,6 +455,7 @@ def compute_stats(
                 "median": round(med_sal) if (disclosed_count >= 5 and med_sal is not None) else None,
                 "p75": round(p75) if (disclosed_count >= 5 and p75 is not None) else None,
                 "disclosed_count": disclosed_count,
+                "verified_count": max(0, disclosed_count - assumed_annual_count),
                 "disclosure_pct": round(disclosure_rate * 100),
                 "assumed_annual_count": assumed_annual_count,
                 "unknown_period_excluded": unknown_period_excluded,
@@ -447,17 +466,31 @@ def compute_stats(
                     f"Disclosed pay ({round(disclosure_rate * 100)}% of postings"
                     f"{f', {scope_label}' if widened_to_country else ''}) has a median of "
                     f"{round(med_sal):,} {target_currency} (middle 50%: {round(p25):,}-{round(p75):,} {target_currency})."
+                    + (
+                        " Indicative only — assumes annual compensation where the source did not establish a pay period."
+                        if is_indicative_band
+                        else ""
+                    )
                     if disclosed_count >= 5 and med_sal is not None and p25 is not None and p75 is not None
                     else (
-                        f"Only {_n_postings(disclosed_count)} had verifiable annual-equivalent pay ({round(disclosure_rate * 100)}%); "
-                        f"too few postings disclosed pay for a reliable figure."
-                        if disclosed_count > 0
-                        else "Too few postings disclosed pay for a reliable figure."
+                        (
+                            f"{_n_postings(assumed_annual_count)} disclosed a salary figure, but "
+                            f"{'its' if assumed_annual_count == 1 else 'their'} annual period could not be independently verified. "
+                            f"No verified annual compensation observations were available. "
+                            f"Too few postings disclosed pay for a reliable figure."
+                        )
+                        if (verified_count == 0 and assumed_annual_count > 0)
+                        else (
+                            f"Only {_n_postings(disclosed_count)} had verifiable annual-equivalent pay ({round(disclosure_rate * 100)}%); "
+                            f"too few postings disclosed pay for a reliable figure."
+                            if disclosed_count > 0
+                            else "Too few postings disclosed pay for a reliable figure."
+                        )
                     )
                 )
                 + (
-                    f" ({assumed_annual_count} assumed annual without explicit period text.)"
-                    if assumed_annual_count > 0
+                    f" ({verified_count} verified, {assumed_annual_count} assumed annual without explicit period text.)"
+                    if (assumed_annual_count > 0 and disclosed_count >= 5)
                     else ""
                 )
                 + (
@@ -476,6 +509,9 @@ def compute_stats(
                 "top_skills": formatted_top_skills,
                 "pct_mentioning_skills": round(skill_coverage * 100),
                 "posts_with_skills": posts_with_skills,
+                "llm_extraction_count": llm_extraction_count,
+                "deterministic_fallback_count": deterministic_fallback_count,
+                "empty_extraction_count": empty_extraction_count,
                 "thin_skill_evidence": insufficient_skill_data,
             },
             "default_text": (
@@ -555,6 +591,7 @@ def compute_stats(
             "raw_with_salary": raw_with_salary,
             "missing_salary": missing_salary,
             "disclosed_count": disclosed_count,
+            "verified_count": max(0, disclosed_count - assumed_annual_count),
             "disclosure_rate": disclosure_rate,
             "predicted_excluded": predicted_excluded,
             "unknown_period_excluded": unknown_period_excluded,
@@ -570,7 +607,9 @@ def compute_stats(
             "weekly_converted": weekly_converted,
             "monthly_converted": monthly_converted,
             "annual_count": annual_count,
+            "verified_count": verified_count,
             "assumed_annual_count": assumed_annual_count,
+            "is_indicative": is_indicative_band,
         },
         "skills": top_skills,
         "posts_with_skills": posts_with_skills,
