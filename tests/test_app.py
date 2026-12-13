@@ -235,3 +235,26 @@ def test_app_live_first_badges_missing_keys_and_no_sample_wording(monkeypatch: p
     assert "DEMO DATA" not in live_md
 
 
+def test_app_icon_and_missing_icon_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    """static/icon.png is a square PNG, app loads cleanly, and missing icon falls back to emoji."""
+    from PIL import Image
+
+    icon_path = Path(__file__).resolve().parent.parent / "static" / "icon.png"
+    assert icon_path.exists()
+    with Image.open(icon_path) as img:
+        assert img.format == "PNG"
+        assert img.width == img.height and img.width > 0
+
+    at = AppTest.from_file(APP_PATH, default_timeout=60).run()
+    assert not at.exception
+
+    # Patch Image.open to simulate a missing/unreadable icon during AppTest load
+    def _missing_open(*args, **kwargs):
+        raise FileNotFoundError("missing icon")
+
+    monkeypatch.setattr("PIL.Image.open", _missing_open)
+    at_fallback = AppTest.from_file(APP_PATH, default_timeout=60).run()
+    assert not at_fallback.exception
+
+
+

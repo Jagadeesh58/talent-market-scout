@@ -3,7 +3,10 @@
 import json
 import os
 import uuid
+from pathlib import Path
 from typing import Any
+
+from PIL import Image
 
 from scout.secrets import load_secrets_into_env
 
@@ -38,7 +41,20 @@ from scout.ui_helpers import (  # noqa: E402
     skills_chart_frame,
 )
 
-st.set_page_config(page_title="Talent Market Scout", page_icon="🧭", layout="wide")
+ICON_PATH = Path(__file__).parent / "static" / "icon.png"
+
+
+def _load_page_icon(path: Path = ICON_PATH):
+    """Load the app icon image, falling back to an emoji if missing or unreadable."""
+    try:
+        img = Image.open(path)
+        img.load()
+        return img
+    except Exception:
+        return "📊"
+
+
+st.set_page_config(page_title="Talent Market Scout", page_icon=_load_page_icon(), layout="wide")
 
 
 @st.cache_resource

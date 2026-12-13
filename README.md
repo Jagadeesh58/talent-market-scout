@@ -126,3 +126,4 @@ See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step instructions to deploy to 
 
 ---
 Job data source: The Adzuna API (https://www.adzuna.com)
+Icon: original artwork created for this project.
