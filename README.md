@@ -112,7 +112,7 @@ See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step instructions to deploy to 
 - `samples/` — Live verified sample runs (`clear/`, `ambiguous/`)
 
 ## Known Limitations
-1. **In-memory checkpointer & Store**: `MemorySaver` and `InMemoryStore` live in RAM, so server restarts lose paused runs and saved preferences.
+1. **In-memory checkpointer & Store (with TTL)**: `MemorySaver` and `InMemoryStore` live in RAM, so server restarts lose paused runs and saved preferences; idle/finished threads also expire after `RUN_TTL_MINUTES` (`60` minutes) via `scout/housekeeping.py`.
 2. **Sleeping hosted app**: Free Streamlit Community Cloud apps sleep after inactivity and must be woken by visitors.
 3. **Demo vs. Live mode**: Demo mode uses deterministic `FakeLLM` and synthetic `mock_search` data; real market insights require live API keys.
 4. **In-memory rate limiter**: `RunLimiter` counters reset on server restart.
@@ -124,6 +124,7 @@ See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step instructions to deploy to 
 10. **Static FX table**: Currency conversion uses a fixed `FX_TO_USD` lookup in `scout/config.py`.
 11. **Non-deterministic LLM ambiguity detection**: LLM ambiguity detection is non-deterministic; mitigated by deterministic `is_broad_role()` checks for broad titles (`Engineer`, `Manager`, etc.).
 12. **Collapsed duplicate openings**: Identical openings at the same company and location (same title, company, and location) are collapsed into one posting, so multiple headcount openings under one ad template count as one posting.
+13. **Free-tier LLM limits & terms**: Live mode uses Google AI Studio's free Gemini tier with per-minute rate limits (`LLM_MIN_INTERVAL_SECONDS=2.0`, `MAX_CONCURRENCY=2`); heavy traffic or provider quota/model changes can trigger retries or fallback text.
 
 ## What's Next
 - **Database storage**: Replace `MemorySaver` and `InMemoryStore` with Postgres-backed persistence so paused runs, user preferences, and rate-limiter counters survive restarts.
