@@ -1,5 +1,7 @@
 # Talent Market Scout
 
+[![CI](https://github.com/Jagadeesh58/talent-market-scout/actions/workflows/ci.yml/badge.svg)](https://github.com/Jagadeesh58/talent-market-scout/actions/workflows/ci.yml)
+
 A human-in-the-loop AI agent built with **LangGraph**, **LangChain**, and **Streamlit** that turns a hiring request (e.g., `"Data Analyst, Bangalore"` or `"Engineer, Texas"`) into an evidence-backed talent market brief in JSON, Markdown, and an interactive web UI.
 
 **Live demo:** *(pending deployed Streamlit Community Cloud URL — run locally via `.venv\Scripts\streamlit.exe run app.py` or see [docs/DEPLOY.md](docs/DEPLOY.md))*

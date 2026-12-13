@@ -10,7 +10,7 @@ from unittest.mock import patch
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.store.memory import InMemoryStore
 
-from scout import config, tools
+from scout import config
 from scout.config import BATCH_SIZE, MAX_ANALYSED, MAX_CLARIFY_ROUNDS
 from scout.fake_llm import FakeLLM
 from scout.graph import build_graph

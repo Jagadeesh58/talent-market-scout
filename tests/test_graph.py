@@ -607,7 +607,7 @@ def test_clarify_round2_filters_optional_questions(fake, graph, monkeypatch: pyt
     class _Round2OptionalLLM(FakeLLM):
         def _respond(self, schema, msgs):
             if schema is IntakeAssessment:
-                payload = json.loads(msgs[-1].content)
+                json.loads(msgs[-1].content)
                 return IntakeAssessment(
                     request=HiringRequest(role="Software Engineer", location="Texas", country="us"),
                     is_clear=False,

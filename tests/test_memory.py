@@ -4,7 +4,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.store.memory import InMemoryStore
 
 from scout.graph import build_graph
-from scout.memory import load_prefs, save_prefs, sanitize_user_id
+from scout.memory import load_prefs, sanitize_user_id
 from scout.runner import advance, initial_state, new_config
 
 

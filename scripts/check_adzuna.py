@@ -1,6 +1,5 @@
 """Verify Adzuna API credentials with a single lightweight request (run later with real keys)."""
 
-import sys
 
 from scout import config
 from scout.tools import JobsAPIError, adzuna_search

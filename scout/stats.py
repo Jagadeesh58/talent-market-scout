@@ -606,7 +606,6 @@ def compute_stats(
             "raw_with_salary": raw_with_salary,
             "missing_salary": missing_salary,
             "disclosed_count": disclosed_count,
-            "verified_count": max(0, disclosed_count - assumed_annual_count),
             "disclosure_rate": disclosure_rate,
             "predicted_excluded": predicted_excluded,
             "unknown_period_excluded": unknown_period_excluded,

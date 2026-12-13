@@ -550,12 +550,6 @@ def test_market_size_wording_lowered_confidence_and_outlook() -> None:
     assert ms_fact["confidence"] in ("Low", "Medium")
     assert ms_fact["confidence"] != "High"
 
-    # Raw total_available=120 with 1/6 relevant -> est_relevant_market=20 (<30 -> volume=0/2)
-    posts_noisy = [
-        {"id": str(i), "title": "Data Analyst" if i < 5 else "Chef", "company": f"Co{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
-        for i in range(30)
-    ]
-    exts_noisy = [{"id": str(i), "relevant": i < 5, "skills": []} for i in range(30)]
     # Check with n_rel=10 out of 60 -> est_relevant_market = round(120 * 10/60) = 20 -> volume=0/2
     posts_v = [
         {"id": str(i), "title": "Data Analyst" if i < 10 else "Chef", "company": f"Co{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
@@ -1201,10 +1195,8 @@ def test_quality_flags_raised_in_degraded_scenarios_and_empty_when_clean(monkeyp
     import scout.tools as tools_mod
     from langgraph.checkpoint.memory import MemorySaver
     from langgraph.store.memory import InMemoryStore
-    from scout.fake_llm import FakeLLM
     from scout.graph import build_graph
     from scout.runner import advance, initial_state, new_config
-    from scout.schemas import BriefNarrative, HiringRequest, IntakeAssessment, SearchPlan
 
     g = build_graph(MemorySaver(), InMemoryStore())
 
