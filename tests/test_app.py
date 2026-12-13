@@ -353,6 +353,30 @@ def test_app_new_request_deletes_finished_thread_from_checkpointer(monkeypatch: 
     assert cp.get_tuple({"configurable": {"thread_id": tid}}) is None
 
 
+def test_app_runtime_shares_exact_store_object_and_sidebar_shows_saved_currency() -> None:
+    """get_runtime() gives the graph and sidebar the exact same Store instance, and Saved preferences reflects it."""
+    import app as app_mod
+
+    graph, store = app_mod.get_runtime()
+    assert graph.store is store
+
+    at = AppTest.from_file(APP_PATH, default_timeout=60).run()
+    at.sidebar.text_input(key="user_id").set_value("reg_eur_user")
+    at.checkbox(key="demo_toggle").set_value(True).run()
+    at.text_input(key="role").set_value("Data Analyst")
+    at.text_input(key="location").set_value("London")
+    at.text_input(key="currency").set_value("EUR")
+    at.button(key="start_button").click().run()
+    assert not at.exception
+    assert at.session_state["phase"] == "done"
+
+    sidebar_headers = " ".join(h.value for h in at.sidebar.subheader)
+    sidebar_info = " ".join(i.value for i in at.sidebar.info)
+    assert "Saved preferences" in sidebar_headers
+    assert "reg_eur_user" in sidebar_info
+    assert "EUR" in sidebar_info
+
+
 
 
 

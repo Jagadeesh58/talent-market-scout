@@ -1382,6 +1382,40 @@ def test_brief_prompt_forbids_recency_claims_and_demand_shows_relevance_pct() ->
     assert "30 postings of 122 unique listings (25%) were relevant" in demand_text
 
 
+def test_demo_mode_never_leaks_into_live_run_in_same_process(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Running demo mode in-process never causes a subsequent live get_llm(demo=False) call to use FakeLLM."""
+    import scout.llm as llm_mod
+    from langgraph.checkpoint.memory import MemorySaver
+    from langgraph.store.memory import InMemoryStore
+    from scout.fake_llm import FakeLLM
+    from scout.graph import build_graph
+    from scout.runner import advance, initial_state, new_config
+
+    g = build_graph(MemorySaver(), InMemoryStore())
+    cfg = new_config(thread_id="demo-isolation-run")
+    advance(g, initial_state({"role": "Data Analyst", "location": "Austin, TX"}, use_mock_jobs=True), cfg)
+
+    calls: list[dict[str, object]] = []
+
+    class _DummyLiveModel:
+        pass
+
+    def _fake_init_chat_model(model: str, **kwargs: object) -> _DummyLiveModel:
+        calls.append({"model": model, **kwargs})
+        return _DummyLiveModel()
+
+    monkeypatch.setenv("GOOGLE_API_KEY", "dummy-live-key")
+    monkeypatch.setattr(llm_mod, "init_chat_model", _fake_init_chat_model)
+
+    demo_model = llm_mod.get_llm(demo=True)
+    assert isinstance(demo_model, FakeLLM)
+    assert calls == []
+
+    live_model = llm_mod.get_llm(demo=False)
+    assert isinstance(live_model, _DummyLiveModel)
+    assert len(calls) == 1
+
+
 
 
 
