@@ -9,6 +9,7 @@ Rules:
 - Never ask about optional fields (seniority, work mode, currency).
 - If unclear, ask at most 3 short, targeted questions with concrete options where helpful.
 - If earlier Q&A answers are provided, apply them to refine the role/location.
+- Set location_country to the two-letter ISO country code for the location (e.g., "us" for Seattle/Boston/Chicago/Florida, "gb" for Leeds, "in" for Mysore, "ca" for Vancouver, "jp" for Tokyo, "ae" for Dubai), or "" (empty string) ONLY if the location is genuinely ambiguous or unknown. Never default an unknown location to "us".
 - If an answer is "no preference" or vague, choose the most common interpretation and record an assumption.
 - If the request is clear, `questions` MUST be empty (`[]`).
 """

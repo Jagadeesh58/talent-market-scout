@@ -23,8 +23,8 @@ def build_graph(checkpointer=None, store=None):
     g.add_node("write_brief", nodes.write_brief)
 
     g.add_edge(START, "intake")
-    g.add_conditional_edges("intake", nodes.route_after_intake, ["clarify", "plan_search"])
-    g.add_conditional_edges("clarify", nodes.route_after_intake, ["clarify", "plan_search"])
+    g.add_conditional_edges("intake", nodes.route_after_intake, ["clarify", "plan_search", "compute_stats"])
+    g.add_conditional_edges("clarify", nodes.route_after_intake, ["clarify", "plan_search", "compute_stats"])
     g.add_conditional_edges("plan_search", nodes.route_after_plan, ["approve_plan", "fetch_postings"])
     g.add_edge("approve_plan", "fetch_postings")
     g.add_conditional_edges("fetch_postings", nodes.route_after_fetch, ["broaden_search", "prepare_analysis"])

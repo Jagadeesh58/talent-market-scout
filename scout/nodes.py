@@ -12,6 +12,8 @@ from langgraph.types import Send, interrupt
 from pydantic import ValidationError
 from scout import config
 from scout.config import (
+    COUNTRY_CURRENCY,
+    FX_TO_USD,
     MAX_ANALYSED,
     MAX_BROADEN_RETRIES,
     MAX_CLARIFY_ROUNDS,
@@ -28,6 +30,8 @@ from scout.normalize import (
     guess_work_mode,
     is_broad_role,
     is_gig_or_crowd_work,
+    is_unsupported_country,
+    resolve_country_answer,
     scan_skills,
     strip_seniority,
     title_relevant,
@@ -78,7 +82,9 @@ class BatchInput(TypedDict):
 
 
 def route_after_intake(state: AgentState) -> str:
-    """Route to 'clarify' if ambiguous and rounds remain, else 'plan_search'."""
+    """Route to 'compute_stats' if unsupported country, 'clarify' if ambiguous, else 'plan_search'."""
+    if state.get("unsupported_country"):
+        return "compute_stats"
     if state.get("needs_clarification") and state.get("clarification_rounds", 0) < MAX_CLARIFY_ROUNDS:
         return "clarify"
     return "plan_search"
@@ -154,14 +160,24 @@ def intake(state: AgentState, *, store: BaseStore | None = None) -> dict:
     raw = state.get("raw_request", {})
     location = str(raw.get("location", "")).strip()
     typed_country = str(raw.get("country", "")).strip().lower()
-    inferred_country = typed_country or guess_country(location, "us")
+    guessed_exact = guess_country(location, "")
+    inferred_country = typed_country or guessed_exact or "us"
 
     mem_notes: list[str] = []
+    cur_assumptions: list[str] = []
+    unsupported, unsupported_code = is_unsupported_country(location, typed_country)
     explicit_currency = str(raw.get("currency", "")).strip().upper()
+    if explicit_currency and explicit_currency not in FX_TO_USD:
+        cur_assumptions.append(
+            f"Currency '{explicit_currency}' is not supported; using local market currency instead."
+        )
+        explicit_currency = ""
     saved_currency = ""
     if not explicit_currency and store is not None:
         prefs = load_prefs(store, str(state.get("user_id", "")), notes=mem_notes)
         saved_currency = str(prefs.get("currency", "")).strip().upper()
+        if saved_currency and saved_currency not in FX_TO_USD:
+            saved_currency = ""
         if saved_currency:
             mem_notes.append(f"Applied saved currency preference ({saved_currency}) from long-term memory.")
 
@@ -173,6 +189,17 @@ def intake(state: AgentState, *, store: BaseStore | None = None) -> dict:
         work_mode=str(raw.get("work_mode", "any")).strip() or "any",
         currency=explicit_currency or saved_currency,
     )
+
+    if unsupported:
+        return {
+            "request": {**req.model_dump(), "country": unsupported_code},
+            "unsupported_country": True,
+            "needs_clarification": False,
+            "questions": [],
+            "clarification_rounds": state.get("clarification_rounds", 0),
+            "assumptions": [*cur_assumptions, f"Country '{unsupported_code.upper()}' is not supported by the Adzuna jobs API."],
+            "run_notes": [*mem_notes, f"intake: country '{unsupported_code}' not supported; skipping search"],
+        }
 
     missing_questions: list[str] = []
     if not req.role:
@@ -199,15 +226,18 @@ def intake(state: AgentState, *, store: BaseStore | None = None) -> dict:
             "needs_clarification": True,
             "questions": [broad_q],
             "clarification_rounds": state.get("clarification_rounds", 0),
+            "assumptions": cur_assumptions,
             "run_notes": [*mem_notes, "intake: broad role detected; asking fixed clarifying question"],
         }
 
+    known_country = typed_country or guessed_exact
     try:
         demo = bool(state.get("use_mock_jobs", False))
+        llm_req_payload = {**req.model_dump(), "country": known_country}
         assessment: IntakeAssessment = structured_chain(IntakeAssessment, demo=demo).invoke(
             [
                 SystemMessage(content=INTAKE_SYSTEM),
-                HumanMessage(content=json.dumps({"request": req.model_dump(), "qa_log": state.get("qa_log", [])})),
+                HumanMessage(content=json.dumps({"request": llm_req_payload, "qa_log": state.get("qa_log", [])})),
             ]
         )
         if not assessment.is_clear:
@@ -216,24 +246,68 @@ def intake(state: AgentState, *, store: BaseStore | None = None) -> dict:
                 questions = ["Which field or specialty?"]
         else:
             questions = []
-        req_out = _fix_country(assessment.request.model_dump(), raw)
+
+        req_out = assessment.request.model_dump()
+        resolved_country = known_country or assessment.location_country
+        if req_out.get("currency") and req_out["currency"] not in FX_TO_USD:
+            req_out["currency"] = ""
         if not req_out.get("currency") and (explicit_currency or saved_currency):
             req_out["currency"] = explicit_currency or saved_currency
+
+        if not resolved_country and location and not state.get("qa_log"):
+            country_q = f"Which country is '{location}' in? (e.g., us, gb, in, au, ca)"
+            if country_q not in questions:
+                questions = [*questions, country_q][:3]
+            return {
+                "request": {**req_out, "country": "us"},
+                "needs_clarification": True,
+                "questions": questions,
+                "clarification_rounds": state.get("clarification_rounds", 0),
+                "assumptions": [*cur_assumptions, *assessment.assumptions],
+                "run_notes": [*mem_notes, "intake: location country unsure; asking user"],
+            }
+
+        final_country = resolved_country or "us"
+        req_out["country"] = final_country
+        if final_country not in COUNTRY_CURRENCY:
+            return {
+                "request": req_out,
+                "unsupported_country": True,
+                "needs_clarification": False,
+                "questions": [],
+                "clarification_rounds": state.get("clarification_rounds", 0),
+                "assumptions": [
+                    *cur_assumptions,
+                    *assessment.assumptions,
+                    f"Country '{final_country.upper()}' is not supported by the Adzuna jobs API.",
+                ],
+                "run_notes": [*mem_notes, f"intake: country '{final_country}' not supported; skipping search"],
+            }
+
         return {
             "request": req_out,
             "needs_clarification": not assessment.is_clear and bool(questions),
             "questions": questions,
             "clarification_rounds": state.get("clarification_rounds", 0),
-            "assumptions": assessment.assumptions,
+            "assumptions": [*cur_assumptions, *assessment.assumptions],
             "run_notes": [*mem_notes, f"intake: clear={assessment.is_clear}"],
         }
     except Exception as exc:
+        if not known_country and location and not state.get("qa_log"):
+            return {
+                "request": _fix_country(req.model_dump(), raw),
+                "needs_clarification": True,
+                "questions": [f"Which country is '{location}' in? (e.g., us, gb, in, au, ca)"],
+                "clarification_rounds": state.get("clarification_rounds", 0),
+                "assumptions": [*cur_assumptions, "The ambiguity check could not run, so asking for country."],
+                "run_notes": [*mem_notes, f"intake: LLM failed ({exc}); asking user for country"],
+            }
         return {
             "request": _fix_country(req.model_dump(), raw),
             "needs_clarification": False,
             "questions": [],
             "clarification_rounds": state.get("clarification_rounds", 0),
-            "assumptions": ["The ambiguity check could not run, so the request was used as typed"],
+            "assumptions": [*cur_assumptions, "The ambiguity check could not run, so the request was used as typed"],
             "run_notes": [*mem_notes, f"intake: LLM failed ({exc}); proceeding with typed request"],
         }
 
@@ -254,6 +328,31 @@ def clarify(state: AgentState) -> dict:
             assumptions.append(f"Clarify round {rounds}: vague answer '{a or 'blank'}' for '{q}'.")
 
     req_dict = dict(state.get("request", {}))
+    resolved_country = ""
+    for q, a in zip(questions, answers):
+        if "which country is" in q.lower():
+            if a.lower() in _VAGUE_ANSWERS:
+                resolved_country = "us"
+                assumptions.append("Country was not specified; assumed 'us'.")
+            else:
+                resolved_country = resolve_country_answer(a)
+            if resolved_country:
+                req_dict["country"] = resolved_country
+                if resolved_country not in COUNTRY_CURRENCY:
+                    return {
+                        "request": req_dict,
+                        "unsupported_country": True,
+                        "needs_clarification": False,
+                        "questions": [],
+                        "clarification_rounds": rounds,
+                        "qa_log": new_qa,
+                        "assumptions": [
+                            *assumptions,
+                            f"Country '{resolved_country.upper()}' is not supported by the Adzuna jobs API.",
+                        ],
+                        "run_notes": [f"clarify round {rounds}: country '{resolved_country}' not supported; skipping search"],
+                    }
+
     try:
         demo = bool(state.get("use_mock_jobs", False))
         assessment: IntakeAssessment = structured_chain(IntakeAssessment, demo=demo).invoke(
@@ -263,8 +362,9 @@ def clarify(state: AgentState) -> dict:
             ]
         )
         req_dict = assessment.request.model_dump()
-        needs_more = not assessment.is_clear and bool(assessment.questions)
-        next_questions = assessment.questions[:3] if needs_more else []
+        filtered_next = _filter_optional_questions(assessment.questions)[:3] if not assessment.is_clear else []
+        needs_more = not assessment.is_clear and bool(filtered_next)
+        next_questions = filtered_next
         assumptions.extend(assessment.assumptions)
         note = f"clarify round {rounds}: clear={not needs_more}"
     except Exception as exc:
@@ -277,8 +377,12 @@ def clarify(state: AgentState) -> dict:
         next_questions = []
         assumptions.append("Reached maximum clarification rounds; proceeding with best available interpretation.")
 
+    raw_for_fix = dict(state.get("raw_request", {}))
+    if resolved_country and not str(raw_for_fix.get("country", "")).strip():
+        raw_for_fix["country"] = resolved_country
+
     return {
-        "request": _fix_country(req_dict, state.get("raw_request", {})),
+        "request": _fix_country(req_dict, raw_for_fix),
         "needs_clarification": needs_more,
         "questions": next_questions,
         "clarification_rounds": rounds,
@@ -427,7 +531,16 @@ def fetch_postings(state: AgentState) -> dict:
                 model_notes.append(f"fetch_postings: reached MAX_ADZUNA_CALLS_PER_RUN={config.MAX_ADZUNA_CALLS_PER_RUN}")
                 break
             tc_id = str(tc.get("id", "call"))
-            tc_args = {**tc.get("args", {}), "country": plan.get("country", "us")}
+            raw_args = tc.get("args") or {}
+            req_what = str(raw_args.get("what", "")).strip()
+            valid_what = req_what if req_what in variants else (variants[0] if variants else req_what)
+            tc_args = {
+                **raw_args,
+                "what": valid_what,
+                "where": str(plan.get("location", "")),
+                "max_days_old": int(plan.get("max_days_old", 30)),
+                "country": str(plan.get("country", "us")),
+            }
             pages_used.append(int(tc_args.get("page", 1)))
             total_calls += 1
             try:
@@ -542,6 +655,7 @@ def broaden_search(state: AgentState) -> dict:
     old_days = int(plan.get("max_days_old", 30))
     variants = list(plan.get("title_variants", []))
 
+    widened = bool(state.get("widened_to_country", False))
     if round_num == 1:
         plan["max_days_old"] = min(90, max(old_days * 2, 60))
         stripped = [strip_seniority(v) for v in variants if strip_seniority(v)]
@@ -553,11 +667,13 @@ def broaden_search(state: AgentState) -> dict:
     else:
         plan["location"] = ""
         plan["max_days_old"] = min(180, max(old_days * 2, 90))
+        widened = True
         change = f"round 2: widened location to whole country ({plan.get('country', 'us')}), max_days_old={plan['max_days_old']}"
 
     return {
         "search_plan": plan,
         "retry_count": round_num,
+        "widened_to_country": widened,
         "assumptions": [f"Broadened search ({change}) due to low initial posting count."],
         "run_notes": [f"broaden_search: {change}"],
     }
@@ -684,6 +800,9 @@ def stats_node(state: AgentState) -> dict:
         total_available=state.get("total_available", 0),
         data_source=data_source,
         fetched_at=fetched_at,
+        widened_to_country=bool(state.get("widened_to_country", False)),
+        searched_location=str(req.get("location", "")).strip(),
+        country=country,
     )
     rel_count = computed["counts"]["relevant"]
     notes = [
@@ -770,10 +889,16 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
     hiring_outlook = HiringOutlook(label=outlook_raw["label"], reason=outlook_raw["reason"])
 
     if relevant_count == 0:
-        summary = (
-            f"No usable postings were found for {role} in {location or country.upper()}. "
-            f"Check API connectivity or broaden the role title and location before launching the campaign."
-        )
+        if state.get("unsupported_country"):
+            summary = (
+                f"No usable postings were found because country '{country.upper()}' "
+                f"(for {location or country.upper()}) is not supported by the Adzuna jobs API, so no job search was run."
+            )
+        else:
+            summary = (
+                f"No usable postings were found for {role} in {location or country.upper()}. "
+                f"Check API connectivity or broaden the role title and location before launching the campaign."
+            )
         insights = [
             Insight(
                 id=str(f.get("id", "demand")),
@@ -845,6 +970,13 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
                 notes_log.append(caveat)
             new_notes.append(caveat)
 
+        widened_country = bool(state.get("widened_to_country", False) or stats.get("widened_to_country", False))
+        if widened_country and "country-wide" not in summary.lower():
+            summary = (
+                f"{summary} Figures are country-wide ({country.upper()}), "
+                f"broadened from {location or country.upper()} due to low local posting volume."
+            )
+
         insights = []
         for f in facts:
             fid = str(f.get("id", ""))
@@ -856,6 +988,9 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
                     notes_log.append(msg)
                     new_notes.append(msg)
                 txt = default_txt
+            if widened_country and fid in ("market_size", "compensation") and "country-wide" not in txt.lower():
+                if fid == "market_size" or disclosed_count >= 5:
+                    txt = f"{txt.rstrip('.')} (country-wide {country.upper()}, widened from {location or country.upper()})."
             insights.append(
                 Insight(
                     id=fid,
@@ -871,7 +1006,7 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
     }
 
     explicit_currency = str(state.get("raw_request", {}).get("currency", "")).strip().upper()
-    if explicit_currency and store is not None:
+    if explicit_currency and explicit_currency in FX_TO_USD and store is not None:
         save_notes: list[str] = []
         save_prefs(store, str(state.get("user_id", "")), {"currency": explicit_currency}, notes=save_notes)
         if save_notes:
@@ -907,6 +1042,7 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
         evidence=evidence_models,
         data_source="demo" if state.get("use_mock_jobs", False) else "live",
         fetched_at=str(stats.get("fetched_at") or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")),
+        widened_to_country=bool(state.get("widened_to_country", False) or stats.get("widened_to_country", False)),
     )
     brief_dict = brief_model.model_dump()
     md = render_markdown(brief_model)

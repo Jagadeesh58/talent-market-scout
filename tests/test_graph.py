@@ -507,3 +507,199 @@ def test_filtered_optional_questions_asks_generic_question(fake, graph, monkeypa
     assert pause is not None and pause["type"] == "clarify"
     assert pause["questions"] == ["Which field or specialty?"]
 
+
+def test_fetch_postings_enforces_approved_edited_and_broadened_plan(fake, graph, monkeypatch: pytest.MonkeyPatch) -> None:
+    """fetch_postings forces where, max_days_old, country, and valid title_variants from the plan."""
+    from langchain_core.messages import AIMessage
+    from scout.nodes import fetch_postings
+
+    seen_calls: list[dict] = []
+
+    def _capture_mock(what="", where="", country="us", page=1, max_days_old=30, title_only=False):
+        seen_calls.append({"what": what, "where": where, "country": country, "page": page, "max_days_old": max_days_old})
+        return {"count": 1, "results": [{"id": f"m{page}", "title": what, "company": {"display_name": "Acme"}, "location": {"display_name": where or country}, "created": "2026-12-10T00:00:00Z", "description": "SQL"}]}
+
+    class _RogueToolLLM(FakeLLM):
+        def _tool_step(self, msgs):
+            from langchain_core.messages import ToolMessage
+            if any(isinstance(m, ToolMessage) for m in msgs):
+                return AIMessage(content="Done.")
+            return AIMessage(
+                content="",
+                tool_calls=[{
+                    "name": "search_jobs",
+                    "args": {"what": "Chef", "where": "Mars", "country": "gb", "page": 2, "max_days_old": 180},
+                    "id": "rogue_1",
+                    "type": "tool_call",
+                }],
+            )
+
+    monkeypatch.setattr("scout.tools.mock_search", _capture_mock)
+    monkeypatch.setattr("scout.nodes.get_llm", lambda *a, **kw: _RogueToolLLM())
+
+    # 1. Edited plan
+    fetch_postings({
+        "use_mock_jobs": True,
+        "search_plan": {"title_variants": ["BI Analyst", "Data Analyst"], "location": "Pune", "country": "in", "max_days_old": 14, "target_postings": 50},
+        "postings": [], "n_raw_fetched": 0, "total_available": 0, "adzuna_calls": 0,
+    })
+    assert seen_calls[-1] == {"what": "BI Analyst", "where": "Pune", "country": "in", "page": 2, "max_days_old": 14}
+
+    # 2. Broadened plan (country-wide: location="")
+    fetch_postings({
+        "use_mock_jobs": True,
+        "search_plan": {"title_variants": ["Data Analyst"], "location": "", "country": "in", "max_days_old": 60, "target_postings": 50},
+        "postings": [], "n_raw_fetched": 0, "total_available": 0, "adzuna_calls": 0,
+    })
+    assert seen_calls[-1] == {"what": "Data Analyst", "where": "", "country": "in", "page": 2, "max_days_old": 60}
+
+
+def test_widened_to_country_reports_country_wide_across_brief(fake, graph) -> None:
+    """When Smalltown broadens to whole country, summary, market_size, salary, outlook, and Markdown state country-wide."""
+    cfg = new_config("smalltown-country-wide")
+    pause = advance(graph, initial_state({"role": "Data Analyst", "location": "Smalltown"}, use_mock_jobs=True), cfg)
+    assert pause is None
+    vals = graph.get_state(cfg).values
+    assert vals.get("widened_to_country") is True
+
+    brief = vals["brief"]
+    assert brief["widened_to_country"] is True
+    assert "country-wide" in brief["summary"].lower()
+    ms = next(i for i in brief["insights"] if i["id"] == "market_size")
+    assert "country-wide" in ms["text"].lower()
+    assert "country-wide" in brief["hiring_outlook"]["reason"].lower()
+    assert "country-wide" in vals["brief_markdown"].lower()
+
+
+def test_chennai_maps_to_in_dubai_skips_search_and_unknown_logs_us(fake, graph, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Chennai maps to 'in'; Dubai/UAE gives honest unsupported-country brief without searching; unknown assumes 'us' with assumption; typed country wins."""
+    from scout.nodes import intake
+    from scout.normalize import guess_country
+
+    assert guess_country("Chennai") == "in"
+    out_chennai = intake({"raw_request": {"role": "Data Analyst", "location": "Chennai"}, "use_mock_jobs": True})
+    assert out_chennai["request"]["country"] == "in"
+
+    # Typed country always wins over location keyword
+    out_override = intake({"raw_request": {"role": "Data Analyst", "location": "Chennai", "country": "gb"}, "use_mock_jobs": True})
+    assert out_override["request"]["country"] == "gb"
+
+    # Unknown location pauses to ask country instead of silently assuming 'us'
+    out_unknown = intake({"raw_request": {"role": "Data Analyst", "location": "Xanadu"}, "use_mock_jobs": True})
+    assert out_unknown["needs_clarification"] is True
+    assert any("country" in q.lower() for q in out_unknown["questions"])
+
+    # Dubai makes zero job searches and produces honest 'not supported' brief
+    search_calls: list[dict] = []
+    monkeypatch.setattr("scout.tools.mock_search", lambda *a, **kw: search_calls.append(kw) or {"count": 0, "results": []})
+    cfg = new_config("dubai-unsupported")
+    pause = advance(graph, initial_state({"role": "Data Analyst", "location": "Dubai"}, use_mock_jobs=True), cfg)
+    assert pause is None
+    assert search_calls == []
+    vals = graph.get_state(cfg).values
+    assert "not supported" in vals["brief"]["summary"].lower()
+
+
+def test_clarify_round2_filters_optional_questions(fake, graph, monkeypatch: pytest.MonkeyPatch) -> None:
+    """clarify() strips optional-field questions (seniority, salary) from round 2 follow-ups."""
+    from scout.schemas import HiringRequest, IntakeAssessment
+
+    class _Round2OptionalLLM(FakeLLM):
+        def _respond(self, schema, msgs):
+            if schema is IntakeAssessment:
+                payload = json.loads(msgs[-1].content)
+                return IntakeAssessment(
+                    request=HiringRequest(role="Software Engineer", location="Texas", country="us"),
+                    is_clear=False,
+                    questions=[
+                        "What seniority level are you targeting?",
+                        "What salary range do you have in mind?",
+                    ],
+                )
+            return super()._respond(schema, msgs)
+
+    r2_llm = _Round2OptionalLLM()
+    monkeypatch.setattr("scout.llm.get_llm", lambda *a, **kw: r2_llm)
+    monkeypatch.setattr("scout.llm.get_fallback_llm", lambda *a, **kw: r2_llm)
+    monkeypatch.setattr("scout.nodes.get_llm", lambda *a, **kw: r2_llm)
+
+    cfg = new_config("clarify-opt-r2")
+    p1 = advance(graph, initial_state({"role": "Engineer", "location": "Texas"}, use_mock_jobs=True), cfg)
+    assert p1 is not None and p1["type"] == "clarify"
+    p2 = resume(graph, ["Software engineer"], cfg)
+    assert p2 is None  # optional-only round 2 questions were filtered out
+
+
+def test_unknown_location_tokyo_asks_country_and_rejects_unsupported_without_search(fake, graph, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Unknown locations like Tokyo pause to ask country; unsupported countries skip search; known locations & typed country work."""
+    from scout.normalize import guess_country
+
+    # Known locations map directly without pausing
+    for loc, expected_code in (("Texas", "us"), ("Bangalore", "in"), ("London", "gb"), ("Indiana", "us")):
+        assert guess_country(loc, "") == expected_code
+
+    # Typed country always wins even for unknown location
+    cfg_typed = new_config("tokyo-typed-us")
+    p_typed = advance(graph, initial_state({"role": "Data Analyst", "location": "Tokyo", "country": "us"}, use_mock_jobs=True), cfg_typed)
+    assert p_typed is None
+    assert graph.get_state(cfg_typed).values["request"]["country"] == "us"
+
+    # Unknown location "Xanadu" pauses to ask country, then "Japan" -> unsupported -> zero job searches
+    search_calls: list[dict] = []
+    monkeypatch.setattr("scout.tools.mock_search", lambda *a, **kw: search_calls.append(kw) or {"count": 0, "results": []})
+
+    cfg = new_config("xanadu-ask-country")
+    p1 = advance(graph, initial_state({"role": "Data Analyst", "location": "Xanadu"}, use_mock_jobs=True), cfg)
+    assert p1 is not None and p1["type"] == "clarify"
+    assert any("country" in q.lower() for q in p1["questions"])
+
+    p2 = resume(graph, ["Japan"], cfg)
+    assert p2 is None
+    assert search_calls == []
+    vals = graph.get_state(cfg).values
+    assert "not supported" in vals["brief"]["summary"].lower()
+
+
+def test_seven_obvious_cities_do_not_pause_via_llm_judgement(fake, graph) -> None:
+    """Seattle, Boston, Chicago, Florida, Leeds, Mysore, Vancouver resolve via LLM without pausing."""
+    expected = (
+        ("Seattle", "us"),
+        ("Boston", "us"),
+        ("Chicago", "us"),
+        ("Florida", "us"),
+        ("Leeds", "gb"),
+        ("Mysore", "in"),
+        ("Vancouver", "ca"),
+    )
+    for city, code in expected:
+        cfg = new_config(f"obvious-{city}")
+        pause = advance(graph, initial_state({"role": "Data Analyst", "location": city}, use_mock_jobs=True), cfg)
+        assert pause is None, f"Unexpected pause for {city}: {pause}"
+        assert graph.get_state(cfg).values["request"]["country"] == code
+
+
+def test_tokyo_via_llm_skips_search_and_ambiguous_place_pauses(fake, graph, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tokyo resolved to 'jp' by LLM gives unsupported brief with 0 searches; unknown place pauses."""
+    search_calls: list[dict] = []
+    monkeypatch.setattr("scout.tools.mock_search", lambda *a, **kw: search_calls.append(kw) or {"count": 0, "results": []})
+
+    cfg_tokyo = new_config("tokyo-llm-jp")
+    p_tok = advance(graph, initial_state({"role": "Data Analyst", "location": "Tokyo"}, use_mock_jobs=True), cfg_tokyo)
+    assert p_tok is None
+    assert search_calls == []
+    vals_tok = graph.get_state(cfg_tokyo).values
+    assert vals_tok["request"]["country"] == "jp"
+    assert "not supported" in vals_tok["brief"]["summary"].lower()
+
+    # Truly unknown place pauses to ask country
+    cfg_unk = new_config("unknown-place")
+    p_unk = advance(graph, initial_state({"role": "Data Analyst", "location": "Xanadu"}, use_mock_jobs=True), cfg_unk)
+    assert p_unk is not None and p_unk["type"] == "clarify"
+    assert any("country" in q.lower() for q in p_unk["questions"])
+
+
+
+
+
+
+

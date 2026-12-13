@@ -26,12 +26,22 @@ _LOCATION_COUNTRY = {
     "texas": "us",
     "austin": "us",
     "new york": "us",
+    "indiana": "us",
+    "seattle": "us",
+    "boston": "us",
+    "chicago": "us",
+    "florida": "us",
     "smalltown": "us",
     "bangalore": "in",
     "bengaluru": "in",
     "mumbai": "in",
+    "mysore": "in",
     "london": "gb",
     "manchester": "gb",
+    "leeds": "gb",
+    "vancouver": "ca",
+    "tokyo": "jp",
+    "dubai": "ae",
 }
 
 _AMBIGUOUS_ROLES = {
@@ -48,7 +58,7 @@ def _guess_country_from_location(location: str, default: str = "us") -> str:
     for key, code in _LOCATION_COUNTRY.items():
         if key in loc:
             return code
-    return default or "us"
+    return default
 
 
 class FakeLLM:
@@ -87,19 +97,22 @@ class FakeLLM:
         qa_log = payload.get("qa_log", [])
         role = str(raw.get("role", "")).strip()
         location = str(raw.get("location", "")).strip()
-        country = _guess_country_from_location(location, str(raw.get("country", "us")))
+        known_country = _guess_country_from_location(location, str(raw.get("country", "")).strip().lower())
+        country = known_country or "us"
         assumptions: list[str] = []
 
         if qa_log:
+            last_q = str(qa_log[-1].get("question", "")).lower()
             first_ans = str(qa_log[-1].get("answer", "")).strip()
-            if first_ans.lower() in _VAGUE_ANSWERS:
-                if role.lower() == "engineer":
-                    role = "Software Engineer"
-                elif role.lower() == "manager":
-                    role = "Project Manager"
-                assumptions.append(f"Interpreted vague answer as '{role}'.")
-            elif first_ans:
-                role = first_ans.title()
+            if "which country is" not in last_q:
+                if first_ans.lower() in _VAGUE_ANSWERS:
+                    if role.lower() == "engineer":
+                        role = "Software Engineer"
+                    elif role.lower() == "manager":
+                        role = "Project Manager"
+                    assumptions.append(f"Interpreted vague answer as '{role}'.")
+                elif first_ans:
+                    role = first_ans.title()
 
             req = HiringRequest(
                 role=role,
@@ -109,7 +122,13 @@ class FakeLLM:
                 work_mode=str(raw.get("work_mode", "any")),
                 currency=str(raw.get("currency", "")),
             )
-            return IntakeAssessment(request=req, is_clear=True, questions=[], assumptions=assumptions)
+            return IntakeAssessment(
+                request=req,
+                location_country=known_country,
+                is_clear=True,
+                questions=[],
+                assumptions=assumptions,
+            )
 
         role_lower = role.lower()
         if role_lower in _AMBIGUOUS_ROLES:
@@ -123,6 +142,7 @@ class FakeLLM:
             )
             return IntakeAssessment(
                 request=req,
+                location_country=known_country,
                 is_clear=False,
                 questions=[_AMBIGUOUS_ROLES[role_lower]],
                 assumptions=[],
@@ -136,7 +156,13 @@ class FakeLLM:
             work_mode=str(raw.get("work_mode", "any")),
             currency=str(raw.get("currency", "")),
         )
-        return IntakeAssessment(request=req, is_clear=True, questions=[], assumptions=[])
+        return IntakeAssessment(
+            request=req,
+            location_country=known_country,
+            is_clear=True,
+            questions=[],
+            assumptions=[],
+        )
 
     def _search_plan(self, payload: dict[str, Any]) -> SearchPlan:
         req = payload.get("request", {})
