@@ -2048,6 +2048,96 @@ def test_obs_logs_go_to_stderr_not_stdout(capsys) -> None:
             logger.addHandler(h)
 
 
+def test_make_samples_quality_gate_and_retries(tmp_path) -> None:
+    """make_samples promotes only clean live runs, protects existing samples, and retries on failure."""
+    import json
+    from pathlib import Path
+    from scripts.make_samples import generate_samples
+
+    samples_root = tmp_path / "samples"
+    attempts_root = tmp_path / "attempts"
+    for sub in ("clear", "ambiguous"):
+        (samples_root / sub).mkdir(parents=True)
+        (samples_root / sub / "brief.json").write_text('{"sentinel": true}', encoding="utf-8")
+
+    def _write_fake_run(out_dir: str, *, data_source: str = "live", flags: list[str] | None = None) -> None:
+        p = tmp_path / out_dir if not Path(out_dir).is_absolute() else Path(out_dir)
+        p.mkdir(parents=True, exist_ok=True)
+        fl = flags or []
+        (p / "brief.json").write_text(
+            json.dumps({"data_source": data_source, "quality_flags": fl, "run_notes": {"logs": ["fallback triggered"]}}),
+            encoding="utf-8",
+        )
+        (p / "stats.json").write_text(json.dumps({"data_source": data_source, "quality_flags": fl}), encoding="utf-8")
+        (p / "brief.md").write_text("# Brief\n", encoding="utf-8")
+        (p / "questions.json").write_text("[]", encoding="utf-8")
+
+    # 1. Missing keys -> exit 1, samples untouched
+    assert generate_samples(samples_root=samples_root, attempts_root=attempts_root, keys_ready_fn=lambda: False) == 1
+    assert json.loads((samples_root / "clear" / "brief.json").read_text(encoding="utf-8")) == {"sentinel": True}
+
+    # 2. Refuses demo data -> exit 1, samples untouched
+    def _demo_runner(argv: list[str]) -> int:
+        out_dir = argv[argv.index("--out") + 1]
+        _write_fake_run(out_dir, data_source="demo", flags=[])
+        return 0
+
+    assert (
+        generate_samples(
+            max_attempts=1,
+            samples_root=samples_root,
+            attempts_root=attempts_root,
+            runner=_demo_runner,
+            keys_ready_fn=lambda: True,
+        )
+        == 1
+    )
+    assert json.loads((samples_root / "clear" / "brief.json").read_text(encoding="utf-8")) == {"sentinel": True}
+
+    # 3. Refuses fallback flag -> exit 1, samples untouched
+    def _fallback_runner(argv: list[str]) -> int:
+        out_dir = argv[argv.index("--out") + 1]
+        _write_fake_run(out_dir, data_source="live", flags=["keyword_fallback_used"])
+        return 0
+
+    assert (
+        generate_samples(
+            max_attempts=1,
+            samples_root=samples_root,
+            attempts_root=attempts_root,
+            runner=_fallback_runner,
+            keys_ready_fn=lambda: True,
+        )
+        == 1
+    )
+    assert json.loads((samples_root / "clear" / "brief.json").read_text(encoding="utf-8")) == {"sentinel": True}
+
+    # 4. Retries then succeeds -> sleeps once, promotes clean run
+    sleeps: list[float] = []
+    calls = {"n": 0}
+
+    def _retry_runner(argv: list[str]) -> int:
+        calls["n"] += 1
+        out_dir = argv[argv.index("--out") + 1]
+        flags = ["llm_failure_batch"] if calls["n"] <= 2 else []
+        _write_fake_run(out_dir, data_source="live", flags=flags)
+        return 0
+
+    rc = generate_samples(
+        max_attempts=3,
+        wait_seconds=90.0,
+        samples_root=samples_root,
+        attempts_root=attempts_root,
+        runner=_retry_runner,
+        sleep_fn=sleeps.append,
+        keys_ready_fn=lambda: True,
+    )
+    assert rc == 0
+    assert sleeps == [90.0]
+    assert json.loads((samples_root / "clear" / "brief.json").read_text(encoding="utf-8"))["data_source"] == "live"
+    assert json.loads((samples_root / "ambiguous" / "brief.json").read_text(encoding="utf-8"))["quality_flags"] == []
+
+
 
 
 
