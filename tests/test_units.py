@@ -2170,6 +2170,43 @@ def test_traceability_block_and_trace_cli(tmp_path, capsys) -> None:
     assert "verified=1" in out and "assumed_annual=1" in out
 
 
+def test_provenance_block_complete_and_prompt_hash_changes(monkeypatch) -> None:
+    """stats and brief include complete key-free provenance, and prompt edits change prompt_version."""
+    import json
+    import re
+    from langgraph.checkpoint.memory import MemorySaver
+    from langgraph.store.memory import InMemoryStore
+    from scout import prompts
+    from scout.graph import build_graph
+    from scout.prompts import get_prompt_version
+    from scout.runner import advance, initial_state, new_config
+
+    g = build_graph(MemorySaver(), InMemoryStore())
+    cfg = new_config(thread_id="prov-demo")
+    advance(g, initial_state({"role": "Data Analyst", "location": "Austin, TX"}, use_mock_jobs=True), cfg)
+    vals = g.get_state(cfg).values
+    for container in (vals["stats"], vals["brief"]):
+        prov = container["provenance"]
+        assert prov["schema_version"] == "1.0"
+        assert prov["app_version"] == "1.1.0"
+        assert prov["llm_provider"]
+        assert prov["llm_model"]
+        assert prov["fallback_llm_model"]
+        assert re.fullmatch(r"[0-9a-f]{8}", prov["prompt_version"])
+        assert prov["thresholds"]["fx_table"] == "static"
+        assert prov["normalized_request"]["role"] == "Data Analyst"
+        assert prov["country"] == "us"
+        assert prov["pages_fetched"] >= 1
+        assert prov["fetched_at"]
+        assert prov["data_source"] == "demo"
+        dumped = json.dumps(prov)
+        assert "AI" + "za" not in dumped and "sk-" not in dumped
+
+    before_hash = get_prompt_version()
+    monkeypatch.setattr(prompts, "BRIEF_SYSTEM", prompts.BRIEF_SYSTEM + "\n ")
+    assert get_prompt_version() != before_hash
+
+
 
 
 

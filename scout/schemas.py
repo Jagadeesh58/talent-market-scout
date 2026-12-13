@@ -1,6 +1,6 @@
 """Pydantic v2 schemas for LLM structured outputs and the final MarketBrief."""
 
-from typing import Literal
+from typing import Any, Literal
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -224,3 +224,4 @@ class MarketBrief(BaseModel):
     fetched_at: str = ""
     widened_to_country: bool = False
     quality_flags: list[str] = Field(default_factory=list)
+    provenance: dict[str, Any] = Field(default_factory=dict)

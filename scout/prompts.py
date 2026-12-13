@@ -1,5 +1,7 @@
 """System prompts for LLM-powered graph nodes."""
 
+import hashlib
+
 INTAKE_SYSTEM = """You are a talent market analyst evaluating a hiring request.
 Decide if the request is clear enough to search a jobs API right away.
 
@@ -57,3 +59,9 @@ Strict rules:
 - suggested_title: choose the best job title from candidate_titles.
 - Reflect any caveats (thin data, low pay disclosure, broadened search) honestly.
 """
+
+
+def get_prompt_version() -> str:
+    """Return the first 8 hex characters of SHA-256 over all prompt templates."""
+    joined = "\n---\n".join([INTAKE_SYSTEM, PLAN_SYSTEM, FETCH_SYSTEM, BATCH_SYSTEM, BRIEF_SYSTEM])
+    return hashlib.sha256(joined.encode("utf-8")).hexdigest()[:8]

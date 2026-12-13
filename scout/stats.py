@@ -647,3 +647,75 @@ def compute_stats(
         "fetched_at": fetched_at,
         "widened_to_country": widened_to_country,
     }
+
+
+def _git_short_hash() -> str | None:
+    """Return short git HEAD commit hash or None if unavailable."""
+    import subprocess
+    from pathlib import Path
+
+    try:
+        out = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=Path(__file__).resolve().parent.parent,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=3,
+        ).strip()
+        return out or None
+    except Exception:
+        return None
+
+
+def build_provenance(
+    *,
+    normalized_request: dict[str, Any],
+    search_plan: dict[str, Any],
+    country: str,
+    pages_fetched: int,
+    fetched_at: str,
+    data_source: str,
+) -> dict[str, Any]:
+    """Build a key-free run provenance block for stats.json and brief.json."""
+    from scout import __version__, config
+    from scout.prompts import get_prompt_version
+
+    return {
+        "schema_version": "1.0",
+        "app_version": __version__,
+        "git_commit": _git_short_hash(),
+        "llm_provider": config.LLM_PROVIDER,
+        "llm_model": config.LLM_MODEL,
+        "fallback_llm_model": config.FALLBACK_LLM_MODEL,
+        "prompt_version": get_prompt_version(),
+        "thresholds": {
+            "confidence": {
+                "high_n": config.CONF_HIGH_N,
+                "high_agreement": config.CONF_HIGH_AGREEMENT,
+                "med_n": config.CONF_MED_N,
+                "med_agreement": config.CONF_MED_AGREEMENT,
+            },
+            "skill": {
+                "min_postings": config.SKILL_MIN_POSTINGS,
+                "min_share": config.SKILL_MIN_SHARE,
+            },
+            "outlook": {
+                "low_evidence_n": config.LOW_EVIDENCE_N,
+                "min_relevant_postings": config.MIN_RELEVANT_POSTINGS,
+            },
+            "relevance": {"title_overlap": 0.6},
+            "batch_size": config.BATCH_SIZE,
+            "retries": {
+                "max_clarify_rounds": config.MAX_CLARIFY_ROUNDS,
+                "max_broaden_retries": config.MAX_BROADEN_RETRIES,
+                "max_tool_rounds": config.MAX_TOOL_ROUNDS,
+            },
+            "fx_table": "static",
+        },
+        "normalized_request": dict(normalized_request or {}),
+        "search_plan": dict(search_plan or {}),
+        "country": country,
+        "pages_fetched": int(pages_fetched),
+        "fetched_at": fetched_at,
+        "data_source": data_source,
+    }

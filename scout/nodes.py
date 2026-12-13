@@ -58,7 +58,7 @@ from scout.schemas import (
     SearchPlan,
 )
 from scout.state import AgentState
-from scout.stats import compute_stats
+from scout.stats import build_provenance, compute_stats
 from scout.tools import build_search_tool
 
 _VAGUE_ANSWERS = {"", "idk", "any", "no preference", "whatever", "not sure"}
@@ -957,6 +957,14 @@ def stats_node(state: AgentState) -> dict:
         stats_flags.append("pay_data_sparse")
     if computed["posts_with_skills"] < 10 or (rel_count > 0 and computed["skill_coverage"] < 0.25):
         stats_flags.append("low_skill_coverage")
+    computed["provenance"] = build_provenance(
+        normalized_request=req,
+        search_plan=state.get("search_plan", {}),
+        country=country,
+        pages_fetched=int(state.get("adzuna_calls", 0)),
+        fetched_at=fetched_at,
+        data_source=data_source,
+    )
     computed["quality_flags"] = _dedupe_flags([*state.get("quality_flags", []), *stats_flags])
     return {
         "stats": computed,
@@ -1213,6 +1221,15 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
         fetched_at=str(stats.get("fetched_at") or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")),
         widened_to_country=bool(state.get("widened_to_country", False) or stats.get("widened_to_country", False)),
         quality_flags=_dedupe_flags([*state.get("quality_flags", []), *stats.get("quality_flags", []), *brief_flags]),
+        provenance=stats.get("provenance")
+        or build_provenance(
+            normalized_request=req,
+            search_plan=state.get("search_plan", {}),
+            country=country,
+            pages_fetched=int(state.get("adzuna_calls", 0)),
+            fetched_at=str(stats.get("fetched_at") or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")),
+            data_source="demo" if state.get("use_mock_jobs", False) else "live",
+        ),
     )
     brief_dict = brief_model.model_dump()
     md = render_markdown(brief_model)
