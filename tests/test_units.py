@@ -2405,6 +2405,29 @@ def test_pay_period_edge_cases_parametrized(
     assert res["exclusion_reason"] == expected_reason
 
 
+def test_samples_do_not_drift_and_validate_against_schema() -> None:
+    """Every committed sample brief validates against MarketBrief, is live, and warns on fallback/missing provenance."""
+    import json
+    import warnings
+    from pathlib import Path
+    from scout.schemas import MarketBrief
+
+    samples_dir = Path(__file__).resolve().parent.parent / "samples"
+    sample_dirs = sorted(p for p in samples_dir.iterdir() if p.is_dir())
+    assert sample_dirs, "Expected at least one sample directory under samples/"
+
+    for sdir in sample_dirs:
+        brief = json.loads((sdir / "brief.json").read_text(encoding="utf-8"))
+        stats = json.loads((sdir / "stats.json").read_text(encoding="utf-8"))
+        model = MarketBrief(**brief)
+        assert model.data_source == "live"
+        assert stats.get("data_source") == "live"
+        if "provenance" not in stats:
+            warnings.warn(f"{sdir.name}/stats.json has no provenance block (kept pre-P0-6 sample).", UserWarning)
+        if "keyword_fallback_used" in brief.get("quality_flags", []):
+            warnings.warn(f"{sdir.name}/brief.json contains keyword_fallback_used.", UserWarning)
+
+
 
 
 
