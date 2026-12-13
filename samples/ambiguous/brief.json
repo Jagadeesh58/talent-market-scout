@@ -2,59 +2,61 @@
   "role": "Software Engineer",
   "location": "Texas",
   "country": "us",
-  "summary": "The talent market for Software Engineer in Texas reflects about 4,021 search matches on Adzuna. Out of 148 unique listings sampled, 64 postings were found relevant to the role.",
+  "summary": "The talent market for Software Engineer in Texas shows about 4,048 search matches on Adzuna based on 160 unique listings sampled. With 62 relevant postings identified, employers are actively hiring with competitive compensation packages.",
   "insights": [
     {
       "id": "market_size",
-      "text": "Adzuna reports about 4,021 search matches (unverified; 148 unique listings sampled).",
-      "confidence": "Medium",
-      "n_postings": 4021
+      "text": "Adzuna reports about 4,048 search matches on Adzuna, with 160 unique listings sampled.",
+      "confidence": "Low",
+      "n_postings": 4048
     },
     {
       "id": "demand",
-      "text": "Found 64 postings relevant to the role out of 148 unique listings fetched.",
-      "confidence": "Medium",
-      "n_postings": 148
+      "text": "62 postings of 160 unique listings were relevant to the role.",
+      "confidence": "Low",
+      "n_postings": 160
     },
     {
       "id": "recency",
-      "text": "Among the newest 64 listings sampled, median age is 0.6 days and 100% were posted in the last 14 days.",
+      "text": "Among the newest 62 listings sampled, median age is 0.6 days and 100% were posted in the last 14 days.",
       "confidence": "Medium",
-      "n_postings": 64
+      "n_postings": 62
     },
     {
       "id": "employers",
-      "text": "Top hiring employers include Pinnacle Technical Resources, Capital One, Oracle.",
+      "text": "Top hiring employers include Pinnacle Technical Resources with 7 postings, Capital One with 5 postings, Apple with 4 postings, Maximus with 4 postings, and Cisco with 3 postings.",
       "confidence": "High",
-      "n_postings": 64
+      "n_postings": 62
     },
     {
       "id": "compensation",
-      "text": "Only 1 posting had verifiable annual-equivalent pay (2%); too few postings disclosed pay for a reliable figure. (32 postings excluded because pay period could not be verified.)",
-      "confidence": "Low",
-      "n_postings": 1
+      "text": "Disclosed pay across 29 postings has a median of 141,000 USD, with a middle 50% range of 136,000 to 169,000 USD.",
+      "confidence": "Medium",
+      "n_postings": 29
     },
     {
       "id": "skills",
-      "text": "Most-requested skills (53% of postings mention \u22651 tool): AWS (9 of 64 postings), .NET (9 of 64 postings), Python (8 of 64 postings), TypeScript (7 of 64 postings), Java (6 of 64 postings).",
+      "text": "Most-requested skills include .NET (10 of 62 postings), Python (7 of 62 postings), AWS (7 of 62 postings), TypeScript (7 of 62 postings), and React (6 of 62 postings).",
       "confidence": "Medium",
-      "n_postings": 64
+      "n_postings": 62
     }
   ],
   "recommendations": {
     "suggested_title": "Software Engineer",
-    "salary_band": null,
+    "salary_band": {
+      "currency": "USD",
+      "period": "annual",
+      "p25": 136000.0,
+      "median": 141000.0,
+      "p75": 169000.0,
+      "min_val": 80100.0,
+      "max_val": 198000.0,
+      "disclosed_count": 29,
+      "disclosure_rate": 0.468,
+      "assumed_annual_count": 28
+    },
     "top_skills": [
-      "AWS",
-      ".NET",
-      "Python",
-      "TypeScript",
-      "Java",
-      "React",
-      "C#",
-      "SQL Server",
-      "Vue.js",
-      "REST APIs"
+      ".NET"
     ]
   },
   "hiring_outlook": {
@@ -69,116 +71,131 @@
       "Software engineer"
     ],
     "postings_fetched": 200,
-    "postings_analysed": 148,
-    "total_available": 4021,
+    "postings_analysed": 160,
+    "total_available": 4048,
     "retries_used": 0,
     "assumptions": [
-      "Assumed Software Engineer based on user clarification."
+      "Software Engineer role specified via Q&A"
     ],
     "logs": [
       "intake: broad role detected; asking fixed clarifying question",
       "clarify round 1: clear=True",
       "plan_search: 4 variants, target=100",
-      "fetch_postings: pages used=[1, 2, 1, 1], pages_used=[1, 2, 1, 1], fetched=200, unique=148, deduped=52, title_relevant=66, api_failed=False",
-      "prepare_analysis: prepared 148 postings for batch analysis",
-      "analyse_batch 1/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
-      "analyse_batch 2/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
-      "analyse_batch 3/3: ok=48, dropped_hallucinated=0, filled_fallback=0",
-      "compute_stats: relevant=64, disclosed_pay=1, outlook=Competitive"
+      "40 duplicates collapsed; largest: Cloudera, Senior Software Engineer-Full Stack (3)",
+      "fetch_postings: pages used=[1, 2, 1, 1], pages_used=[1, 2, 1, 1], fetched=200, unique=160, deduped=40, title_relevant=63, api_failed=False",
+      "prepare_analysis: prepared 160 postings for batch analysis",
+      "analyse_batch 1/4: ok=50, dropped_hallucinated=0, filled_fallback=0",
+      "analyse_batch 2/4: ok=50, dropped_hallucinated=0, filled_fallback=0",
+      "analyse_batch 3/4: ok=50, dropped_hallucinated=0, filled_fallback=0",
+      "analyse_batch 4/4: ok=10, dropped_hallucinated=0, filled_fallback=0",
+      "compute_stats: relevant=62, disclosed_pay=29, outlook=Competitive"
     ]
   },
   "evidence": {
     "market_size": [],
     "demand": [
       {
-        "id": "6002205543",
-        "title": "Lead Software Engineer",
-        "company": "JPMorganChase",
-        "url": "https://www.adzuna.com/land/ad/6002205543?se=0qkP89f28RGSCe0hnxOY1A&utm_medium=api&v=F02A922B9CF739C51A983B08E057C20F037940C8"
+        "id": "6002443309",
+        "title": "Senior Platform Software Engineer",
+        "company": "Oracle Corporation",
+        "url": "https://www.adzuna.com/details/6002443309?utm_medium=api"
       },
       {
-        "id": "6002176116",
-        "title": "Hybrid Senior Full Stack Software Engineer",
-        "company": "GD Information Technology",
-        "url": "https://www.adzuna.com/land/ad/6002176116?se=0qkP89f28RGSCe0hnxOY1A&utm_medium=api&v=531637332C2CE38A4800CDDE350296D9AB20F5B1"
+        "id": "6002441847",
+        "title": "Sr. Software Developer",
+        "company": "McGuireWoods",
+        "url": "https://www.adzuna.com/details/6002441847?utm_medium=api"
       },
       {
-        "id": "6002129908",
-        "title": "Automation Software Engineer III, Solar Operations",
-        "company": "Blue Origin",
-        "url": "https://www.adzuna.com/details/6002129908?utm_medium=api"
+        "id": "6002424601",
+        "title": "Software Engineer, Baseball Solutions",
+        "company": "MLB",
+        "url": "https://www.adzuna.com/details/6002424601?utm_medium=api"
       }
     ],
     "recency": [
       {
-        "id": "6002286172",
-        "title": "Senior Full Stack Software Engineer",
-        "company": "INFINITE CHOICE",
-        "url": "https://www.adzuna.com/details/6002286172?utm_medium=api"
+        "id": "6002443972",
+        "title": "Principal AI & Agentic Software Engineer",
+        "company": "AT&T",
+        "url": "https://www.adzuna.com/details/6002443972?utm_medium=api"
       },
       {
-        "id": "6002285511",
-        "title": "Software Engineer, Infrastructure",
-        "company": "Neuralink",
-        "url": "https://www.adzuna.com/details/6002285511?utm_medium=api"
+        "id": "6002443495",
+        "title": "Embedded Software Engineer Sr Stf - E5",
+        "company": "Lockheed Martin",
+        "url": "https://www.adzuna.com/details/6002443495?utm_medium=api"
       },
       {
-        "id": "6002253282",
-        "title": "Staff Software Engineer",
-        "company": "FINRA",
-        "url": "https://www.adzuna.com/details/6002253282?utm_medium=api"
+        "id": "6002443341",
+        "title": "Real-Time Software Engineer - Simulation (Associate or Experienced)",
+        "company": "Boeing",
+        "url": "https://www.adzuna.com/details/6002443341?utm_medium=api"
       }
     ],
     "employers": [
       {
-        "id": "6002047540",
-        "title": "Full Stack Software Engineer \u2013 Python, React & AWS",
-        "company": "Pinnacle Technical Resources",
-        "url": "https://www.adzuna.com/details/6002047540?utm_medium=api"
+        "id": "6002288794",
+        "title": "Software Engineer: DevOps/Automation Engineer",
+        "company": "Apple",
+        "url": "https://www.adzuna.com/details/6002288794?utm_medium=api"
+      },
+      {
+        "id": "6002269003",
+        "title": "Full-stack Engineer 4 (Java, Golang, AWS) (Enterprise Platforms Technology)",
+        "company": "Capital One",
+        "url": "https://www.adzuna.com/land/ad/6002269003?se=CJKYx_L28RGXabZuFe5ivg&utm_medium=api&v=502A37B5AE8CFF781A5D784EA7985536C638610E"
+      },
+      {
+        "id": "6002260683",
+        "title": "Software Quality Engineer, Retail Engineering, IS&T",
+        "company": "Apple",
+        "url": "https://www.adzuna.com/details/6002260683?utm_medium=api"
+      }
+    ],
+    "compensation": [
+      {
+        "id": "6002491879",
+        "title": "Summer 2027 FinTech Platforms Software Engineer Internship",
+        "company": "T-Mobile",
+        "url": "https://www.adzuna.com/details/6002491879?utm_medium=api"
+      },
+      {
+        "id": "6002045330",
+        "title": "Junior Data Scientist/Junior Full-Stack Engineer \u2013 Remote",
+        "company": "SynergisticIT",
+        "url": "https://www.adzuna.com/details/6002045330?utm_medium=api"
       },
       {
         "id": "6002047594",
         "title": "Senior Full Stack Software Engineer \u2013 Java/Spring Boot & Angular/React",
         "company": "Pinnacle Technical Resources",
         "url": "https://www.adzuna.com/details/6002047594?utm_medium=api"
-      },
-      {
-        "id": "6002046289",
-        "title": "Full Stack Developer - Intermediate",
-        "company": "Pinnacle Technical Resources",
-        "url": "https://www.adzuna.com/details/6002046289?utm_medium=api"
-      }
-    ],
-    "compensation": [
-      {
-        "id": "6002259707",
-        "title": "Full-Stack Software Engineer",
-        "company": "Jobot",
-        "url": "https://www.adzuna.com/land/ad/6002259707?se=0qkP89f28RGSCe0hnxOY1A&utm_medium=api&v=1AEA66ED43FFF247A7D5022EA9DD7EE85BB60E02"
       }
     ],
     "skills": [
       {
-        "id": "6002285799",
-        "title": "Software Engineer III - Python/Java/Django",
-        "company": "JPMorganChase",
-        "url": "https://www.adzuna.com/land/ad/6002285799?se=0qkP89f28RGSCe0hnxOY1A&utm_medium=api&v=BA1C4C6E6DFF96F070D197151FD0F7AAAB2C005D"
+        "id": "6002442420",
+        "title": "Senior Software Engineer, AI Compute Scheduling",
+        "company": "NVIDIA",
+        "url": "https://www.adzuna.com/details/6002442420?utm_medium=api"
       },
       {
-        "id": "6002269003",
-        "title": "Full-stack Engineer 4 (Java, Golang, AWS) (Enterprise Platforms Technology)",
-        "company": "Capital One",
-        "url": "https://www.adzuna.com/land/ad/6002269003?se=0qkP89f28RGSCe0hnxOY1A&utm_medium=api&v=502A37B5AE8CFF781A5D784EA7985536C638610E"
+        "id": "6002441822",
+        "title": "Staff Software Engineer, Infrastructure, Google Cloud AI",
+        "company": "Google",
+        "url": "https://www.adzuna.com/details/6002441822?utm_medium=api"
       },
       {
-        "id": "6002216941",
-        "title": "Senior Full-Stack .NET / Azure Developer (Angular or React)",
-        "company": "Golabs Tech",
-        "url": "https://www.adzuna.com/details/6002216941?utm_medium=api"
+        "id": "6002336821",
+        "title": "Software Engineer III",
+        "company": "FCCU Career",
+        "url": "https://www.adzuna.com/details/6002336821?utm_medium=api"
       }
     ]
   },
   "data_source": "live",
-  "fetched_at": "2026-12-13 09:33 UTC",
-  "widened_to_country": false
+  "fetched_at": "2026-12-13 12:43 UTC",
+  "widened_to_country": false,
+  "quality_flags": []
 }

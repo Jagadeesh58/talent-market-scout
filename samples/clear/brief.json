@@ -2,88 +2,81 @@
   "role": "Data Analyst",
   "location": "Bangalore",
   "country": "in",
-  "summary": "The talent market for Data Analyst in Bangalore shows moderate activity with about 201 search matches on Adzuna. Hiring demand is supported by 30 relevant listings out of 122 unique listings sampled, though pay disclosure is currently too sparse to provide a reliable salary range.",
+  "summary": "The talent market for Data Analyst in Bangalore shows about 199 search matches on Adzuna based on 122 unique listings sampled. Out of these, 21 postings were relevant to the role, reflecting a niche hiring segment for this title and location. Note: Only 21 relevant postings analysed (below 30), so these findings are directional.",
   "insights": [
     {
       "id": "market_size",
-      "text": "Adzuna reports about 201 search matches (unverified; 122 unique listings sampled).",
+      "text": "Adzuna reports about 199 search matches from 122 unique listings sampled.",
       "confidence": "Low",
-      "n_postings": 201
+      "n_postings": 199
     },
     {
       "id": "demand",
-      "text": "Found 30 postings relevant to the role out of 122 unique listings fetched.",
+      "text": "21 postings of 122 unique listings (17%) were relevant to the role.",
       "confidence": "Low",
       "n_postings": 122
     },
     {
       "id": "recency",
-      "text": "Among the newest 30 listings sampled, median age is 5.4 days and 100% were posted in the last 14 days.",
+      "text": "Among the newest 21 listings sampled, median age is 4.8 days and 100% were posted in the last 14 days.",
       "confidence": "Medium",
-      "n_postings": 30
+      "n_postings": 21
     },
     {
       "id": "employers",
-      "text": "Top hiring employers include Amazon, Eurofins GSC IT DC, Target.",
+      "text": "Top hiring employers include Eurofins GSC IT DC, Target, Cisco, Future Standard, and Labcorp.",
       "confidence": "Medium",
-      "n_postings": 30
+      "n_postings": 21
     },
     {
       "id": "compensation",
-      "text": "Too few postings disclosed pay for a reliable figure. (2 postings excluded because pay period could not be verified.)",
+      "text": "Only 1 posting had verifiable annual-equivalent pay (5%); too few postings disclosed pay for a reliable figure.",
       "confidence": "Low",
-      "n_postings": 0
+      "n_postings": 1
     },
     {
       "id": "skills",
-      "text": "Most-requested skills (17% of postings mention >=1 tool): SQL (3 of 30 postings), Python (2 of 30 postings), SAS (1 of 30 postings), PL/SQL (1 of 30 postings), Apache Spark (1 of 30 postings). Thin skill evidence: only 5 postings mentioned extractable skills.",
+      "text": "Most-requested skills (19% of postings mention >=1 tool): SQL (2 of 21 postings), SAS (1 of 21 postings), PL/SQL (1 of 21 postings), Python (1 of 21 postings), Apache Spark (1 of 21 postings). Thin skill evidence: only 4 postings mentioned extractable skills.",
       "confidence": "Low",
-      "n_postings": 30
+      "n_postings": 21
     }
   ],
   "recommendations": {
     "suggested_title": "Data Analyst",
     "salary_band": null,
-    "top_skills": [
-      "SQL",
-      "Python"
-    ]
+    "top_skills": []
   },
   "hiring_outlook": {
     "label": "Competitive",
-    "reason": "Score 3/6 \u2014 low evidence (n=30) (volume=1/2, skill_stack=0/2 (insufficient skill data), seniority=2/2)."
+    "reason": "Score 3/6 \u2014 low evidence (n=21) (volume=1/2, skill_stack=0/2 (insufficient skill data), seniority=2/2)."
   },
   "run_notes": {
     "questions_asked": [],
     "answers_given": [],
     "postings_fetched": 160,
     "postings_analysed": 122,
-    "total_available": 201,
+    "total_available": 199,
     "retries_used": 0,
     "assumptions": [
-      "Location is Bangalore, India.",
-      "Role is Data Analyst."
+      "Assumed no specific seniority preference.",
+      "Assumed work mode can be any."
     ],
     "logs": [
       "intake: clear=True",
       "plan_search: 4 variants, target=100",
+      "38 duplicates collapsed; largest: Kadel Labs, Data Modeller (4)",
       "fetch_postings: pages used=[1, 2, 1, 1, 1], pages_used=[1, 2, 1, 1, 1], fetched=160, unique=122, deduped=38, title_relevant=46, api_failed=False",
       "prepare_analysis: prepared 122 postings for batch analysis",
       "analyse_batch 1/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
       "analyse_batch 2/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
       "analyse_batch 3/3: ok=22, dropped_hallucinated=0, filled_fallback=0",
-      "compute_stats: relevant=30, disclosed_pay=0, outlook=Competitive"
+      "compute_stats: relevant=21, disclosed_pay=1, outlook=Competitive",
+      "Thin data caveat: only 21 relevant postings analysed (below 30); findings are directional."
     ]
   },
   "evidence": {
     "market_size": [],
     "demand": [
-      {
-        "id": "6000814523",
-        "title": "Sr. Data Analyst",
-        "company": "Stanley Black and Decker",
-        "url": "https://www.adzuna.in/details/6000814523?utm_medium=api"
-      },
       {
         "id": "6000805333",
         "title": "Clinical Data Analyst II",
@@ -95,6 +88,12 @@
         "title": "Data Analyst",
         "company": "Insight Global",
         "url": "https://www.adzuna.in/details/6000804540?utm_medium=api"
+      },
+      {
+        "id": "5996252513",
+        "title": "Data Analyst II",
+        "company": "MiQ",
+        "url": "https://www.adzuna.in/details/5996252513?utm_medium=api"
       }
     ],
     "recency": [
@@ -119,25 +118,26 @@
     ],
     "employers": [
       {
-        "id": "5990725336",
-        "title": "Business Analyst II, Account Integrity",
-        "company": "Amazon",
-        "url": "https://www.adzuna.in/details/5990725336?utm_medium=api"
-      },
-      {
-        "id": "5990725079",
-        "title": "Business Analyst, Global Solutions & Risk Compliance (GSRC)",
-        "company": "Amazon",
-        "url": "https://www.adzuna.in/details/5990725079?utm_medium=api"
-      },
-      {
         "id": "5988869393",
         "title": "Senior Data Analyst",
         "company": "Eurofins GSC IT DC",
         "url": "https://www.adzuna.in/details/5988869393?utm_medium=api"
+      },
+      {
+        "id": "5988869388",
+        "title": "BI/Data Analyst - Power Platform",
+        "company": "Eurofins GSC IT DC",
+        "url": "https://www.adzuna.in/details/5988869388?utm_medium=api"
       }
     ],
-    "compensation": [],
+    "compensation": [
+      {
+        "id": "5997996462",
+        "title": "Senior Data Analyst",
+        "company": "Scripbox",
+        "url": "https://www.adzuna.in/details/5997996462?utm_medium=api"
+      }
+    ],
     "skills": [
       {
         "id": "6000805227",
@@ -152,14 +152,19 @@
         "url": "https://www.adzuna.in/details/5996767200?utm_medium=api"
       },
       {
-        "id": "5993596793",
-        "title": "Data Operation Analyst",
-        "company": "Acme Services Private Limited",
-        "url": "https://www.adzuna.in/details/5993596793?utm_medium=api"
+        "id": "5990727962",
+        "title": "Business Analyst",
+        "company": "NetApp",
+        "url": "https://www.adzuna.in/details/5990727962?utm_medium=api"
       }
     ]
   },
   "data_source": "live",
-  "fetched_at": "2026-12-13 09:30 UTC",
-  "widened_to_country": false
+  "fetched_at": "2026-12-13 12:43 UTC",
+  "widened_to_country": false,
+  "quality_flags": [
+    "thin_data",
+    "pay_data_sparse",
+    "low_skill_coverage"
+  ]
 }

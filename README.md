@@ -125,6 +125,7 @@ See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step instructions to deploy to 
 11. **Non-deterministic LLM ambiguity detection**: LLM ambiguity detection is non-deterministic; mitigated by deterministic `is_broad_role()` checks for broad titles (`Engineer`, `Manager`, etc.).
 12. **Collapsed duplicate openings**: Identical openings at the same company and location (same title, company, and location) are collapsed into one posting, so multiple headcount openings under one ad template count as one posting.
 13. **Free-tier LLM limits & terms**: Live mode uses Google AI Studio's free Gemini tier with per-minute rate limits (`LLM_MIN_INTERVAL_SECONDS=2.0`, `MAX_CONCURRENCY=2`); heavy traffic or provider quota/model changes can trigger retries or fallback text.
+14. **Assumed annual salaries & 5% range matching**: Many Adzuna records have no pay period. If nothing suggests hourly, daily, weekly, monthly or stipend pay, the estimate flag is off, and the figure is above the currency minimum, we assume it is annual. The brief shows how many salaries rest on this assumption. This can be wrong. Salary ranges written in the ad must match both ends within 5%.
 
 ## What's Next
 - **Database storage**: Replace `MemorySaver` and `InMemoryStore` with Postgres-backed persistence so paused runs, user preferences, and rate-limiter counters survive restarts.
