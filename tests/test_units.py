@@ -2306,6 +2306,26 @@ def test_error_taxonomy_classification_and_redaction() -> None:
         assert "[REDACTED]" in tb
 
 
+def test_fetch_time_budget_stops_and_flags_gracefully(monkeypatch) -> None:
+    """fetch_postings stops when RUN_FETCH_BUDGET_SECONDS is exceeded and adds fetch_budget_exceeded."""
+    from scout import config, nodes
+    from scout.ui_helpers import format_quality_flags
+
+    ticks = iter([0.0, 10.0, 20.0, 95.0, 100.0])
+    monkeypatch.setattr(config, "RUN_FETCH_BUDGET_SECONDS", 90.0)
+    res = nodes.fetch_postings(
+        {
+            "use_mock_jobs": True,
+            "request": {"role": "Data Analyst", "location": "Austin, TX", "country": "us"},
+            "search_plan": {"title_variants": ["Data Analyst"], "location": "Austin, TX", "country": "us", "max_days_old": 30, "target_postings": 100},
+        },
+        clock=lambda: next(ticks, 200.0),
+    )
+    assert "fetch_budget_exceeded" in res["quality_flags"]
+    assert len(res["postings"]) > 0  # first page collected before budget expired
+    assert any("time budget" in msg.lower() for msg in format_quality_flags(res["quality_flags"]))
+
+
 
 
 

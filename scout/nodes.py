@@ -2,8 +2,9 @@
 
 import json
 import re
+import time
 from datetime import datetime, timezone
-from typing import Any, TypedDict
+from typing import Any, Callable, TypedDict
 
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langgraph.store.base import BaseStore
@@ -545,8 +546,15 @@ def _count_relevant_posts(posts: list[dict[str, Any]], variants: list[str]) -> i
     )
 
 
-def fetch_postings(state: AgentState) -> dict:
+_fetch_clock: Callable[[], float] = time.monotonic
+
+
+def fetch_postings(state: AgentState, *, clock: Callable[[], float] | None = None) -> dict:
     """Let the model drive search_jobs tool calls up to 50 relevant postings or 5 pages."""
+    now_fn = clock or _fetch_clock
+    fetch_t0 = now_fn()
+    budget_s = float(config.RUN_FETCH_BUDGET_SECONDS)
+    budget_exceeded = False
     plan = state.get("search_plan", {})
     variants = plan.get("title_variants") or [state.get("request", {}).get("role", "")]
     target = int(plan.get("target_postings", 100))
@@ -576,6 +584,10 @@ def fetch_postings(state: AgentState) -> dict:
     tool_rounds = 0
     hints_given = 0
     while tool_rounds < MAX_TOOL_ROUNDS:
+        if (now_fn() - fetch_t0) >= budget_s:
+            budget_exceeded = True
+            model_notes.append(f"fetch_postings: reached RUN_FETCH_BUDGET_SECONDS={budget_s:.0f}s")
+            break
         if total_calls >= config.MAX_ADZUNA_CALLS_PER_RUN:
             model_notes.append(f"fetch_postings: reached MAX_ADZUNA_CALLS_PER_RUN={config.MAX_ADZUNA_CALLS_PER_RUN}")
             break
@@ -610,6 +622,10 @@ def fetch_postings(state: AgentState) -> dict:
         tool_rounds += 1
 
         for tc in tool_calls:
+            if (now_fn() - fetch_t0) >= budget_s:
+                budget_exceeded = True
+                model_notes.append(f"fetch_postings: reached RUN_FETCH_BUDGET_SECONDS={budget_s:.0f}s")
+                break
             if total_calls >= config.MAX_ADZUNA_CALLS_PER_RUN:
                 model_notes.append(f"fetch_postings: reached MAX_ADZUNA_CALLS_PER_RUN={config.MAX_ADZUNA_CALLS_PER_RUN}")
                 break
@@ -666,8 +682,12 @@ def fetch_postings(state: AgentState) -> dict:
             break
 
     # Deterministic fallback if nothing was fetched and the jobs API itself has not failed
-    if not newly_fetched and not had_error:
+    if not newly_fetched and not had_error and not budget_exceeded:
         for variant in variants[:2]:
+            if (now_fn() - fetch_t0) >= budget_s:
+                budget_exceeded = True
+                model_notes.append(f"fetch_postings: reached RUN_FETCH_BUDGET_SECONDS={budget_s:.0f}s")
+                break
             if len(pages_used) >= config.ADAPTIVE_MAX_PAGES or total_calls >= config.MAX_ADZUNA_CALLS_PER_RUN:
                 break
             pages_used.append(1)
@@ -722,6 +742,11 @@ def fetch_postings(state: AgentState) -> dict:
     api_failed = had_error and len(unique_posts) == 0
     n_raw = state.get("n_raw_fetched", 0) + len(newly_fetched)
 
+    fetch_flags: list[str] = []
+    if had_error:
+        fetch_flags.append("api_errors")
+    if budget_exceeded:
+        fetch_flags.append("fetch_budget_exceeded")
     return {
         "postings": unique_posts,
         "n_raw_fetched": n_raw,
@@ -729,7 +754,7 @@ def fetch_postings(state: AgentState) -> dict:
         "adzuna_calls": total_calls,
         "n_title_relevant": n_relevant,
         "api_failed": api_failed,
-        "quality_flags": ["api_errors"] if had_error else [],
+        "quality_flags": fetch_flags,
         "run_notes": [
             *model_notes,
             f"fetch_postings: pages used={pages_used}, pages_used={pages_used}, fetched={len(newly_fetched)}, "

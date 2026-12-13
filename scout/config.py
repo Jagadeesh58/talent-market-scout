@@ -26,6 +26,7 @@ ADAPTIVE_MAX_PAGES: int = 5
 MAX_ADZUNA_CALLS_PER_RUN: int = 12
 ADAPTIVE_TARGET_RELEVANT: int = ADAPTIVE_MIN_RELEVANT
 MAX_FETCH_PAGES: int = ADAPTIVE_MAX_PAGES
+RUN_FETCH_BUDGET_SECONDS: float = float(os.getenv("RUN_FETCH_BUDGET_SECONDS", "90"))
 
 # Adzuna API credentials (optional in --demo mode)
 ADZUNA_APP_ID: str = os.getenv("ADZUNA_APP_ID", "")
