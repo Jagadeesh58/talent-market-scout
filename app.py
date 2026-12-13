@@ -9,6 +9,8 @@ from typing import Any
 from PIL import Image
 
 from scout.config import validate_environment
+from scout.errors import classify_exception, redact_traceback
+from scout.obs import log_event
 from scout.secrets import load_secrets_into_env
 
 load_secrets_into_env()
@@ -132,9 +134,12 @@ def _run_step(payload: Any) -> None:
                 on_node=lambda n: st.write(f"✓ {NODE_LABELS.get(n, n)}"),
             )
             status.update(label="Done", state="complete")
-    except Exception:
+    except Exception as exc:
+        info = classify_exception(exc)
+        log_event("run_error", run_id=str(ss.thread_id or "ui"), level="ERROR", error_code=info.code, retryable=info.retryable)
+        log_event("run_error_trace", run_id=str(ss.thread_id or "ui"), level="DEBUG", detail=redact_traceback(exc))
         ss.phase = "error"
-        ss.error = "Something went wrong while building the brief. Please try again or switch to sample data mode."
+        ss.error = info.user_message
         return
     finally:
         if gate is not None:

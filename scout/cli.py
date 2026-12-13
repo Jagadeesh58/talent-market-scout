@@ -5,7 +5,9 @@ import json
 from pathlib import Path
 
 from scout.config import FX_TO_USD, validate_environment
+from scout.errors import classify_exception, redact_traceback
 from scout.graph import build_graph
+from scout.obs import log_event
 from scout.runner import advance, initial_state, new_config, parse_plan_edits, resume
 
 
@@ -101,7 +103,14 @@ def main(argv: list[str] | None = None) -> int:
 
         return graph.get_state(cfg).values
 
-    final_state = _run_graph()
+    try:
+        final_state = _run_graph()
+    except Exception as exc:
+        info = classify_exception(exc)
+        log_event("cli_error", run_id=cfg.get("configurable", {}).get("thread_id", "cli"), level="ERROR", error_code=info.code, retryable=info.retryable)
+        log_event("cli_error_trace", run_id=cfg.get("configurable", {}).get("thread_id", "cli"), level="DEBUG", detail=redact_traceback(exc))
+        print(f"Error: {info.user_message}")
+        return 1
 
     brief = final_state.get("brief", {})
     brief_md = final_state.get("brief_markdown", "")

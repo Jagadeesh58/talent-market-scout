@@ -2271,6 +2271,41 @@ def test_live_run_gate_semaphore_and_threads() -> None:
     gate.release()
 
 
+def test_error_taxonomy_classification_and_redaction() -> None:
+    """classify_exception maps timeouts, 429, 5xx, auth, and generic errors cleanly and redacts tracebacks."""
+    import httpx
+    from scout.errors import classify_exception, redact_traceback
+
+    assert classify_exception(httpx.ReadTimeout("timed out")).code == "TIMEOUT"
+    assert classify_exception(httpx.ReadTimeout("timed out")).retryable is True
+
+    req_adz = httpx.Request("GET", "https://api.adzuna.com/v1/api/jobs/us/search/1")
+    resp_429 = httpx.Response(429, request=req_adz)
+    assert classify_exception(httpx.HTTPStatusError("429", request=req_adz, response=resp_429)).code == "API_RATE_LIMITED"
+
+    resp_503 = httpx.Response(503, request=req_adz)
+    assert classify_exception(httpx.HTTPStatusError("503", request=req_adz, response=resp_503)).code == "API_UNAVAILABLE"
+
+    resp_401 = httpx.Response(401, request=req_adz)
+    assert classify_exception(httpx.HTTPStatusError("401", request=req_adz, response=resp_401)).code == "API_AUTH"
+
+    req_llm = httpx.Request("POST", "https://generativelanguage.googleapis.com/v1beta/models")
+    resp_llm_429 = httpx.Response(429, request=req_llm)
+    assert classify_exception(httpx.HTTPStatusError("429", request=req_llm, response=resp_llm_429)).code == "LLM_RATE_LIMITED"
+
+    generic = classify_exception(RuntimeError("unexpected failure"))
+    assert generic.code == "UNKNOWN"
+    assert generic.retryable is False
+
+    dummy_secret = "AI" + "zaTracebackSecretKey1234567890"
+    try:
+        raise RuntimeError(f"boom {dummy_secret}")
+    except RuntimeError as exc:
+        tb = redact_traceback(exc)
+        assert dummy_secret not in tb
+        assert "[REDACTED]" in tb
+
+
 
 
 
