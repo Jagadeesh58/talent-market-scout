@@ -2,43 +2,43 @@
   "role": "Data Analyst",
   "location": "Bangalore",
   "country": "in",
-  "summary": "The talent market for Data Analyst in Bangalore shows about 195 search matches on Adzuna based on 116 unique listings sampled. Out of these, 38 postings were identified as relevant to the role.",
+  "summary": "The talent market for Data Analyst in Bangalore shows moderate activity with about 201 search matches on Adzuna. Hiring demand is supported by 30 relevant listings out of 122 unique listings sampled, though pay disclosure is currently too sparse to provide a reliable salary range.",
   "insights": [
     {
       "id": "market_size",
-      "text": "Adzuna reports about 195 search matches (unverified; 116 unique listings sampled).",
+      "text": "Adzuna reports about 201 search matches (unverified; 122 unique listings sampled).",
       "confidence": "Low",
-      "n_postings": 195
+      "n_postings": 201
     },
     {
       "id": "demand",
-      "text": "Found 38 postings relevant to the role out of 116 unique listings fetched.",
+      "text": "Found 30 postings relevant to the role out of 122 unique listings fetched.",
       "confidence": "Low",
-      "n_postings": 116
+      "n_postings": 122
     },
     {
       "id": "recency",
-      "text": "Among the newest 38 listings sampled, median age is 6.1 days and 97% were posted in the last 14 days.",
+      "text": "Among the newest 30 listings sampled, median age is 5.4 days and 100% were posted in the last 14 days.",
       "confidence": "Medium",
-      "n_postings": 38
+      "n_postings": 30
     },
     {
       "id": "employers",
-      "text": "Top hiring employers include Amazon, Eurofins GSC IT DC, Cisco, Future Standard, Labcorp.",
+      "text": "Top hiring employers include Amazon, Eurofins GSC IT DC, Target.",
       "confidence": "Medium",
-      "n_postings": 38
+      "n_postings": 30
     },
     {
       "id": "compensation",
-      "text": "Only 2 postings disclosed pay (5%); too few postings disclosed pay for a reliable figure.",
+      "text": "Too few postings disclosed pay for a reliable figure. (2 postings excluded because pay period could not be verified.)",
       "confidence": "Low",
-      "n_postings": 2
+      "n_postings": 0
     },
     {
       "id": "skills",
-      "text": "Most-requested skills (18% of postings mention >=1 tool): SQL (4 of 38 postings), Python (3 of 38 postings), Apache Spark (2 of 38 postings), PL/SQL (1 of 38 postings), SAS (1 of 38 postings). Thin skill evidence: only 7 postings mentioned extractable skills.",
+      "text": "Most-requested skills (17% of postings mention >=1 tool): SQL (3 of 30 postings), Python (2 of 30 postings), SAS (1 of 30 postings), PL/SQL (1 of 30 postings), Apache Spark (1 of 30 postings). Thin skill evidence: only 5 postings mentioned extractable skills.",
       "confidence": "Low",
-      "n_postings": 38
+      "n_postings": 30
     }
   ],
   "recommendations": {
@@ -46,76 +46,75 @@
     "salary_band": null,
     "top_skills": [
       "SQL",
-      "Python",
-      "Apache Spark"
+      "Python"
     ]
   },
   "hiring_outlook": {
     "label": "Competitive",
-    "reason": "Score 3/6 \u2014 low evidence (n=38) (volume=1/2, skill_stack=0/2 (insufficient skill data), seniority=2/2)."
+    "reason": "Score 3/6 \u2014 low evidence (n=30) (volume=1/2, skill_stack=0/2 (insufficient skill data), seniority=2/2)."
   },
   "run_notes": {
     "questions_asked": [],
     "answers_given": [],
-    "postings_fetched": 152,
-    "postings_analysed": 116,
-    "total_available": 195,
+    "postings_fetched": 160,
+    "postings_analysed": 122,
+    "total_available": 201,
     "retries_used": 0,
     "assumptions": [
-      "Assumed seniority is open/any since it was not specified.",
-      "Assumed local currency INR based on the country code 'in'."
+      "Location is Bangalore, India.",
+      "Role is Data Analyst."
     ],
     "logs": [
       "intake: clear=True",
       "plan_search: 4 variants, target=100",
-      "fetch_postings: pages used=[1, 2, 1, 1, 5], pages_used=[1, 2, 1, 1, 5], fetched=152, unique=116, deduped=36, title_relevant=46, api_failed=False",
-      "prepare_analysis: prepared 116 postings for batch analysis",
+      "fetch_postings: pages used=[1, 2, 1, 1, 1], pages_used=[1, 2, 1, 1, 1], fetched=160, unique=122, deduped=38, title_relevant=46, api_failed=False",
+      "prepare_analysis: prepared 122 postings for batch analysis",
       "analyse_batch 1/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
       "analyse_batch 2/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
-      "analyse_batch 3/3: ok=16, dropped_hallucinated=0, filled_fallback=0",
-      "compute_stats: relevant=38, disclosed_pay=2, outlook=Competitive"
+      "analyse_batch 3/3: ok=22, dropped_hallucinated=0, filled_fallback=0",
+      "compute_stats: relevant=30, disclosed_pay=0, outlook=Competitive"
     ]
   },
   "evidence": {
     "market_size": [],
     "demand": [
       {
-        "id": "6000804540",
-        "title": "Data Analyst",
-        "company": "Insight Global",
-        "url": "https://www.adzuna.in/details/6000804540?utm_medium=api"
-      },
-      {
-        "id": "5997830362",
-        "title": "Business and Growth Analyst",
-        "company": "Apna",
-        "url": "https://www.adzuna.in/details/5997830362?utm_medium=api"
-      },
-      {
-        "id": "5996926719",
-        "title": "Lead, Digital Governance and IT Data Analyst",
-        "company": "Schneider Electric",
-        "url": "https://www.adzuna.in/details/5996926719?utm_medium=api"
-      }
-    ],
-    "recency": [
-      {
-        "id": "6001461608",
-        "title": "Data Analyst",
-        "company": "Cisco",
-        "url": "https://www.adzuna.in/details/6001461608?utm_medium=api"
-      },
-      {
-        "id": "6001429083",
-        "title": "Senior Analyst/Associate - Data Analyst",
-        "company": "Future Standard",
-        "url": "https://www.adzuna.in/details/6001429083?utm_medium=api"
+        "id": "6000814523",
+        "title": "Sr. Data Analyst",
+        "company": "Stanley Black and Decker",
+        "url": "https://www.adzuna.in/details/6000814523?utm_medium=api"
       },
       {
         "id": "6000805333",
         "title": "Clinical Data Analyst II",
         "company": "Labcorp",
         "url": "https://www.adzuna.in/details/6000805333?utm_medium=api"
+      },
+      {
+        "id": "6000804540",
+        "title": "Data Analyst",
+        "company": "Insight Global",
+        "url": "https://www.adzuna.in/details/6000804540?utm_medium=api"
+      }
+    ],
+    "recency": [
+      {
+        "id": "6002220974",
+        "title": "Data Analyst",
+        "company": "Target",
+        "url": "https://www.adzuna.in/details/6002220974?utm_medium=api"
+      },
+      {
+        "id": "6002218969",
+        "title": "Data Analyst",
+        "company": "Cisco",
+        "url": "https://www.adzuna.in/details/6002218969?utm_medium=api"
+      },
+      {
+        "id": "6001429083",
+        "title": "Senior Analyst/Associate - Data Analyst",
+        "company": "Future Standard",
+        "url": "https://www.adzuna.in/details/6001429083?utm_medium=api"
       }
     ],
     "employers": [
@@ -132,26 +131,13 @@
         "url": "https://www.adzuna.in/details/5990725079?utm_medium=api"
       },
       {
-        "id": "5988869388",
-        "title": "BI/Data Analyst - Power Platform",
-        "company": "Eurofins GSC IT DC",
-        "url": "https://www.adzuna.in/details/5988869388?utm_medium=api"
-      }
-    ],
-    "compensation": [
-      {
-        "id": "5997996462",
+        "id": "5988869393",
         "title": "Senior Data Analyst",
-        "company": "Scripbox",
-        "url": "https://www.adzuna.in/details/5997996462?utm_medium=api"
-      },
-      {
-        "id": "5993596793",
-        "title": "Data Operation Analyst",
-        "company": "Acme Services Private Limited",
-        "url": "https://www.adzuna.in/details/5993596793?utm_medium=api"
+        "company": "Eurofins GSC IT DC",
+        "url": "https://www.adzuna.in/details/5988869393?utm_medium=api"
       }
     ],
+    "compensation": [],
     "skills": [
       {
         "id": "6000805227",
@@ -160,17 +146,20 @@
         "url": "https://www.adzuna.in/details/6000805227?utm_medium=api"
       },
       {
-        "id": "5998119869",
-        "title": "GIS Analyst - Data Solutions",
-        "company": "Azira",
-        "url": "https://www.adzuna.in/details/5998119869?utm_medium=api"
-      },
-      {
         "id": "5996767200",
         "title": "Senior Data Analyst",
         "company": "Smiths Detection",
         "url": "https://www.adzuna.in/details/5996767200?utm_medium=api"
+      },
+      {
+        "id": "5993596793",
+        "title": "Data Operation Analyst",
+        "company": "Acme Services Private Limited",
+        "url": "https://www.adzuna.in/details/5993596793?utm_medium=api"
       }
     ]
-  }
+  },
+  "data_source": "live",
+  "fetched_at": "2026-12-13 09:30 UTC",
+  "widened_to_country": false
 }

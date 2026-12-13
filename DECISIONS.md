@@ -8,7 +8,7 @@
 | Market size confidence cap | Capped at `Medium` (`agreement = relevant_share`) | **Judgement call** — Adzuna's `total_available` is an unverified search-match count (not verified open roles), so it can never be `High` confidence. |
 | Broaden trigger (`MIN_RELEVANT_POSTINGS`) | `n_title_relevant < 30` (max `2` broaden retries) | **Judgement call** — `30` relevant postings is a practical minimum for descriptive medians and skill frequencies; `2` retries bounds API cost (round 1 widens dates + drops seniority, round 2 widens location to whole country). |
 | Hourly-to-annual multiplier | `2080` hours/year | Standard full-time work year (40 hours/week × 52 weeks). |
-| Hourly threshold | `2000` for INR, `500` default | Distinguishes hourly rates from annual salaries without misclassifying low annual pay in INR vs USD. |
+| Pay-period detection & annualization | Explicit metadata -> description regex -> `unknown` excluded; multipliers `2080`/`260`/`52`/`12`/`1` | Numerical magnitude alone cannot distinguish monthly/weekly/hourly pay (e.g., `$9,100/mo` vs `$9,100/yr`). Unknown, ambiguous, stipend, and part-time hourly compensation are excluded safely. |
 | Annual salary floor | `100,000` for INR, `5,000` default | Filters out implausible/corrupted salary numbers (e.g., `"1"` or `"100"`) after annualization. |
 | Outlier filter | Drop `>10x` or `<0.1x` median when `n >= 5` | Removes data-entry typos (e.g., extra zero) from distorting min/max/percentiles. |
 | Predicted salaries | Excluded (`salary_is_predicted == "1"`) | Adzuna's predicted pay is an estimate, not real employer-disclosed compensation. |
