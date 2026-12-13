@@ -53,9 +53,16 @@ class IntakeAssessment(BaseModel):
     """Simple LLM-facing schema deciding whether the hiring request is clear."""
 
     request: HiringRequest
+    location_country: str = ""
     is_clear: bool
     questions: list[str] = Field(default_factory=list)
     assumptions: list[str] = Field(default_factory=list)
+
+    @field_validator("location_country", mode="before")
+    @classmethod
+    def _norm_location_country(cls, v: object) -> str:
+        text = str(v or "").strip().lower()
+        return text if len(text) == 2 and text.isalpha() else ""
 
 
 class SearchPlan(BaseModel):
@@ -211,3 +218,4 @@ class MarketBrief(BaseModel):
     evidence: dict[str, list[PostingRef]] = Field(default_factory=dict)
     data_source: Literal["live", "demo"] = "live"
     fetched_at: str = ""
+    widened_to_country: bool = False

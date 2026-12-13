@@ -149,6 +149,9 @@ def compute_stats(
     total_available: int = 0,
     data_source: Literal["live", "demo"] = "live",
     fetched_at: str = "",
+    widened_to_country: bool = False,
+    searched_location: str = "",
+    country: str = "",
 ) -> dict[str, Any]:
     """Compute all market statistics, facts, evidence, and hiring outlook in pure Python."""
     variants = title_variants or []
@@ -321,15 +324,25 @@ def compute_stats(
     else:
         market_confidence = "Low"
 
+    scope_label = (
+        f"country-wide ({country.upper() or 'national'}, widened from {searched_location or 'local search'})"
+        if widened_to_country
+        else ""
+    )
+
     facts: list[dict[str, Any]] = [
         {
             "id": "market_size",
             "n_postings": total_available if total_available > 0 else n_unique,
             "agreement": round(relevant_share, 3) if total_available > 0 else 0.0,
             "confidence": market_confidence,
-            "data": {"total_available": total_available, "sampled": n_unique},
+            "data": {"total_available": total_available, "sampled": n_unique, "widened_to_country": widened_to_country},
             "default_text": (
-                f"Adzuna reports about {total_available:,} search matches (unverified; {n_unique} unique listings sampled)."
+                (
+                    f"Adzuna reports about {total_available:,} {scope_label} search matches (unverified; {n_unique} unique listings sampled)."
+                    if widened_to_country
+                    else f"Adzuna reports about {total_available:,} search matches (unverified; {n_unique} unique listings sampled)."
+                )
                 if total_available > 0
                 else f"Sampled {n_unique} unique listings (search-match total unavailable)."
             ),
@@ -386,7 +399,8 @@ def compute_stats(
                 "disclosure_pct": round(disclosure_rate * 100),
             },
             "default_text": (
-                f"Disclosed pay ({round(disclosure_rate * 100)}% of postings) has a median of "
+                f"Disclosed pay ({round(disclosure_rate * 100)}% of postings"
+                f"{f', {scope_label}' if widened_to_country else ''}) has a median of "
                 f"{round(med_sal):,} {target_currency} (middle 50%: {round(p25):,}-{round(p75):,} {target_currency})."
                 if disclosed_count >= 5 and med_sal is not None and p25 is not None and p75 is not None
                 else (
@@ -456,6 +470,8 @@ def compute_stats(
         low_evidence=low_evidence,
         insufficient_skill_data=insufficient_skill_data,
     )
+    if widened_to_country:
+        outlook["reason"] = f"{outlook['reason']} Figures are {scope_label}."
 
     return {
         "counts": {
@@ -496,4 +512,5 @@ def compute_stats(
         "outlook": outlook,
         "data_source": data_source,
         "fetched_at": fetched_at,
+        "widened_to_country": widened_to_country,
     }

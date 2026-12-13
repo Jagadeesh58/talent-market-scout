@@ -46,12 +46,12 @@ def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
     lines: list[str] = [
         f"# Talent Market Brief: {role} — {location} ({country})",
         source_banner,
-        "",
-        "## Summary",
-        data.get("summary", ""),
-        "",
-        "## Hiring Outlook",
     ]
+    if data.get("widened_to_country"):
+        lines.append(
+            f"**Scope: Country-wide ({country}) — broadened from {location or country} due to low local volume.**"
+        )
+    lines.extend(["", "## Summary", data.get("summary", ""), "", "## Hiring Outlook"])
 
     outlook = data.get("hiring_outlook", {})
     lines.append(f"**{outlook.get('label', 'Competitive')}** — {outlook.get('reason', '')}")

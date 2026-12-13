@@ -23,6 +23,8 @@ class AgentState(TypedDict, total=False):
     adzuna_calls: int  # Total Adzuna API calls made across fetch and broaden retries
     n_title_relevant: int  # Count of fetched postings matching the target title variants
     retry_count: int  # Number of search-broadening retries executed (max 2)
+    widened_to_country: bool  # True when broaden_search round 2 widened location to whole country
+    unsupported_country: bool  # True when requested country/region is not supported by Adzuna
     api_failed: bool  # True if jobs API errored and produced zero usable postings
     batch_results: Annotated[list[dict], operator.add]  # Per-batch extractions; reducer merges Send branches
     stats: dict  # Computed Python market statistics and evidence dictionary

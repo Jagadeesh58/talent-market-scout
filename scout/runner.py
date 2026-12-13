@@ -33,6 +33,7 @@ def initial_state(
         "require_plan_approval": require_plan_approval,
         "clarification_rounds": 0,
         "retry_count": 0,
+        "widened_to_country": False,
         "n_raw_fetched": 0,
         "total_available": 0,
         "adzuna_calls": 0,
