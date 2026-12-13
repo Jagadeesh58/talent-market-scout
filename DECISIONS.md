@@ -35,3 +35,10 @@
 | Adaptive fetch & call cap | `ADAPTIVE_MIN_RELEVANT=50`, `ADAPTIVE_MAX_PAGES=5`, `MAX_ADZUNA_CALLS_PER_RUN=12` | Gathers enough relevant postings for high-confidence stats while protecting free-tier Adzuna quota across retries. |
 | Evals `update_state` | `graph.update_state(..., as_node="fetch_postings")` for 520 postings | Tests `prepare_analysis` capping and 6-batch `Send` execution deterministically without 11 tool-call pages. |
 | Broad role detection | `BROAD_ROLE_WORDS` + `is_broad_role()` in `scout/normalize.py` | Code owns the known-ambiguous cases; the LLM handles the rest. |
+| Shared Store instance in UI | Single `store = InMemoryStore()` in `app.py:get_runtime()` | Both the compiled graph and sidebar must read/write the same Store object so saved currency appears immediately. |
+| Enforce approved plan in `fetch_postings` | Force `where`, `max_days_old`, `country`, and valid `what` from `SearchPlan` | Prevents the tool-calling model from drifting outside the user-approved or broadened search plan. |
+| Country-wide scope labelling | `widened_to_country` flag in state, brief, Markdown, and UI | Prevents national figures (after round-2 broadening) from being misread as city-only numbers. |
+| Strict `FX_TO_USD` currency check | Reject unsupported currencies (`JPY`, `AED`) in `convert()`, `guard.py`, `cli.py`, `intake` | Never silently fall back to `1.0`; wrong exchange rates distort salary medians. |
+| Indian cities & unsupported countries | Expanded Indian cities; `is_unsupported_country()` skips search for Dubai/UAE | Avoids defaulting Indian cities or unsupported regions to `"us"` and documents `"us"` fallback assumptions. |
+| Hosted passcode guard | `is_local_run()` checks hosted platform/container markers; hosted without `APP_PASSCODE` blocks live | Prevents a public deployment (on Streamlit Cloud, Render, Railway, Fly, Docker, etc.) from exposing live API keys without a passcode. |
+| Filter optional questions in `clarify()` | Apply `_filter_optional_questions()` on round-2 questions | Keeps round-2 follow-ups focused on role/location rather than optional seniority or salary fields. |

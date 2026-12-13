@@ -124,6 +124,12 @@ See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step instructions to deploy to 
 10. **Static FX table**: Currency conversion uses a fixed `FX_TO_USD` lookup in `scout/config.py`.
 11. **Non-deterministic LLM ambiguity detection**: LLM ambiguity detection is non-deterministic; mitigated by deterministic `is_broad_role()` checks for broad titles (`Engineer`, `Manager`, etc.).
 
+## What's Next
+- **Database storage**: Replace `MemorySaver` and `InMemoryStore` with Postgres-backed persistence so paused runs, user preferences, and rate-limiter counters survive restarts.
+- **Login & authentication**: Add real user accounts instead of a shared passcode and free-text User ID.
+- **Background jobs**: Move multi-page fetching and batch extraction to an async worker queue with progress streaming.
+- **Monitoring**: Add structured telemetry, latency/cost tracking, and alerting for Adzuna/Gemini error spikes.
+
 ---
 Job data source: The Adzuna API (https://www.adzuna.com)
 Icon: original artwork created for this project.
