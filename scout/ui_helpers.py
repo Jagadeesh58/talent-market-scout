@@ -116,13 +116,14 @@ def is_local_run() -> bool:
 
 
 def plain_outlook_summary(label: str, reason: str) -> str:
-    """Convert a technical outlook label and score string into a plain-language sentence."""
+    """Convert a technical outlook label and score string into a plain-language demand-side sentence."""
     summaries = {
-        "Favourable": "Healthy candidate supply relative to open demand — roles should fill smoothly.",
-        "Competitive": "Moderate competition for talent — expect a standard recruiting timeline.",
-        "Hard to fill": "Strong competition and specialized requirements — plan for longer sourcing times.",
+        "Favourable": "Low demand pressure in the postings analysed.",
+        "Competitive": "Moderate demand pressure in the postings analysed.",
+        "Hard to fill": "High demand pressure in the postings analysed.",
     }
     base = summaries.get(label, summaries["Competitive"])
+    caveat = "Based on posting volume and seniority mix only; no candidate-supply data was used."
     if "low evidence" in reason.lower():
-        return f"{base} Note: based on a smaller sample, so treat this as directional."
-    return base
+        return f"{base} {caveat} Note: based on a smaller sample, so treat this as directional."
+    return f"{base} {caveat}"

@@ -55,6 +55,7 @@ def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
 
     outlook = data.get("hiring_outlook", {})
     lines.append(f"**{outlook.get('label', 'Competitive')}** — {outlook.get('reason', '')}")
+    lines.append("Based on posting volume and seniority mix only; no candidate-supply data was used.")
     lines.append("")
     lines.append("## Key Insights")
     all_insights = data.get("insights", [])

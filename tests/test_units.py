@@ -1057,6 +1057,47 @@ def test_stats_fx_conversion_after_annualization_and_disclosure_rate() -> None:
     assert st["salary"]["disclosure_rate"] == 0.5
 
 
+def test_no_unsupported_supply_claims_in_code_or_briefs() -> None:
+    """Code and generated briefs must not claim candidate/talent supply data."""
+    import pathlib
+    from scout.render import render_markdown
+    from scout.ui_helpers import plain_outlook_summary
+
+    forbidden = ("candidate supply", "talent supply", "supply of", "should fill smoothly")
+    for rel in ("scout/ui_helpers.py", "scout/render.py", "scout/prompts.py", "scout/nodes.py"):
+        text = pathlib.Path(rel).read_text(encoding="utf-8").lower()
+        for phrase in forbidden:
+            assert phrase not in text, f"Forbidden phrase {phrase!r} found in {rel}"
+
+    for label, expected in (
+        ("Favourable", "Low demand pressure in the postings analysed."),
+        ("Competitive", "Moderate demand pressure in the postings analysed."),
+        ("Hard to fill", "High demand pressure in the postings analysed."),
+    ):
+        msg = plain_outlook_summary(label, "Score 2/6")
+        assert expected in msg
+        assert "Based on posting volume and seniority mix only; no candidate-supply data was used." in msg
+        for phrase in forbidden:
+            assert phrase not in msg.lower()
+
+    md = render_markdown(
+        {
+            "role": "Data Analyst",
+            "location": "Austin, TX",
+            "country": "us",
+            "summary": "Summary text.",
+            "hiring_outlook": {"label": "Favourable", "reason": "Score 1/6"},
+            "insights": [],
+            "recommendations": {"suggested_title": "Data Analyst", "top_skills": []},
+            "evidence": {},
+            "run_notes": {},
+        }
+    )
+    assert "Based on posting volume and seniority mix only; no candidate-supply data was used." in md
+    for phrase in forbidden:
+        assert phrase not in md.lower()
+
+
 
 
 
