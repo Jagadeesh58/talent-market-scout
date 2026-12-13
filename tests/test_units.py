@@ -2326,6 +2326,85 @@ def test_fetch_time_budget_stops_and_flags_gracefully(monkeypatch) -> None:
     assert any("time budget" in msg.lower() for msg in format_quality_flags(res["quality_flags"]))
 
 
+def test_adzuna_fixture_contract_and_dedupe_counts() -> None:
+    """Hand-written Adzuna edge-case fixture parses via to_posting and completes compute_stats/write_brief safely."""
+    import json
+    from pathlib import Path
+    from scout.nodes import write_brief
+    from scout.normalize import dedupe, to_posting
+    from scout.schemas import HiringRequest
+
+    raw = json.loads((Path(__file__).parent / "fixtures" / "adzuna_search_page.json").read_text(encoding="utf-8"))
+    postings = [to_posting(item, country="us") for item in raw["results"]]
+    assert len(postings) == 7
+    assert "<p>" not in postings[0]["description"]
+    assert postings[3]["company"] == ""
+
+    unique, removed = dedupe(postings)
+    assert removed == 1
+    assert len(unique) == 6  # duplicate fx-6 collapsed
+
+    exts = [{"id": p["id"], "relevant": True, "skills": ["SQL"], "seniority": "mid"} for p in unique]
+    st = compute_stats(unique, exts, title_variants=["Data Analyst"], role="Data Analyst", n_raw_fetched=len(postings))
+    assert st["counts"]["raw_fetched"] == 7
+    assert st["counts"]["unique"] == 6
+    assert st["counts"]["relevant"] == 6
+    assert st["salary"]["predicted_excluded"] == 1
+    assert st["salary"]["disclosed_count"] == 3  # fx-4 annual, fx-5 hourly, fx-6 monthly
+
+    brief = write_brief(
+        {
+            "use_mock_jobs": True,
+            "request": HiringRequest(role="Data Analyst", location="Austin, TX", country="us").model_dump(),
+            "raw_request": {"role": "Data Analyst", "location": "Austin, TX"},
+            "stats": st,
+            "postings": unique,
+            "n_raw_fetched": 7,
+        },
+        store=None,
+    )["brief"]
+    assert brief["role"] == "Data Analyst"
+
+
+@pytest.mark.parametrize(
+    "smin, smax, desc, expected_ok, expected_period, expected_reason",
+    [
+        (50, 60, "Pay is $50-$60 per hour.", True, "hour", None),
+        (400, 450, "Day rate $400-$450 per day.", True, "day", None),
+        (2000, 2500, "Weekly pay $2,000-$2,500 per week.", True, "week", None),
+        (7000, 8000, "Salary $7,000-$8,000 per month.", True, "month", None),
+        (90000, 110000, "Base salary $90,000-$110,000 per year.", True, "year", None),
+        (100000, 200000, "Base salary $100,000-$120,000 per year.", False, "unknown", "ambiguous_compensation"),
+        (1000, 1500, "Monthly stipend $1,000-$1,500 per month.", False, "unknown", "non_base_compensation"),
+        (100000, 120000, "Base salary $100,000-$120,000 per year plus $10,000 signing bonus.", True, "year", None),
+    ],
+)
+def test_pay_period_edge_cases_parametrized(
+    smin: float,
+    smax: float,
+    desc: str,
+    expected_ok: bool,
+    expected_period: str,
+    expected_reason: str | None,
+) -> None:
+    """Parametrized contract tests for all 5 pay periods, mismatched ranges, stipends, and bonuses."""
+    from scout.normalize import normalize_posting_salary
+
+    res = normalize_posting_salary(
+        {
+            "title": "Data Analyst",
+            "country": "us",
+            "salary_min": smin,
+            "salary_max": smax,
+            "salary_predicted": False,
+            "description": desc,
+        }
+    )
+    assert res["eligible"] is expected_ok
+    assert res["period"] == expected_period
+    assert res["exclusion_reason"] == expected_reason
+
+
 
 
 

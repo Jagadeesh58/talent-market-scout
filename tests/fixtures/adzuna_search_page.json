@@ -1,0 +1,87 @@
+{
+  "count": 8,
+  "results": [
+    {
+      "id": "fx-1",
+      "title": "Data Analyst",
+      "company": {"display_name": "Fixture Analytics"},
+      "location": {"display_name": "Austin, TX"},
+      "created": "2026-12-10T10:00:00Z",
+      "salary_min": null,
+      "salary_max": null,
+      "salary_is_predicted": "0",
+      "description": "<p>Analyze business metrics with <b>SQL &amp; Python</b>.</p>",
+      "redirect_url": "https://www.adzuna.com/details/fx-1"
+    },
+    {
+      "id": "fx-2",
+      "title": "Data Analyst",
+      "company": {"display_name": "Zero Corp"},
+      "location": {"display_name": "Austin, TX"},
+      "created": "2026-12-10T11:00:00Z",
+      "salary_min": 0,
+      "salary_max": 0,
+      "salary_is_predicted": "0",
+      "description": "Zero salary edge case with Tableau.",
+      "redirect_url": "https://www.adzuna.com/details/fx-2"
+    },
+    {
+      "id": "fx-3",
+      "title": "Senior Data Analyst",
+      "company": {"display_name": "Pred Co"},
+      "location": {"display_name": "Austin, TX"},
+      "created": "2026-12-10T12:00:00Z",
+      "salary_min": 95000,
+      "salary_max": 115000,
+      "salary_is_predicted": "1",
+      "description": "Predicted salary $95,000-$115,000 per year.",
+      "redirect_url": "https://www.adzuna.com/details/fx-3"
+    },
+    {
+      "id": "fx-4",
+      "title": "Lead Data Analyst",
+      "created": "not-a-date",
+      "salary_min": 100000,
+      "salary_max": 120000,
+      "salary_is_predicted": "0",
+      "description": "Missing company and location, malformed date, base salary $100,000-$120,000 per year.",
+      "redirect_url": "https://www.adzuna.com/details/fx-4"
+    },
+    {
+      "id": "fx-5",
+      "title": "Data Analyst",
+      "company": {},
+      "location": null,
+      "created": "2026-12-09T08:00:00Z",
+      "salary_min": 50,
+      "salary_max": 60,
+      "salary_is_predicted": "0",
+      "description": "Pay is $50-$60 per hour. Detailed responsibilities: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "redirect_url": "https://www.adzuna.com/details/fx-5"
+    },
+    {
+      "id": "fx-6",
+      "title": "Analyste de Données / Data Analyst",
+      "company": {"display_name": "Montréal Labs"},
+      "location": {"display_name": "Austin, TX"},
+      "created": "2026-12-08T09:30:00Z",
+      "salary_min": 8000,
+      "salary_max": 9000,
+      "salary_is_predicted": "0",
+      "description": "Salaire $8,000-$9,000 per month with SQL.",
+      "redirect_url": "https://www.adzuna.com/details/fx-6"
+    },
+    {
+      "id": "fx-6",
+      "title": "Analyste de Données / Data Analyst",
+      "company": {"display_name": "Montréal Labs"},
+      "location": {"display_name": "Austin, TX"},
+      "created": "2026-12-08T09:30:00Z",
+      "salary_min": 8000,
+      "salary_max": 9000,
+      "salary_is_predicted": "0",
+      "description": "Duplicate posting id should be deduplicated cleanly.",
+      "redirect_url": "https://www.adzuna.com/details/fx-6"
+    }
+  ]
+}
