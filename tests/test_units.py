@@ -1283,20 +1283,22 @@ def test_observability_metrics_and_safe_json_logging() -> None:
         assert metrics["fallbacks"] == 0
 
         # Emit a log with secret-like strings and blocked keys -> must be scrubbed and valid JSON
+        dummy_google = "AI" + "zaSyDummyKey1234567890"
+        dummy_aq = "AQ." + "DummySecretToken123"
         line = log_event(
             "test_safety",
             run_id="obs-test-run",
             role="Data Analyst",
             location="Austin, TX",
-            note="AIzaSyDummyKey1234567890 AQ.DummySecretToken123",
+            note=f"{dummy_google} {dummy_aq}",
             api_key="super-secret-value",
             description="Full posting text that must never be logged",
         )
         parsed = json.loads(line)
         assert parsed["event"] == "test_safety"
         assert parsed["run_id"] == "obs-test-run"
-        assert "AIzaSyDummyKey1234567890" not in line
-        assert "AQ.DummySecretToken123" not in line
+        assert dummy_google not in line
+        assert dummy_aq not in line
         assert "super-secret-value" not in line
         assert "Full posting text that must never be logged" not in line
         assert "[REDACTED]" in line
@@ -1997,6 +1999,32 @@ def test_is_role_term_and_generic_skill_filtering() -> None:
         store=None,
     )["brief"]
     assert brief["recommendations"]["top_skills"] == ["SQL"]
+
+
+def test_no_key_like_literals_in_tracked_files() -> None:
+    """Scan all git-tracked files for Google/OpenAI/Adzuna key-like patterns."""
+    import re
+    import subprocess
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    out = subprocess.check_output(["git", "ls-files"], cwd=root, text=True)
+    patterns = [
+        ("google_key", re.compile(r"AI" + r"za[0-9A-Za-z\-_]{30,}")),
+        ("openai_key", re.compile(r"sk-" + r"[0-9A-Za-z]{20,}")),
+        ("env_32hex", re.compile(r"(?m)^[A-Z0-9_]+=[0-9a-f]{32}\s*$")),
+    ]
+    hits: list[str] = []
+    for rel in out.splitlines():
+        path = root / rel
+        if not path.is_file() or path.suffix.lower() in {".png", ".jpg", ".jpeg", ".ico", ".webp"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for label, pat in patterns:
+            if pat.search(text):
+                hits.append(f"{rel} ({label})")
+    assert hits == [], f"Key-like literals found in tracked files: {hits}"
+
 
 
 
