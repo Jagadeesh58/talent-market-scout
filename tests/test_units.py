@@ -2026,6 +2026,28 @@ def test_no_key_like_literals_in_tracked_files() -> None:
     assert hits == [], f"Key-like literals found in tracked files: {hits}"
 
 
+def test_obs_logs_go_to_stderr_not_stdout(capsys) -> None:
+    """Structured JSON logs are emitted to stderr so stdout remains clean."""
+    import json
+    import logging
+    from scout.obs import get_obs_logger, log_event
+
+    logger = logging.getLogger("scout.obs")
+    old_handlers = list(logger.handlers)
+    logger.handlers.clear()
+    try:
+        get_obs_logger()
+        log_event("stderr_check", run_id="r-stderr", note="ok")
+        captured = capsys.readouterr()
+        assert captured.out == ""
+        obj = json.loads(captured.err.strip())
+        assert obj["event"] == "stderr_check"
+    finally:
+        logger.handlers.clear()
+        for h in old_handlers:
+            logger.addHandler(h)
+
+
 
 
 

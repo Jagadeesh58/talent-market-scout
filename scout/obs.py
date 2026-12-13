@@ -37,10 +37,10 @@ def _sanitize_log_value(key: str, val: Any) -> Any:
 
 
 def get_obs_logger() -> logging.Logger:
-    """Return a stdout logger configured for raw JSON-lines output."""
+    """Return a stderr logger configured for raw JSON-lines output."""
     logger = logging.getLogger("scout.obs")
     if not logger.handlers:
-        handler = logging.StreamHandler(sys.stdout)
+        handler = logging.StreamHandler(sys.stderr)
         handler.setFormatter(logging.Formatter("%(message)s"))
         logger.addHandler(handler)
         logger.setLevel(logging.INFO)
@@ -49,7 +49,7 @@ def get_obs_logger() -> logging.Logger:
 
 
 def log_event(event: str, run_id: str, level: str = "INFO", **fields: Any) -> str:
-    """Emit one JSON-lines log record to stdout and return the serialized line."""
+    """Emit one JSON-lines log record to stderr and return the serialized line."""
     payload: dict[str, Any] = {
         "ts": datetime.now(timezone.utc).isoformat(),
         "level": level.upper(),
