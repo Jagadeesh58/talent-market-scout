@@ -45,11 +45,12 @@ def _slug(text: str) -> str:
 def _run_quality_cases() -> int:
     """Run all 8 quality-pass cases live into output/quality/<slug>/ and print summary table."""
     total_adzuna_calls = 0
+    role_skills: list[tuple[str, set[str]]] = []
     print(
         f"{'Request':<44} | {'Paused':<6} | {'Retries':<7} | {'Fetched':<7} | "
-        f"{'Unique':<6} | {'Rel':<4} | {'Pay':<4} | {'Outlook':<12} | {'Time':<6} | Warnings"
+        f"{'Unique':<6} | {'Rel':<4} | {'Pay':<4} | {'Outlook':<12} | {'Time':<6} | Top 5 Skills | Warnings"
     )
-    print("-" * 135)
+    print("-" * 165)
 
     for case in QUALITY_CASES:
         label = f"{case['role']}, {case['location']}"
@@ -70,6 +71,9 @@ def _run_quality_cases() -> int:
         counts = stats.get("counts", {})
         logs = rn.get("logs", [])
         warnings = [l for l in logs if any(w in l.lower() for w in ("warning", "failed", "guard", "fallback", "thin data"))]
+        top5 = [s.get("skill", "") for s in stats.get("skills", [])[:5] if s.get("skill")]
+        if top5:
+            role_skills.append((case["role"], set(top5)))
 
         # Estimate Adzuna calls from pages_used logs (capped per run by MAX_ADZUNA_CALLS_PER_RUN)
         case_calls = 0
@@ -85,8 +89,17 @@ def _run_quality_cases() -> int:
             f"{rn.get('postings_fetched', 0):<7} | {counts.get('unique', 0):<6} | "
             f"{counts.get('relevant', 0):<4} | {stats.get('salary', {}).get('disclosed_count', 0):<4} | "
             f"{brief.get('hiring_outlook', {}).get('label', ''):<12} | {secs:>4.1f}s | "
-            f"{'; '.join(warnings[:2]) if warnings else '-'}"
+            f"{', '.join(top5) if top5 else '-':<35} | {'; '.join(warnings[:2]) if warnings else '-'}"
         )
+
+    for i in range(len(role_skills)):
+        for j in range(i + 1, len(role_skills)):
+            r1, s1 = role_skills[i]
+            r2, s2 = role_skills[j]
+            if r1.lower() != r2.lower() and s1 and s2:
+                overlap = len(s1 & s2) / max(len(s1), len(s2))
+                if overlap > 0.60:
+                    print(f"WARNING: '{r1}' and '{r2}' share {round(overlap * 100)}% of their top 5 skills ({sorted(s1 & s2)}).")
 
     print(f"\nTotal Adzuna API calls across {len(QUALITY_CASES)} cases: {total_adzuna_calls}")
     return 0

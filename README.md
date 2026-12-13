@@ -74,6 +74,7 @@ Edit `.env` with your free keys from [Google AI Studio](https://aistudio.google.
 ```powershell
 .venv\Scripts\streamlit.exe run app.py
 ```
+- **Live vs. Demo mode**: When all required API keys (`GOOGLE_API_KEY`, `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`) are configured, the web UI defaults to **Live mode** (real Adzuna postings and Gemini analysis, labelled `LIVE`). If any key is missing, it defaults to **Demo mode** (`DEMO: synthetic data, not real jobs`) and disables live runs until keys are added. On the deployed app, **Live mode requires the access passcode (`APP_PASSCODE`)**; anyone without the passcode can still preview Demo mode.
 
 ### 2. CLI — Offline Demo Mode (no API keys required)
 Clear request:
