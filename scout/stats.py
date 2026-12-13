@@ -16,6 +16,7 @@ from scout.normalize import (
     canon_skill,
     convert,
     default_currency_for_country,
+    is_generic_or_role_skill,
     is_gig_or_crowd_work,
     normalize_posting_salary,
     title_relevant,
@@ -148,6 +149,7 @@ def compute_stats(
     extractions: list[dict[str, Any]],
     *,
     title_variants: list[str] | None = None,
+    role: str = "",
     target_currency: str = "USD",
     n_raw_fetched: int = 0,
     total_available: int = 0,
@@ -298,11 +300,16 @@ def compute_stats(
     empty_extraction_count = 0
     skill_posts_sample: list[dict[str, Any]] = []
 
+    effective_role = role
     for p in relevant_posts:
         pid = str(p.get("id", ""))
         ext = ext_by_id.get(pid, {})
         raw_skills = ext.get("skills", [])
-        canon_set = {canon_skill(s) for s in raw_skills if canon_skill(s)}
+        canon_set = {
+            canon_skill(s)
+            for s in raw_skills
+            if canon_skill(s) and not is_generic_or_role_skill(canon_skill(s), effective_role)
+        }
         src = str(ext.get("extraction_source", ""))
         if canon_set:
             posts_with_skills += 1

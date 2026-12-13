@@ -1959,6 +1959,47 @@ def test_directional_skill_recommendations_and_outlook_proxy() -> None:
     assert "Oracle (8/60)" in md
 
 
+def test_is_role_term_and_generic_skill_filtering() -> None:
+    """Role-name terms and generic soft/domain terms are excluded from counted skills and recommendations."""
+    from scout.nodes import write_brief
+    from scout.normalize import is_generic_or_role_skill, is_role_term
+    from scout.schemas import HiringRequest
+
+    assert is_role_term("Data Analytics", "Data Analyst") is True
+    assert is_role_term("Business Analysis", "Business Analyst") is True
+    assert is_role_term("SQL", "Data Analyst") is False
+    assert is_role_term("Data Visualization", "Data Analyst") is False
+    assert is_generic_or_role_skill("Communication", "Data Analyst") is True
+    assert is_generic_or_role_skill("Teamwork", "Data Analyst") is True
+    assert is_generic_or_role_skill("Full Stack", "Software Engineer") is True
+
+    posts = [
+        {"id": str(i), "title": "Data Analyst", "company": f"Co{i}", "created": "2026-12-10T00:00:00Z", "country": "us", "url": f"https://example.com/{i}"}
+        for i in range(10)
+    ]
+    exts = [
+        {"id": str(i), "relevant": True, "skills": ["Data Analytics", "Communication", "SQL"], "seniority": "mid"}
+        for i in range(10)
+    ]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"], role="Data Analyst")
+    skill_names = [s["skill"] for s in st["skills"]]
+    assert skill_names == ["SQL"]
+
+    brief = write_brief(
+        {
+            "use_mock_jobs": True,
+            "request": HiringRequest(role="Data Analyst", location="Austin", country="us").model_dump(),
+            "raw_request": {"role": "Data Analyst", "location": "Austin"},
+            "stats": st,
+            "postings": posts,
+            "n_raw_fetched": 10,
+        },
+        store=None,
+    )["brief"]
+    assert brief["recommendations"]["top_skills"] == ["SQL"]
+
+
+
 
 
 

@@ -928,6 +928,7 @@ def stats_node(state: AgentState) -> dict:
         state.get("postings", []),
         state.get("batch_results", []),
         title_variants=variants,
+        role=str(req.get("role", "")).strip(),
         target_currency=target_currency,
         n_raw_fetched=state.get("n_raw_fetched", 0),
         total_available=state.get("total_available", 0),

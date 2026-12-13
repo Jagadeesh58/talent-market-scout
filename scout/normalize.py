@@ -947,6 +947,39 @@ def canon_skill(skill: str) -> str:
     return ALIASES.get(cleaned.lower(), cleaned)
 
 
+GENERIC_SKILL_TERMS: frozenset[str] = frozenset({
+    "communication",
+    "teamwork",
+    "problem solving",
+    "analytics",
+    "analysis",
+    "management",
+    "leadership",
+    "full stack",
+    "backend",
+    "frontend",
+})
+
+
+def is_role_term(skill: str, role: str) -> bool:
+    """Return True if every 5-letter token stem in `skill` appears in `role`'s token stems."""
+    skill_stems = [t[:5] for t in _WORD_RE.findall(str(skill or "").lower())]
+    role_stems = {t[:5] for t in _WORD_RE.findall(str(role or "").lower())}
+    if not skill_stems or not role_stems:
+        return False
+    return all(stem in role_stems for stem in skill_stems)
+
+
+def is_generic_or_role_skill(skill: str, role: str = "") -> bool:
+    """Return True if `skill` is a generic soft/domain term or restates the target role."""
+    norm = _WS_RE.sub(" ", str(skill or "").lower().replace("-", " ")).strip()
+    if not norm:
+        return True
+    if norm in GENERIC_SKILL_TERMS:
+        return True
+    return bool(role and is_role_term(norm, role))
+
+
 def scan_skills(text: str) -> list[str]:
     """Deterministic keyword fallback extracting canonical skills from text."""
     if not text:
