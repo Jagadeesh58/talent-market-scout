@@ -1,7 +1,7 @@
 [
   {
     "round": 1,
-    "question": "What type of engineer are you looking to hire? (e.g., Software Engineer, Civil Engineer, Mechanical Engineer)",
+    "question": "What specific type of engineer are you looking to hire? (e.g., Software Engineer, Civil Engineer, Mechanical Engineer)",
     "answer": "Software engineer"
   }
 ]
