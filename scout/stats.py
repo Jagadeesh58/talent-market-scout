@@ -196,7 +196,13 @@ def compute_stats(
     share_30d = round(within_30d / n_rel, 3) if n_rel else 0.0
 
     # Employers & Titles
-    emp_counter = Counter(str(p.get("company", "")).strip() for p in relevant_posts if str(p.get("company", "")).strip())
+    emp_counter: Counter[str] = Counter()
+    employer_posting_ids: dict[str, list[str]] = {}
+    for p in relevant_posts:
+        comp_name = str(p.get("company", "")).strip()
+        if comp_name:
+            emp_counter[comp_name] += 1
+            employer_posting_ids.setdefault(comp_name, []).append(str(p.get("id", "")))
     top_employers = [
         {"name": name, "count": cnt, "share": round(cnt / n_rel, 3) if n_rel else 0.0}
         for name, cnt in emp_counter.most_common(5)
@@ -278,6 +284,8 @@ def compute_stats(
     salary_pairs.sort(key=lambda item: item[0])
     converted_vals = [v for v, _, _ in salary_pairs]
     verified_vals = [v for v, _, a in salary_pairs if not a]
+    verified_salary_ids = [str(p.get("id", "")) for _, p, a in salary_pairs if not a]
+    assumed_salary_ids = [str(p.get("id", "")) for _, p, a in salary_pairs if a]
     salary_posts = [p for _, p, _ in salary_pairs]
     disclosed_count = len(converted_vals)
     verified_count = len(verified_vals)
@@ -621,6 +629,15 @@ def compute_stats(
         "skills": top_skills,
         "posts_with_skills": posts_with_skills,
         "skill_coverage": skill_coverage,
+        "traceability": {
+            "relevant_posting_ids": [str(p.get("id", "")) for p in relevant_posts],
+            "salary_posting_ids": {
+                "verified": verified_salary_ids,
+                "assumed_annual": assumed_salary_ids,
+            },
+            "skills": {sk: list(ids) for sk, ids in skill_posting_ids.items()},
+            "employers": {name: list(ids) for name, ids in employer_posting_ids.items()},
+        },
         "work_mode_shares": work_mode_shares,
         "seniority_shares": seniority_shares,
         "facts": facts,

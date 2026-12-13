@@ -2138,6 +2138,38 @@ def test_make_samples_quality_gate_and_retries(tmp_path) -> None:
     assert json.loads((samples_root / "ambiguous" / "brief.json").read_text(encoding="utf-8"))["quality_flags"] == []
 
 
+def test_traceability_block_and_trace_cli(tmp_path, capsys) -> None:
+    """stats['traceability'] maps every count to posting IDs and scout.trace CLI prints them."""
+    import json
+    from scout.trace import main as trace_main
+
+    posts = [
+        {"id": "p1", "title": "Data Analyst", "company": "Acme", "created": "2026-12-10T00:00:00Z", "country": "us", "salary_min": 90000, "salary_max": 110000, "salary_period": "year"},
+        {"id": "p2", "title": "Data Analyst", "company": "Beta", "created": "2026-12-10T00:00:00Z", "country": "us", "salary_min": 85000, "salary_max": 95000},
+    ]
+    exts = [
+        {"id": "p1", "relevant": True, "skills": ["SQL", "Python"]},
+        {"id": "p2", "relevant": True, "skills": ["SQL"]},
+    ]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"], role="Data Analyst")
+    tr = st["traceability"]
+    assert tr["relevant_posting_ids"] == ["p1", "p2"]
+    assert tr["salary_posting_ids"] == {"verified": ["p1"], "assumed_annual": ["p2"]}
+    assert tr["skills"]["SQL"] == ["p1", "p2"]
+    assert tr["skills"]["Python"] == ["p1"]
+    assert tr["employers"]["Acme"] == ["p1"]
+
+    stats_file = tmp_path / "stats.json"
+    stats_file.write_text(json.dumps(st), encoding="utf-8")
+    assert trace_main([str(stats_file), "--skill", "SQL"]) == 0
+    assert "['p1', 'p2']" in capsys.readouterr().out
+    assert trace_main([str(stats_file), "--employer", "Acme"]) == 0
+    assert "['p1']" in capsys.readouterr().out
+    assert trace_main([str(stats_file), "--salary"]) == 0
+    out = capsys.readouterr().out
+    assert "verified=1" in out and "assumed_annual=1" in out
+
+
 
 
 

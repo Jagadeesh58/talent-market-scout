@@ -78,4 +78,36 @@ def check_brief_invariants(final_state: dict[str, Any]) -> list[str]:
     if disclosed < 5 and model.recommendations.salary_band is not None:
         failures.append("10. salary_band present despite fewer than 5 pay disclosures.")
 
+    # 11. Traceability IDs match counts and exist in postings
+    trace = stats.get("traceability", {})
+    rel_ids = trace.get("relevant_posting_ids", [])
+    sal_trace = trace.get("salary_posting_ids", {})
+    ver_ids = sal_trace.get("verified", [])
+    ass_ids = sal_trace.get("assumed_annual", [])
+    trace_skills = trace.get("skills", {})
+    trace_emps = trace.get("employers", {})
+    if len(rel_ids) != relevant:
+        failures.append("11. traceability.relevant_posting_ids length does not match relevant count.")
+    sal_stats = stats.get("salary", {})
+    if (
+        len(ver_ids) != int(sal_stats.get("verified_count", 0))
+        or len(ass_ids) != int(sal_stats.get("assumed_annual_count", 0))
+        or (len(ver_ids) + len(ass_ids)) != disclosed
+    ):
+        failures.append("11. traceability.salary_posting_ids counts do not match salary stats.")
+    for sk in stats.get("skills", []):
+        if len(trace_skills.get(sk.get("skill", ""), [])) != int(sk.get("count", 0)):
+            failures.append(f"11. traceability.skills count mismatch for '{sk.get('skill', '')}'.")
+            break
+    run_postings = final_state.get("postings", [])
+    if run_postings:
+        known_ids = {str(p.get("id", "")) for p in run_postings if str(p.get("id", ""))}
+        all_trace_ids = set(rel_ids) | set(ver_ids) | set(ass_ids)
+        for ids in trace_skills.values():
+            all_trace_ids.update(ids)
+        for ids in trace_emps.values():
+            all_trace_ids.update(ids)
+        if not all_trace_ids <= known_ids:
+            failures.append("11. traceability contains posting IDs absent from run postings.")
+
     return failures
