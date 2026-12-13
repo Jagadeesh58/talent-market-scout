@@ -2,6 +2,7 @@
 
 import json
 import re
+from datetime import datetime, timezone
 from typing import Any, TypedDict
 
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
@@ -672,6 +673,8 @@ def stats_node(state: AgentState) -> dict:
     target_currency = str(req.get("currency", "")).strip().upper() or default_currency_for_country(country)
     variants = state.get("search_plan", {}).get("title_variants") or [req.get("role", "")]
 
+    data_source = "demo" if state.get("use_mock_jobs", False) else "live"
+    fetched_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     computed = compute_stats(
         state.get("postings", []),
         state.get("batch_results", []),
@@ -679,6 +682,8 @@ def stats_node(state: AgentState) -> dict:
         target_currency=target_currency,
         n_raw_fetched=state.get("n_raw_fetched", 0),
         total_available=state.get("total_available", 0),
+        data_source=data_source,
+        fetched_at=fetched_at,
     )
     rel_count = computed["counts"]["relevant"]
     notes = [
@@ -900,6 +905,8 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
             logs=notes_log,
         ),
         evidence=evidence_models,
+        data_source="demo" if state.get("use_mock_jobs", False) else "live",
+        fetched_at=str(stats.get("fetched_at") or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")),
     )
     brief_dict = brief_model.model_dump()
     md = render_markdown(brief_model)

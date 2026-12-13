@@ -35,8 +35,17 @@ def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
     location = data.get("location", "") or data.get("country", "").upper()
     country = str(data.get("country", "")).upper()
 
+    data_source = str(data.get("data_source", "live"))
+    fetched_at = str(data.get("fetched_at", "")).strip()
+    source_banner = (
+        "**DEMO: synthetic data, not real jobs**"
+        if data_source == "demo"
+        else f"**LIVE: Adzuna job postings, fetched {fetched_at or 'UTC'}**"
+    )
+
     lines: list[str] = [
         f"# Talent Market Brief: {role} — {location} ({country})",
+        source_banner,
         "",
         "## Summary",
         data.get("summary", ""),

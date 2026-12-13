@@ -209,3 +209,5 @@ class MarketBrief(BaseModel):
     hiring_outlook: HiringOutlook
     run_notes: RunNotes
     evidence: dict[str, list[PostingRef]] = Field(default_factory=dict)
+    data_source: Literal["live", "demo"] = "live"
+    fetched_at: str = ""

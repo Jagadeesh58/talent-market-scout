@@ -89,3 +89,21 @@ def safe_link(url: str) -> str:
 def format_money(val: float | int | None) -> str:
     """Format currency amounts cleanly by reusing scout.render._fmt_money."""
     return _fmt_money(val)
+
+
+def is_local_run() -> bool:
+    """Return True when running locally rather than on Streamlit Community Cloud."""
+    return not os.path.exists("/mount/src") and not os.getenv("IS_STREAMLIT_CLOUD")
+
+
+def plain_outlook_summary(label: str, reason: str) -> str:
+    """Convert a technical outlook label and score string into a plain-language sentence."""
+    summaries = {
+        "Favourable": "Healthy candidate supply relative to open demand — roles should fill smoothly.",
+        "Competitive": "Moderate competition for talent — expect a standard recruiting timeline.",
+        "Hard to fill": "Strong competition and specialized requirements — plan for longer sourcing times.",
+    }
+    base = summaries.get(label, summaries["Competitive"])
+    if "low evidence" in reason.lower():
+        return f"{base} Note: based on a smaller sample, so treat this as directional."
+    return base

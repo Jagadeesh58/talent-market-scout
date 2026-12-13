@@ -29,8 +29,10 @@ from scout.runner import advance, initial_state, new_config  # noqa: E402
 from scout.ui_helpers import (  # noqa: E402
     NODE_LABELS,
     format_money,
+    is_local_run,
     missing_live_keys,
     pause_kind,
+    plain_outlook_summary,
     plan_edits_from_form,
     safe_link,
     skills_chart_frame,
@@ -60,6 +62,20 @@ def _init_session() -> None:
     ss.setdefault("result", None)
     ss.setdefault("error", "")
     ss.setdefault("pending_payload", None)
+    ss.setdefault("clarify_used", False)
+    ss.setdefault("plan_used", False)
+
+
+def _reset_session() -> None:
+    """Reset per-run session state back to the initial request form."""
+    ss = st.session_state
+    ss.phase = "form"
+    ss.thread_id = None
+    ss.pause = None
+    ss.result = None
+    ss.error = ""
+    ss.clarify_used = False
+    ss.plan_used = False
 
 
 def _run_step(payload: Any) -> None:
@@ -68,45 +84,55 @@ def _run_step(payload: Any) -> None:
     graph, _ = get_runtime()
     cfg = new_config(ss.thread_id)
     try:
-        with st.status("Agent is working...", expanded=True) as status:
+        with st.status("Building your market brief...", expanded=True) as status:
             pause = advance(
                 graph,
                 payload,
                 cfg,
                 on_node=lambda n: st.write(f"✓ {NODE_LABELS.get(n, n)}"),
             )
-            status.update(label="Step complete", state="complete")
+            status.update(label="Done", state="complete")
     except Exception:
         ss.phase = "error"
-        ss.error = "Something went wrong while running the agent. Please try again or switch to Demo mode."
+        ss.error = "Something went wrong while building the brief. Please try again or switch to sample data mode."
         return
 
     ss.error = ""
     ss.pause = pause
     kind = pause_kind(pause)
     if kind == "clarify":
+        ss.clarify_used = True
         ss.phase = "clarify"
     elif kind == "approve_plan":
+        ss.plan_used = True
         ss.phase = "plan"
     else:
         ss.phase = "done"
         ss.result = graph.get_state(cfg).values
 
 
-def _render_stepper(phase: str) -> None:
-    """Display a clean 4-step workflow indicator for the current phase."""
+def _render_stepper(phase: str, clarify_used: bool = False, plan_used: bool = False) -> None:
+    """Display a larger 4-step workflow bar with ticks for completed steps and skipped for Clarify."""
+    order = {"form": 0, "clarify": 1, "plan": 2, "done": 3, "error": 0}
+    cur_idx = order.get(phase, 0)
     steps = [
-        ("form", "1. Request"),
-        ("clarify", "2. Clarify"),
-        ("plan", "3. Search Plan"),
-        ("done", "4. Market Brief"),
+        ("form", 0, "1. Request"),
+        ("clarify", 1, "2. Clarify"),
+        ("plan", 2, "3. Search Plan"),
+        ("done", 3, "4. Market Brief"),
     ]
     cols = st.columns(len(steps))
-    for col, (key, label) in zip(cols, steps):
+    for col, (key, idx, label) in zip(cols, steps):
         if phase == key:
-            col.markdown(f"**● {label}**")
+            col.markdown(f"#### ● {label}")
+        elif key == "clarify" and cur_idx > 1 and not clarify_used:
+            col.markdown("#### — 2. Clarify *(skipped)*")
+        elif key == "plan" and cur_idx > 2 and not plan_used:
+            col.markdown("#### — 3. Search Plan *(skipped)*")
+        elif cur_idx > idx or (phase == "done" and key == "done"):
+            col.markdown(f"#### ✓ {label}")
         else:
-            col.caption(f"○ {label}")
+            col.markdown(f"#### ○ {label}")
 
 
 def main() -> None:
@@ -121,38 +147,42 @@ def main() -> None:
         _run_step(payload)
 
     st.title("Talent Market Scout")
-    st.caption("Evidence-backed hiring market intelligence — every metric computed in Python from Adzuna listings")
-    _render_stepper(ss.phase)
+    st.caption("Hiring market briefs built from live job postings")
+    _render_stepper(ss.phase, clarify_used=bool(ss.clarify_used), plan_used=bool(ss.plan_used))
     st.divider()
 
     with st.sidebar:
-        st.header("Workspace")
-        user_id_raw = st.text_input("User ID", value="default", key="user_id", help="Used to remember your preferred currency across runs.")
+        st.header("Settings")
+        user_id_raw = st.text_input("Your name or ID", value="default", key="user_id", help="Remembers your preferred currency between visits.")
         clean_uid = sanitize_user_id(user_id_raw)
-        demo_mode = st.checkbox("Demo mode (no API keys needed)", value=True, key="demo_toggle")
-        approve_plan = st.checkbox("Let me approve the search plan", value=False, key="approve_plan_toggle")
-
         missing_keys = missing_live_keys()
+        demo_mode = st.checkbox("Use demo data (synthetic postings)", value=bool(missing_keys), key="demo_toggle")
+        approve_plan = st.checkbox("Review search plan before fetching", value=False, key="approve_plan_toggle")
+
         expected_passcode = os.getenv("APP_PASSCODE", "").strip()
         live_blocked = False
         given_passcode = ""
 
-        if not demo_mode:
-            if missing_keys:
-                st.error(f"Live mode disabled. Missing keys: {', '.join(missing_keys)}")
+        if demo_mode:
+            st.warning("DEMO DATA: synthetic postings, not real Adzuna jobs.")
+
+        if missing_keys:
+            st.error(f"Live mode disabled. Missing keys: {', '.join(missing_keys)}")
+            if not demo_mode:
                 live_blocked = True
-            elif expected_passcode:
-                given_passcode = st.text_input("Live mode passcode", type="password", key="passcode")
-            else:
-                st.warning("Live mode is open to everyone (APP_PASSCODE is not set).")
+        elif not demo_mode:
+            if expected_passcode:
+                given_passcode = st.text_input("Access passcode", type="password", key="passcode")
+            elif is_local_run():
+                st.warning("Live search has no passcode set on this local session.")
 
         st.divider()
-        st.subheader("Memory")
+        st.subheader("Saved preferences")
         saved_prefs = load_prefs(store, clean_uid)
         if saved_prefs:
-            st.info(f"Saved for `{clean_uid}`: currency = `{saved_prefs.get('currency', '')}`")
+            st.info(f"Preferred currency for `{clean_uid}`: `{saved_prefs.get('currency', '')}`")
         else:
-            st.caption(f"No saved preferences yet for `{clean_uid}`.")
+            st.caption(f"No saved currency yet for `{clean_uid}`.")
 
         st.divider()
         st.caption("Job data source: The Adzuna API (https://www.adzuna.com)")
@@ -160,28 +190,24 @@ def main() -> None:
     if ss.phase == "error":
         st.error(ss.error or "An unexpected error occurred.")
         if st.button("New request", key="new_request_button"):
-            ss.phase = "form"
-            ss.thread_id = None
-            ss.pause = None
-            ss.result = None
-            ss.error = ""
+            _reset_session()
             st.rerun()
         return
 
     if ss.phase == "form":
         with st.container(border=True):
-            st.subheader("New Hiring Request")
-            st.caption("Enter a target role and location. Ambiguous requests pause for clarification before any API call.")
+            st.subheader("What role are you hiring for?")
+            st.caption("Enter a role and location. If anything is unclear, we'll ask 1–2 quick questions first.")
             col1, col2 = st.columns(2)
             with col1:
                 role = st.text_input("Role *", placeholder="e.g. Data Analyst", key="role")
                 seniority = st.selectbox("Seniority (optional)", list(VALID_SENIORITIES), key="seniority")
-                currency = st.text_input("Currency (optional, 3-letter ISO)", placeholder="e.g. USD, INR", key="currency")
+                currency = st.text_input("Currency (optional)", placeholder="e.g. USD, INR", key="currency")
             with col2:
                 location = st.text_input("Location *", placeholder="e.g. Bangalore or Texas", key="location")
                 work_mode = st.selectbox("Work mode", list(VALID_WORK_MODES), key="work_mode")
 
-            if st.button("Run", type="primary", key="start_button", disabled=live_blocked):
+            if st.button("Build Market Brief", type="primary", key="start_button", disabled=live_blocked):
                 cleaned, errors = validate_request(role, location, currency, work_mode, seniority)
                 if errors:
                     for err in errors:
@@ -247,6 +273,13 @@ def main() -> None:
         stats = ss.result.get("stats", {})
         brief_md = ss.result.get("brief_markdown", "")
         counts = stats.get("counts", {})
+        is_demo_run = (brief.get("data_source") == "demo") or bool(ss.result.get("use_mock_jobs"))
+        fetched_at = str(brief.get("fetched_at") or stats.get("fetched_at") or "").strip()
+
+        if is_demo_run:
+            st.warning("DEMO: synthetic data, not real jobs")
+        else:
+            st.success(f"LIVE: Adzuna job postings, fetched {fetched_at or 'UTC'}")
 
         if ss.result.get("api_failed") or counts.get("relevant", 0) == 0:
             st.warning("No usable postings were gathered (or the jobs API was unavailable). Showing an honest empty-data brief.")
@@ -256,11 +289,7 @@ def main() -> None:
             st.subheader(f"{brief.get('role', 'Target Role')} — {brief.get('location', '')} ({str(brief.get('country', '')).upper()})")
         with header_r:
             if st.button("New request", key="new_request_button", use_container_width=True):
-                ss.phase = "form"
-                ss.thread_id = None
-                ss.pause = None
-                ss.result = None
-                ss.error = ""
+                _reset_session()
                 st.rerun()
 
         m1, m2, m3 = st.columns(3)
@@ -268,10 +297,12 @@ def main() -> None:
         m2.metric("Relevant Analysed", f"{counts.get('relevant', 0):,}", border=True)
         outlook = brief.get("hiring_outlook", {})
         m3.metric("Hiring Outlook", outlook.get("label", "Competitive"), border=True)
-        st.caption(outlook.get("reason", ""))
+        st.write(plain_outlook_summary(outlook.get("label", "Competitive"), outlook.get("reason", "")))
+        with st.expander("How we calculated this"):
+            st.caption(outlook.get("reason", ""))
 
         tab_overview, tab_evidence, tab_notes = st.tabs(
-            ["Overview & Recommendations", "Sample Evidence", "Run Notes & Export"]
+            ["Overview & Recommendations", "Evidence Links", "Run Notes & Export"]
         )
 
         with tab_overview:
@@ -319,12 +350,26 @@ def main() -> None:
 
             with chart_col:
                 chart_data = skills_chart_frame(stats)
+                n_rel = int(counts.get("relevant", 0))
+                chart_title = (
+                    f"{'DEMO DATA — ' if is_demo_run else ''}"
+                    f"Most-requested skills (across {n_rel} analysed postings)"
+                )
                 with st.container(border=True):
-                    st.markdown("#### Top Skills in Sample")
+                    st.markdown(f"#### {chart_title}")
                     if chart_data["Skill"]:
                         st.bar_chart(chart_data, x="Skill", y="Postings")
+                        top_sk_items = stats.get("skills", [])[:5]
+                        if top_sk_items and n_rel > 0:
+                            st.write(
+                                ", ".join(
+                                    f"**{s['skill']}**: {s['count']} ({round((s['count'] / n_rel) * 100)}%)"
+                                    for s in top_sk_items
+                                )
+                            )
                     else:
                         st.caption("No recurring technical skills extracted.")
+                    st.caption("Skills are counted once per posting from short Adzuna snippets, so counts are conservative.")
 
         with tab_evidence:
             st.caption("Each insight links only to postings that directly support that specific finding.")

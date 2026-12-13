@@ -147,6 +147,8 @@ def compute_stats(
     target_currency: str = "USD",
     n_raw_fetched: int = 0,
     total_available: int = 0,
+    data_source: Literal["live", "demo"] = "live",
+    fetched_at: str = "",
 ) -> dict[str, Any]:
     """Compute all market statistics, facts, evidence, and hiring outlook in pure Python."""
     variants = title_variants or []
@@ -492,4 +494,6 @@ def compute_stats(
         "facts": facts,
         "evidence": evidence,
         "outlook": outlook,
+        "data_source": data_source,
+        "fetched_at": fetched_at,
     }
