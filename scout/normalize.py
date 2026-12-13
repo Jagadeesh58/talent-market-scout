@@ -527,9 +527,27 @@ _SALARY_DESC_RE = re.compile(
 
 _NON_BASE_RE = re.compile(
     r"\b(?:travel\s+stipend|weekly\s+stipend|monthly\s+stipend|stipend|"
-    r"housing\s+allowance|meal\s+allowance|relocation\s+allowance|"
-    r"per[\s-]diem|reimbursement|joining\s+bonus|sign[\s-]on\s+bonus|signing\s+bonus)\b",
+    r"housing\s+allowance|travel\s+allowance|meal\s+allowance|relocation\s+allowance|"
+    r"housing\s+benefits?|per[\s-]diem|reimbursements?|"
+    r"joining\s+bonus|sign[\s-]on\s+bonus|signing\s+bonus|performance\s+bonus|discretionary\s+bonus|bonus)\b",
     re.IGNORECASE,
+)
+
+_BASE_COMP_RE = re.compile(
+    r"\b(?:base\s+salary|base\s+pay|base\s+compensation|annual\s+base(?:\s+(?:salary|pay|compensation))?|"
+    r"annual\s+salary|hourly\s+(?:base\s+)?(?:pay|rate|wage)|guaranteed\s+(?:regular\s+)?wages?|"
+    r"regular\s+wages?|salary\s+is|pay\s+is|compensation\s+is)\b",
+    re.IGNORECASE,
+)
+
+_CLAUSE_SPLIT_RE = re.compile(
+    r"[.!?\n;]+|,\s*(?=(?:plus|with\s+an?\s+additional|and\s+(?:a|an)\s+(?:separate|additional))\b)|\bplus\b",
+    re.IGNORECASE,
+)
+
+_MONEY_SPAN_RE = re.compile(
+    r"(?:[$£€₹]\s*)?(\d[\d,]*(?:\.\d+)?)\s*([kK]?)"
+    r"(?:\s*(?:[-–—]|to)\s*(?:[$£€₹]\s*)?(\d[\d,]*(?:\.\d+)?)\s*([kK]?))?"
 )
 
 _PART_TIME_RE = re.compile(
@@ -561,12 +579,113 @@ def _validate_amount(val: Any) -> float | None:
 
 
 def is_non_base_compensation(title: str, description: str) -> str | None:
-    """Return an exclusion reason if the posting describes a stipend, allowance, per-diem, or bonus."""
-    combined = f"{title} {description}"
-    match = _NON_BASE_RE.search(combined)
-    if match:
-        return f"non-base compensation ({match.group(0).strip().lower()})"
-    return None
+    """Return an exclusion reason if text describes only non-base compensation with no base-pay cue."""
+    combined = clean_text(f"{title}. {description}")
+    has_non_base = _NON_BASE_RE.search(combined)
+    if not has_non_base:
+        return None
+    if _BASE_COMP_RE.search(combined):
+        return None
+    return f"non-base compensation ({has_non_base.group(0).strip().lower()})"
+
+
+def classify_compensation_components(
+    title: str,
+    description: str,
+    salary_min: Any = None,
+    salary_max: Any = None,
+) -> dict[str, Any]:
+    """Classify base vs. non-base compensation components and link API salary fields safely.
+
+    Returns {"status": "base" | "non_base_only" | "ambiguous", "reason": str | None, "evidence": str}.
+    """
+    cleaned = clean_text(f"{title}. {description}")
+    s_min = _validate_amount(salary_min)
+    s_max = _validate_amount(salary_max)
+    structured_vals = [v for v in (s_min, s_max) if v is not None]
+
+    base_mentions: list[tuple[list[float], str]] = []
+    non_base_mentions: list[tuple[list[float], str]] = []
+    neutral_mentions: list[tuple[list[float], str]] = []
+    has_any_base_cue = False
+    has_any_non_base_cue = False
+
+    for clause in _CLAUSE_SPLIT_RE.split(cleaned):
+        c = clause.strip()
+        if not c:
+            continue
+        has_base = bool(_BASE_COMP_RE.search(c))
+        has_non_base = bool(_NON_BASE_RE.search(c))
+        if has_base:
+            has_any_base_cue = True
+        if has_non_base:
+            has_any_non_base_cue = True
+
+        for m in _MONEY_SPAN_RE.finditer(c):
+            v1 = _parse_desc_number(m.group(1), m.group(2))
+            v2 = _parse_desc_number(m.group(3), m.group(4)) if m.group(3) else None
+            vals = [v for v in (v1, v2) if v is not None]
+            if not vals:
+                continue
+            snippet = c[:120]
+            if has_base and has_non_base:
+                # Conflicting cues inside the same clause -> treat as ambiguous
+                non_base_mentions.append((vals, snippet))
+                base_mentions.append((vals, snippet))
+            elif has_non_base:
+                non_base_mentions.append((vals, snippet))
+            elif has_base:
+                base_mentions.append((vals, snippet))
+            else:
+                neutral_mentions.append((vals, snippet))
+
+    def _matches_api(vals: list[float]) -> bool:
+        if not structured_vals:
+            return False
+        return any(abs(dv - sv) / max(sv, 1e-9) <= 0.15 for dv in vals for sv in structured_vals)
+
+    if structured_vals:
+        matched_base = [snip for vals, snip in base_mentions if _matches_api(vals)]
+        matched_non_base = [snip for vals, snip in non_base_mentions if _matches_api(vals)]
+        matched_neutral = [snip for vals, snip in neutral_mentions if _matches_api(vals)]
+
+        # Rule 1 & 4: Explicit base (or clean neutral) matches API salary and does not collide with non-base
+        if matched_base and not matched_non_base:
+            return {"status": "base", "reason": None, "evidence": matched_base[0]}
+        if matched_base and matched_non_base:
+            return {
+                "status": "ambiguous",
+                "reason": "ambiguous_compensation",
+                "evidence": "API salary matches both base and non-base components",
+            }
+        if matched_non_base and not matched_base:
+            return {
+                "status": "non_base_only",
+                "reason": "non_base_compensation",
+                "evidence": matched_non_base[0],
+            }
+        if matched_neutral and not matched_non_base:
+            return {"status": "base", "reason": None, "evidence": matched_neutral[0]}
+
+        # No monetary match in description, but non-base cues appear without explicit base cue -> ambiguous/non-base
+        if has_any_non_base_cue and not has_any_base_cue:
+            if not base_mentions and not neutral_mentions:
+                return {
+                    "status": "ambiguous",
+                    "reason": "ambiguous_compensation",
+                    "evidence": "non-base compensation wording without identifiable base salary",
+                }
+        return {"status": "base", "reason": None, "evidence": ""}
+
+    if non_base_mentions and not base_mentions:
+        return {"status": "non_base_only", "reason": "non_base_compensation", "evidence": non_base_mentions[0][1]}
+    if has_any_non_base_cue and not has_any_base_cue:
+        return {
+            "status": "ambiguous",
+            "reason": "ambiguous_compensation",
+            "evidence": "non-base compensation wording without identifiable base salary",
+        }
+    return {"status": "base", "reason": None, "evidence": ""}
 
 
 def is_part_time_or_fixed_term(title: str, description: str, employment_type: str = "") -> str | None:
@@ -633,15 +752,16 @@ def extract_period_from_description(
         else:
             linked_matches.append((norm_p, snippet))
 
+    if structured_vals:
+        linked_periods = {p for p, _ in linked_matches}
+        if len(linked_periods) == 1:
+            return (linked_matches[0][0], "ok", linked_matches[0][1])
+        if len(linked_periods) > 1 or len(periods_seen) > 1:
+            return ("unknown", "ambiguous", "conflicting salary periods in description")
+        return ("unknown", "unknown", "description salary amount does not match salary_min/salary_max")
+
     if len(periods_seen) > 1:
         return ("unknown", "ambiguous", "conflicting salary periods in description")
-
-    if structured_vals:
-        if len(linked_matches) == 1:
-            return (linked_matches[0][0], "ok", linked_matches[0][1])
-        if len({p for p, _ in linked_matches}) == 1 and linked_matches:
-            return (linked_matches[0][0], "ok", linked_matches[0][1])
-        return ("unknown", "unknown", "description salary amount does not match salary_min/salary_max")
 
     if all_matches:
         return (all_matches[0][0], "ok", all_matches[0][1])
@@ -711,9 +831,11 @@ def normalize_posting_salary(posting: dict[str, Any]) -> dict[str, Any]:
 
     title = str(posting.get("title", ""))
     desc = str(posting.get("description", ""))
-    non_base = is_non_base_compensation(title, desc)
-    if non_base:
-        return {"eligible": False, "annual_amount": None, "period": "unknown", "period_source": "none", "exclusion_reason": "stipend", "evidence": non_base}
+    comp = classify_compensation_components(title, desc, raw_min, raw_max)
+    if comp["status"] == "non_base_only":
+        return {"eligible": False, "annual_amount": None, "period": "unknown", "period_source": "none", "exclusion_reason": "non_base_compensation", "evidence": comp["evidence"]}
+    if comp["status"] == "ambiguous":
+        return {"eligible": False, "annual_amount": None, "period": "unknown", "period_source": "none", "exclusion_reason": "ambiguous_compensation", "evidence": comp["evidence"]}
 
     period_info = detect_salary_period(posting)
     if period_info["status"] == "ambiguous":

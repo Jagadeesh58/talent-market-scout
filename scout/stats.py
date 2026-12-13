@@ -199,10 +199,12 @@ def compute_stats(
 
     # Salary normalization (exclude predicted, non-base, unknown/ambiguous periods; annualize; convert; drop outliers)
     raw_with_salary = 0
+    missing_salary = 0
     predicted_excluded = 0
     unknown_period_excluded = 0
     ambiguous_period_excluded = 0
     stipend_excluded = 0
+    ambiguous_compensation_excluded = 0
     part_time_hourly_excluded = 0
     implausible_dropped = 0
     hourly_converted = 0
@@ -216,6 +218,7 @@ def compute_stats(
         s_min = p.get("salary_min")
         s_max = p.get("salary_max")
         if s_min is None and s_max is None:
+            missing_salary += 1
             continue
         raw_with_salary += 1
         norm = normalize_posting_salary(p)
@@ -223,8 +226,10 @@ def compute_stats(
         if not norm["eligible"]:
             if reason == "predicted":
                 predicted_excluded += 1
-            elif reason == "stipend":
+            elif reason in ("stipend", "non_base_compensation"):
                 stipend_excluded += 1
+            elif reason == "ambiguous_compensation":
+                ambiguous_compensation_excluded += 1
             elif reason == "part_time_hourly":
                 part_time_hourly_excluded += 1
             elif reason == "ambiguous_period":
@@ -531,12 +536,15 @@ def compute_stats(
             "min_val": min_sal,
             "max_val": max_sal,
             "raw_with_salary": raw_with_salary,
+            "missing_salary": missing_salary,
             "disclosed_count": disclosed_count,
             "disclosure_rate": disclosure_rate,
             "predicted_excluded": predicted_excluded,
             "unknown_period_excluded": unknown_period_excluded,
             "ambiguous_period_excluded": ambiguous_period_excluded,
             "stipend_excluded": stipend_excluded,
+            "non_base_only_excluded": stipend_excluded,
+            "ambiguous_compensation_excluded": ambiguous_compensation_excluded,
             "part_time_hourly_excluded": part_time_hourly_excluded,
             "implausible_dropped": implausible_dropped,
             "outliers_dropped": outliers_dropped,

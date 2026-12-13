@@ -1416,6 +1416,126 @@ def test_demo_mode_never_leaks_into_live_run_in_same_process(monkeypatch: pytest
     assert len(calls) == 1
 
 
+def test_base_salary_vs_non_base_component_classification_all_scenarios() -> None:
+    """Tests A-J: component-level base vs. bonus/stipend classification and stats diagnostics."""
+    from scout.normalize import normalize_posting_salary
+
+    # Test A: Base salary + signing bonus -> eligible, 110,000
+    res_a = normalize_posting_salary({
+        "id": "a", "title": "Data Analyst", "country": "us",
+        "salary_min": 100000, "salary_max": 120000,
+        "description": "Base salary is $100,000-$120,000 per year, plus a $10,000 signing bonus.",
+    })
+    assert res_a["eligible"] is True
+    assert res_a["period"] == "year"
+    assert res_a["annual_amount"] == 110000.0
+
+    # Test B: Annual base compensation + performance bonus -> eligible, 90,000
+    res_b = normalize_posting_salary({
+        "id": "b", "title": "Data Analyst", "country": "us",
+        "salary_min": 90000, "salary_max": 90000, "salary_period": "year",
+        "description": "Annual base compensation is $90,000, with an additional performance bonus.",
+    })
+    assert res_b["eligible"] is True
+    assert res_b["annual_amount"] == 90000.0
+
+    # Test C: Monthly base pay + housing allowance -> eligible, 109,200
+    res_c = normalize_posting_salary({
+        "id": "c", "title": "Data Analyst", "country": "us",
+        "salary_min": 9100, "salary_max": 9100,
+        "description": "Base pay is $9,100 per month, plus a $1,000 housing allowance.",
+    })
+    assert res_c["eligible"] is True
+    assert res_c["period"] == "month"
+    assert res_c["annual_amount"] == 109200.0
+
+    # Test D: Only joining bonus -> excluded (non_base_compensation)
+    res_d = normalize_posting_salary({
+        "id": "d", "title": "Data Analyst", "country": "us",
+        "salary_min": 10000, "salary_max": 10000,
+        "description": "Receive a $10,000 joining bonus.",
+    })
+    assert res_d["eligible"] is False
+    assert res_d["exclusion_reason"] == "non_base_compensation"
+
+    # Test E: Only travel stipend -> excluded (non_base_compensation)
+    res_e = normalize_posting_salary({
+        "id": "e", "title": "Data Analyst", "country": "us",
+        "salary_min": 2000, "salary_max": 2000, "salary_period": "month",
+        "description": "Monthly travel stipend of $2,000.",
+    })
+    assert res_e["eligible"] is False
+    assert res_e["exclusion_reason"] == "non_base_compensation"
+
+    # Test F: Ambiguous compensation -> excluded (ambiguous_compensation)
+    res_f = normalize_posting_salary({
+        "id": "f", "title": "Data Analyst", "country": "us",
+        "salary_min": 100000, "salary_max": 100000,
+        "description": "Competitive compensation, bonus and housing benefits.",
+    })
+    assert res_f["eligible"] is False
+    assert res_f["exclusion_reason"] == "ambiguous_compensation"
+
+    # Test G: Base salary + separate discretionary bonus sentence -> eligible, 80,000
+    res_g = normalize_posting_salary({
+        "id": "g", "title": "Data Analyst", "country": "us",
+        "salary_min": 80000, "salary_max": 80000,
+        "description": "Base salary is $80,000/year. Employees may also receive a separate discretionary bonus.",
+    })
+    assert res_g["eligible"] is True
+    assert res_g["annual_amount"] == 80000.0
+
+    # Test H: Neutral annual range + stock options + performance bonus -> eligible, 100,000
+    res_h = normalize_posting_salary({
+        "id": "h", "title": "Data Analyst", "country": "us",
+        "salary_min": 90000, "salary_max": 110000,
+        "description": "$90,000-$110,000 annually, plus stock options and a performance bonus.",
+    })
+    assert res_h["eligible"] is True
+    assert res_h["annual_amount"] == 100000.0
+
+    # Test I: API salary fields only match the bonus amount -> excluded
+    res_i = normalize_posting_salary({
+        "id": "i", "title": "Data Analyst", "country": "us",
+        "salary_min": 10000, "salary_max": 10000,
+        "description": "Base salary is $100,000-$120,000 per year, plus a $10,000 signing bonus.",
+    })
+    assert res_i["eligible"] is False
+    assert res_i["exclusion_reason"] == "non_base_compensation"
+
+    # Test J: Conflicting base/non-base monetary values -> excluded (ambiguous_compensation)
+    res_j = normalize_posting_salary({
+        "id": "j", "title": "Data Analyst", "country": "us",
+        "salary_min": 100000, "salary_max": 100000, "salary_period": "year",
+        "description": "Base salary $100,000 or $100,000 signing bonus per year.",
+    })
+    assert res_j["eligible"] is False
+    assert res_j["exclusion_reason"] == "ambiguous_compensation"
+
+    # Diagnostics & evidence integration check via compute_stats
+    posts = [
+        {"id": "v1", "title": "Data Analyst", "company": "C1", "created": "2026-12-10T00:00:00Z", "country": "us", "salary_min": 100000, "salary_max": 120000, "description": "Base salary is $100,000-$120,000 per year, plus a $10,000 signing bonus.", "url": "https://example.com/v1"},
+        {"id": "v2", "title": "Data Analyst", "company": "C2", "created": "2026-12-10T00:00:00Z", "country": "us", "salary_min": 90000, "salary_max": 90000, "salary_period": "year", "description": "Annual base compensation is $90,000, with an additional performance bonus.", "url": "https://example.com/v2"},
+        {"id": "v3", "title": "Data Analyst", "company": "C3", "created": "2026-12-10T00:00:00Z", "country": "us", "salary_min": 9100, "salary_max": 9100, "description": "Base pay is $9,100 per month, plus a $1,000 housing allowance.", "url": "https://example.com/v3"},
+        {"id": "v4", "title": "Data Analyst", "company": "C4", "created": "2026-12-10T00:00:00Z", "country": "us", "salary_min": 80000, "salary_max": 80000, "description": "Base salary is $80,000/year. Separate discretionary bonus.", "url": "https://example.com/v4"},
+        {"id": "v5", "title": "Data Analyst", "company": "C5", "created": "2026-12-10T00:00:00Z", "country": "us", "salary_min": 90000, "salary_max": 110000, "description": "$90,000-$110,000 annually, plus stock options and a performance bonus.", "url": "https://example.com/v5"},
+        {"id": "nb1", "title": "Data Analyst", "company": "C6", "created": "2026-12-10T00:00:00Z", "country": "us", "salary_min": 10000, "salary_max": 10000, "description": "Receive a $10,000 joining bonus.", "url": "https://example.com/nb1"},
+        {"id": "amb1", "title": "Data Analyst", "company": "C7", "created": "2026-12-10T00:00:00Z", "country": "us", "salary_min": 100000, "salary_max": 100000, "description": "Competitive compensation, bonus and housing benefits.", "url": "https://example.com/amb1"},
+        {"id": "miss1", "title": "Data Analyst", "company": "C8", "created": "2026-12-10T00:00:00Z", "country": "us", "url": "https://example.com/miss1"},
+    ]
+    exts = [{"id": p["id"], "relevant": True, "skills": []} for p in posts]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"])
+    sal = st["salary"]
+    assert sal["disclosed_count"] == 5
+    assert sal["missing_salary"] == 1
+    assert sal["non_base_only_excluded"] == 1
+    assert sal["ambiguous_compensation_excluded"] == 1
+    assert sal["median"] == 100000.0
+    comp_ids = {ref["id"] for ref in st["evidence"]["compensation"]}
+    assert comp_ids <= {"v1", "v2", "v3", "v4", "v5"}
+    assert "nb1" not in comp_ids and "amb1" not in comp_ids
+
+
 
 
 
