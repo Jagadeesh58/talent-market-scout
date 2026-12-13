@@ -1,5 +1,7 @@
 """Unit tests for schemas, normalizers, and statistics."""
 
+import pytest
+
 from scout.schemas import HiringRequest, PostingExtraction, SearchPlan
 
 
@@ -1174,6 +1176,65 @@ def test_skill_recommendation_and_chart_thresholds() -> None:
     assert brief_ok["recommendations"]["top_skills"] == ["SQL"]
     md_ok = render_markdown(brief_ok)
     assert "**Top Skills to Lead With**: SQL" in md_ok
+
+
+def test_quality_flags_raised_in_degraded_scenarios_and_empty_when_clean(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every quality_flags code is raised in its degraded scenario and empty on a clean demo run."""
+    import scout.llm as llm_mod
+    import scout.nodes as nodes_mod
+    import scout.tools as tools_mod
+    from langgraph.checkpoint.memory import MemorySaver
+    from langgraph.store.memory import InMemoryStore
+    from scout.fake_llm import FakeLLM
+    from scout.graph import build_graph
+    from scout.runner import advance, initial_state, new_config
+    from scout.schemas import BriefNarrative, HiringRequest, IntakeAssessment, SearchPlan
+
+    g = build_graph(MemorySaver(), InMemoryStore())
+
+    # 1. Clean demo run -> empty quality_flags and no Data quality notes section
+    cfg_clean = new_config(thread_id="qf-clean")
+    advance(g, initial_state({"role": "Data Analyst", "location": "Austin, TX"}, use_mock_jobs=True), cfg_clean)
+    st_clean = g.get_state(cfg_clean).values
+    assert st_clean["brief"]["quality_flags"] == []
+    assert st_clean["stats"]["quality_flags"] == []
+    assert "## Data quality notes" not in st_clean["brief_markdown"]
+
+    # 2. Smalltown -> search_broadened (round 2 widens to country-wide mock postings)
+    cfg_small = new_config(thread_id="qf-small")
+    advance(g, initial_state({"role": "Data Analyst", "location": "Smalltown, TX"}, use_mock_jobs=True), cfg_small)
+    st_small = g.get_state(cfg_small).values
+    assert "search_broadened" in st_small["brief"]["quality_flags"]
+    assert "## Data quality notes" in st_small["brief_markdown"]
+
+    # 3. Failing LLM across intake, plan, batch, and brief -> all 5 LLM/fallback codes raised
+    class _RaisingChain:
+        def invoke(self, *args, **kwargs):
+            raise RuntimeError("simulated model failure")
+
+    monkeypatch.setattr(llm_mod, "structured_chain", lambda schema, demo=False: _RaisingChain())
+    monkeypatch.setattr(nodes_mod, "structured_chain", lambda schema, demo=False: _RaisingChain())
+
+    cfg_fail = new_config(thread_id="qf-llm-fail")
+    advance(g, initial_state({"role": "Data Analyst", "location": "Austin, TX"}, use_mock_jobs=True), cfg_fail)
+    flags_fail = set(g.get_state(cfg_fail).values["brief"]["quality_flags"])
+    assert {
+        "llm_failure_intake",
+        "llm_failure_plan",
+        "llm_failure_batch",
+        "keyword_fallback_used",
+        "llm_failure_brief",
+    } <= flags_fail
+
+    # 4. API down -> api_errors + thin_data + pay_data_sparse + low_skill_coverage
+    def _down_search(*a, **kw):
+        raise tools_mod.JobsAPIError("simulated outage")
+
+    monkeypatch.setattr(tools_mod, "mock_search", _down_search)
+    cfg_api = new_config(thread_id="qf-api-down")
+    advance(g, initial_state({"role": "Data Analyst", "location": "Austin, TX"}, use_mock_jobs=True), cfg_api)
+    flags_api = set(g.get_state(cfg_api).values["brief"]["quality_flags"])
+    assert {"api_errors", "thin_data", "pay_data_sparse", "low_skill_coverage"} <= flags_api
 
 
 

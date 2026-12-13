@@ -40,6 +40,7 @@ def initial_state(
         "n_title_relevant": 0,
         "api_failed": False,
         "postings": [],
+        "quality_flags": [],
     }
 
 

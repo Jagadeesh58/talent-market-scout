@@ -297,6 +297,29 @@ def test_app_hosted_without_passcode_blocks_live_while_local_allows(monkeypatch:
         monkeypatch.delenv(env_var, raising=False)
 
 
+def test_app_shows_quality_flags_banner_when_degraded_and_hides_when_clean() -> None:
+    """UI displays a plain-language warning banner for quality_flags and hides it when clean."""
+    # Clean run -> no data quality warning banner
+    at_clean = AppTest.from_file(APP_PATH, default_timeout=60).run()
+    at_clean.checkbox(key="demo_toggle").set_value(True).run()
+    at_clean.text_input(key="role").set_value("Data Analyst")
+    at_clean.text_input(key="location").set_value("Austin, TX")
+    at_clean.button(key="start_button").click().run()
+    assert not at_clean.exception
+    assert not any("Data quality notices" in w.value for w in at_clean.warning)
+
+    # Smalltown run -> search_broadened & thin_data -> visible warning banner
+    at_deg = AppTest.from_file(APP_PATH, default_timeout=60).run()
+    at_deg.checkbox(key="demo_toggle").set_value(True).run()
+    at_deg.text_input(key="role").set_value("Data Analyst")
+    at_deg.text_input(key="location").set_value("Smalltown, TX")
+    at_deg.button(key="start_button").click().run()
+    assert not at_deg.exception
+    warnings = " ".join(w.value for w in at_deg.warning)
+    assert "Data quality notices:" in warnings
+    assert "broadened" in warnings.lower()
+
+
 
 
 

@@ -143,3 +143,29 @@ def plain_outlook_summary(label: str, reason: str) -> str:
     if "low evidence" in reason.lower():
         return f"{base} {caveat} Note: based on a smaller sample, so treat this as directional."
     return f"{base} {caveat}"
+
+
+QUALITY_FLAG_MESSAGES: dict[str, str] = {
+    "keyword_fallback_used": "Skill extraction used a simpler keyword fallback, so skill counts may be low.",
+    "llm_failure_intake": "The ambiguity-check model call failed, so the request was used as typed.",
+    "llm_failure_plan": "The search-planning model call failed, so a default search plan was used.",
+    "llm_failure_batch": "Batch extraction model calls failed on one or more batches; keyword fallback was used.",
+    "llm_failure_brief": "Brief narrative generation failed, so deterministic template text was used.",
+    "api_errors": "One or more jobs API calls failed during fetching; results may be incomplete.",
+    "search_broadened": "Initial local volume was low, so the search was broadened.",
+    "thin_data": "Fewer than 30 relevant postings were available; findings are directional.",
+    "pay_data_sparse": "Fewer than 5 postings had verifiable pay, so the salary band was suppressed.",
+    "low_skill_coverage": "Too few postings mentioned extractable skills; skill insights are thin.",
+}
+
+
+def format_quality_flags(flags: list[str]) -> list[str]:
+    """Convert quality flag codes into plain-language user warnings (deduplicated)."""
+    seen: set[str] = set()
+    messages: list[str] = []
+    for code in flags:
+        if not code or code in seen:
+            continue
+        seen.add(code)
+        messages.append(QUALITY_FLAG_MESSAGES.get(code, f"Data quality notice: {code}."))
+    return messages

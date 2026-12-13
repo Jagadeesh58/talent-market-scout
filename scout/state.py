@@ -32,3 +32,4 @@ class AgentState(TypedDict, total=False):
     brief_markdown: str  # Human-readable Markdown rendering of the brief
     assumptions: Annotated[list[str], operator.add]  # Recorded assumptions; reducer appends
     run_notes: Annotated[list[str], operator.add]  # Execution audit log; reducer appends
+    quality_flags: Annotated[list[str], operator.add]  # Degraded-mode and data-quality flag codes; reducer appends

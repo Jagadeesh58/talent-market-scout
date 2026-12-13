@@ -219,3 +219,4 @@ class MarketBrief(BaseModel):
     data_source: Literal["live", "demo"] = "live"
     fetched_at: str = ""
     widened_to_country: bool = False
+    quality_flags: list[str] = Field(default_factory=list)

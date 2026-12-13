@@ -101,6 +101,14 @@ def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
             lines.append(f"- [{title}]({url}) — {company}" if url else f"- {title} — {company}")
 
     notes = data.get("run_notes", {})
+    quality_flags = data.get("quality_flags", [])
+    if quality_flags:
+        from scout.ui_helpers import format_quality_flags
+
+        lines.extend(["", "## Data quality notes"])
+        for msg in format_quality_flags(quality_flags):
+            lines.append(f"- {msg}")
+
     lines.extend(["", "## Run Notes"])
     if notes.get("total_available", 0) > 0:
         lines.append(f"- **Adzuna Search Matches (Unverified)**: {int(notes['total_available']):,}")

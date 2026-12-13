@@ -32,6 +32,7 @@ from scout.runner import advance, initial_state, new_config  # noqa: E402
 from scout.ui_helpers import (  # noqa: E402
     NODE_LABELS,
     format_money,
+    format_quality_flags,
     is_local_run,
     missing_live_keys,
     pause_kind,
@@ -317,6 +318,11 @@ def main() -> None:
             if st.button("New request", key="new_request_button", use_container_width=True):
                 _reset_session()
                 st.rerun()
+
+        quality_flags = brief.get("quality_flags") or stats.get("quality_flags") or []
+        if quality_flags:
+            flag_lines = "\n".join(f"- {m}" for m in format_quality_flags(quality_flags))
+            st.warning(f"**Data quality notices:**\n{flag_lines}")
 
         sal = brief.get("recommendations", {}).get("salary_band")
         insights = brief.get("insights", [])

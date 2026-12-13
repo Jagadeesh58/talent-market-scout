@@ -358,6 +358,7 @@ def intake(state: AgentState, *, store: BaseStore | None = None) -> dict:
                 "clarification_rounds": state.get("clarification_rounds", 0),
                 "assumptions": [*cur_assumptions, *country_assumptions, "The ambiguity check could not run, so asking for country."],
                 "run_notes": [*mem_notes, f"intake: LLM failed ({exc}); asking user for country"],
+                "quality_flags": ["llm_failure_intake"],
             }
         return {
             "request": {**_fix_country(req.model_dump(), raw), "country": resolved_country or "us"},
@@ -367,6 +368,7 @@ def intake(state: AgentState, *, store: BaseStore | None = None) -> dict:
             "clarification_rounds": state.get("clarification_rounds", 0),
             "assumptions": [*cur_assumptions, *country_assumptions, "The ambiguity check could not run, so the request was used as typed"],
             "run_notes": [*mem_notes, f"intake: LLM failed ({exc}); proceeding with typed request"],
+            "quality_flags": ["llm_failure_intake"],
         }
 
 
@@ -477,6 +479,7 @@ def plan_search(state: AgentState) -> dict:
     country = str(req.get("country", "us")).strip().lower() or "us"
     demo = bool(state.get("use_mock_jobs", False))
 
+    plan_flags: list[str] = []
     try:
         plan: SearchPlan = structured_chain(SearchPlan, demo=demo).invoke(
             [
@@ -496,8 +499,9 @@ def plan_search(state: AgentState) -> dict:
             rationale="Default fallback search plan.",
         ).model_dump()
         note = f"plan_search: LLM failed ({exc}); using default plan"
+        plan_flags.append("llm_failure_plan")
 
-    return {"search_plan": plan_dict, "run_notes": [note]}
+    return {"search_plan": plan_dict, "run_notes": [note], "quality_flags": plan_flags}
 
 
 def approve_plan(state: AgentState) -> dict:
@@ -717,6 +721,7 @@ def fetch_postings(state: AgentState) -> dict:
         "adzuna_calls": total_calls,
         "n_title_relevant": n_relevant,
         "api_failed": api_failed,
+        "quality_flags": ["api_errors"] if had_error else [],
         "run_notes": [
             *model_notes,
             f"fetch_postings: pages used={pages_used}, pages_used={pages_used}, fetched={len(newly_fetched)}, "
@@ -751,6 +756,7 @@ def broaden_search(state: AgentState) -> dict:
         "search_plan": plan,
         "retry_count": round_num,
         "widened_to_country": widened,
+        "quality_flags": ["search_broadened"],
         "assumptions": [f"Broadened search ({change}) due to low initial posting count."],
         "run_notes": [f"broaden_search: {change}"],
     }
@@ -856,7 +862,23 @@ def analyse_batch(input: BatchInput) -> dict:
         else f"analyse_batch {input['batch_no']}/{input['n_batches']}: ok={len(extracted_by_id)}, "
         f"dropped_hallucinated={dropped_hallucinated}, filled_fallback={filled_fallback}"
     )
-    return {"batch_results": results, "run_notes": [note]}
+    batch_flags: list[str] = []
+    if used_fallback:
+        batch_flags.append("llm_failure_batch")
+    if used_fallback or filled_fallback > 0:
+        batch_flags.append("keyword_fallback_used")
+    return {"batch_results": results, "run_notes": [note], "quality_flags": batch_flags}
+
+
+def _dedupe_flags(flags: list[str]) -> list[str]:
+    """Preserve order while deduplicating non-empty quality flag codes."""
+    seen: set[str] = set()
+    out: list[str] = []
+    for code in flags:
+        if code and code not in seen:
+            seen.add(code)
+            out.append(code)
+    return out
 
 
 def stats_node(state: AgentState) -> dict:
@@ -893,9 +915,18 @@ def stats_node(state: AgentState) -> dict:
             f"Thin data caveat: only {rel_count} relevant {noun} analysed "
             f"(below {MIN_RELEVANT_POSTINGS}); findings are directional."
         )
+    stats_flags: list[str] = []
+    if rel_count < MIN_RELEVANT_POSTINGS:
+        stats_flags.append("thin_data")
+    if computed["salary"]["disclosed_count"] < 5:
+        stats_flags.append("pay_data_sparse")
+    if computed["posts_with_skills"] < 10 or (rel_count > 0 and computed["skill_coverage"] < 0.25):
+        stats_flags.append("low_skill_coverage")
+    computed["quality_flags"] = _dedupe_flags([*state.get("quality_flags", []), *stats_flags])
     return {
         "stats": computed,
         "run_notes": notes,
+        "quality_flags": stats_flags,
     }
 
 
@@ -969,6 +1000,7 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
     outlook_raw = stats.get("outlook", {"label": "Competitive", "reason": "Insufficient data."})
     hiring_outlook = HiringOutlook(label=outlook_raw["label"], reason=outlook_raw["reason"])
 
+    brief_flags: list[str] = []
     if relevant_count == 0:
         if state.get("unsupported_country"):
             summary = (
@@ -1039,6 +1071,7 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
             msg = f"write_brief: LLM failed ({exc}); used deterministic template text"
             notes_log.append(msg)
             new_notes.append(msg)
+            brief_flags.append("llm_failure_brief")
 
         if relevant_count < MIN_RELEVANT_POSTINGS:
             caveat = (
@@ -1124,6 +1157,7 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
         data_source="demo" if state.get("use_mock_jobs", False) else "live",
         fetched_at=str(stats.get("fetched_at") or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")),
         widened_to_country=bool(state.get("widened_to_country", False) or stats.get("widened_to_country", False)),
+        quality_flags=_dedupe_flags([*state.get("quality_flags", []), *stats.get("quality_flags", []), *brief_flags]),
     )
     brief_dict = brief_model.model_dump()
     md = render_markdown(brief_model)
@@ -1132,4 +1166,5 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
         "brief": brief_dict,
         "brief_markdown": md,
         "run_notes": new_notes,
+        "quality_flags": brief_flags,
     }
