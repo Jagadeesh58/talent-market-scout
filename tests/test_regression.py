@@ -90,7 +90,7 @@ def test_intake_filters_optional_field_questions(monkeypatch) -> None:
         def _respond(self, schema, msgs):
             if schema is IntakeAssessment:
                 return IntakeAssessment(
-                    request=HiringRequest(role="Engineer", location="Texas", country="us"),
+                    request=HiringRequest(role="Data Analyst", location="Texas", country="us"),
                     is_clear=False,
                     questions=[
                         "Which engineering specialty are you hiring for?",
@@ -101,5 +101,5 @@ def test_intake_filters_optional_field_questions(monkeypatch) -> None:
             return super()._respond(schema, msgs)
 
     _use(monkeypatch, _GreedyFakeLLM())
-    out = intake({"raw_request": {"role": "Engineer", "location": "Texas"}})
+    out = intake({"raw_request": {"role": "Data Analyst", "location": "Texas"}})
     assert out["questions"] == ["Which engineering specialty are you hiring for?"]
