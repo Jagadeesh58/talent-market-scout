@@ -735,6 +735,61 @@ def test_broad_role_with_tokyo_and_zzzville_applies_country_rules(fake, graph, m
     assert vals_zzz["clarification_rounds"] <= MAX_CLARIFY_ROUNDS
 
 
+@pytest.mark.parametrize("total_posts, expected_analysed", [(201, 201), (250, 250), (500, 300)])
+def test_send_batching_201_250_and_500_postings(fake, graph, total_posts: int, expected_analysed: int) -> None:
+    """Send parallel batching handles 201, 250, and 500 postings without drops or duplicates."""
+    from scout.nodes import fan_out
+    from scout.runner import advance
+
+    posts = [
+        {
+            "id": f"bulk-{total_posts}-{i}",
+            "title": "Data Analyst",
+            "company": f"Co{i}",
+            "location": "Austin, TX",
+            "created": "2026-12-10T00:00:00Z",
+            "description": "SQL and Python analytics role.",
+            "salary_min": 100000,
+            "salary_max": 120000,
+            "salary_period": "year",
+            "salary_predicted": False,
+            "country": "us",
+            "url": f"https://example.com/bulk/{i}",
+        }
+        for i in range(total_posts)
+    ]
+    cfg = new_config(f"bulk-send-{total_posts}")
+    graph.update_state(
+        cfg,
+        {
+            "request": {"role": "Data Analyst", "location": "Austin, TX", "country": "us", "currency": "USD"},
+            "raw_request": {"role": "Data Analyst", "location": "Austin, TX"},
+            "search_plan": {"title_variants": ["Data Analyst"], "location": "Austin, TX", "country": "us"},
+            "postings": posts,
+            "n_raw_fetched": total_posts,
+            "n_title_relevant": total_posts,
+            "total_available": total_posts,
+            "use_mock_jobs": True,
+            "api_failed": False,
+            "retry_count": 0,
+        },
+        as_node="fetch_postings",
+    )
+    # Verify fan_out generates ceiling(expected_analysed / 50) Send branches
+    sends = fan_out({"postings": posts[:expected_analysed], "search_plan": {"title_variants": ["Data Analyst"]}, "request": {"role": "Data Analyst"}, "use_mock_jobs": True})
+    assert isinstance(sends, list)
+    assert len(sends) == (expected_analysed + 49) // 50
+
+    pause = advance(graph, None, cfg)
+    assert pause is None
+    vals = graph.get_state(cfg).values
+    batch_ids = [b["id"] for b in vals["batch_results"]]
+    assert len(batch_ids) == expected_analysed
+    assert len(set(batch_ids)) == expected_analysed
+    assert vals["brief"]["run_notes"]["postings_analysed"] == expected_analysed
+    assert vals["brief"]["recommendations"]["salary_band"]["median"] == 110000.0
+
+
 
 
 

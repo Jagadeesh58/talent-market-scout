@@ -1725,6 +1725,240 @@ def test_salary_range_must_match_both_ends(low, high, text, expected):
     assert result["status"] == expected
 
 
+def test_number_guard_validates_all_magnitudes_and_formats() -> None:
+    """Number guard blocks invented numbers of any magnitude (including 1, 2, 3) while allowing list prefixes."""
+    from scout.nodes import _numbers_allowed
+
+    allowed = {45.0, 14.0, 115000.0, 120.0}
+
+    # False acceptance checks: unsupported 1, 2, 3, decimals, percentages, currency, ranges must fail
+    for bad_text in (
+        "There is 1 outlier.",
+        "Only 2 postings matched this role.",
+        "There are 3 candidates in this sample.",
+        "Pay rose by 5% this quarter.",
+        "Expect a $10 bonus.",
+        "Posted within 8 days.",
+        "Demand grew 3.5x.",
+        "Salary range is $90,000-$130,000.",
+        "About 500 openings exist.",
+    ):
+        assert _numbers_allowed(bad_text, allowed) is False, f"Should have blocked: {bad_text}"
+
+    # False rejection checks: legitimate formatted values and line-start list prefixes pass
+    for ok_text in (
+        "1. Market overview\n2. Compensation\n3. Skills",
+        "1. Market overview: 120 postings with 45% mentioning Python.",
+        "Median pay is $115,000 (115,000 USD) over the last 14 days.",
+    ):
+        assert _numbers_allowed(ok_text, allowed) is True, f"Should have allowed: {ok_text}"
+
+
+def test_json_and_markdown_contain_same_computed_figures() -> None:
+    """MarketBrief JSON and rendered Markdown expose the exact same computed figures."""
+    from scout.nodes import write_brief
+    from scout.render import render_markdown
+    from scout.schemas import HiringRequest
+
+    posts = [
+        {
+            "id": str(i),
+            "title": "Data Analyst",
+            "company": f"Co{i}",
+            "created": "2026-12-10T00:00:00Z",
+            "country": "us",
+            "salary_min": 100000,
+            "salary_max": 120000,
+            "salary_period": "year",
+            "description": "Base salary is $100,000 - $120,000 per year. Requires SQL and Python.",
+            "url": f"https://example.com/j/{i}",
+        }
+        for i in range(10)
+    ]
+    exts = [{"id": str(i), "relevant": True, "skills": ["SQL", "Python"]} for i in range(10)]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"], total_available=50)
+    res = write_brief(
+        {
+            "use_mock_jobs": True,
+            "request": HiringRequest(role="Data Analyst", location="Austin, TX", country="us", currency="USD").model_dump(),
+            "raw_request": {"role": "Data Analyst", "location": "Austin, TX"},
+            "stats": st,
+            "postings": posts,
+            "n_raw_fetched": 10,
+            "total_available": 50,
+        },
+        store=None,
+    )
+    brief = res["brief"]
+    md = render_markdown(brief)
+    sal = brief["recommendations"]["salary_band"]
+    assert f"{round(sal['median']):,}" in md
+    assert f"{round(sal['p25']):,}" in md
+    assert f"{round(sal['p75']):,}" in md
+    assert brief["hiring_outlook"]["label"] in md
+    assert "SQL" in md and "Python" in md
+    assert str(brief["run_notes"]["postings_analysed"]) in md
+
+
+def test_verified_vs_assumed_compensation_cohorts_and_field_skill_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verified >=5 uses verified cohort; 0 verified + 1 assumed uses honest wording; empty LLM skills fall back."""
+    import scout.nodes as nodes_mod
+    from scout.nodes import analyse_batch, write_brief
+    from scout.render import render_markdown
+    from scout.schemas import BatchExtraction, HiringRequest, PostingExtraction
+
+    # 1. Bangalore-style 0 verified + 1 assumed_annual -> exact honest explanation
+    p_bangalore = [
+        {
+            "id": "b1", "title": "Data Analyst", "company": "Co", "created": "2026-12-10T00:00:00Z",
+            "country": "in", "salary_min": 1450000, "salary_max": 1450000, "description": "Great job.",
+        }
+    ]
+    e_bangalore = [{"id": "b1", "relevant": True, "skills": []}]
+    st_b = compute_stats(p_bangalore, e_bangalore, title_variants=["Data Analyst"], target_currency="INR")
+    comp_b = next(f for f in st_b["facts"] if f["id"] == "compensation")
+    assert comp_b["data"]["verified_count"] == 0
+    assert comp_b["data"]["assumed_annual_count"] == 1
+    assert "annual period could not be independently verified" in comp_b["default_text"].lower()
+    assert "no verified annual compensation observations were available" in comp_b["default_text"].lower()
+
+    # 2. 1 verified + 5 assumed_annual -> indicative band clearly labelled
+    p_ind = [
+        {"id": "v1", "title": "Data Analyst", "company": "Co0", "created": "2026-12-10T00:00:00Z", "country": "us", "salary_min": 120000, "salary_max": 120000, "salary_period": "year", "url": "https://example.com/v1"},
+        *[
+            {"id": f"a{i}", "title": "Data Analyst", "company": f"Co{i+1}", "created": "2026-12-10T00:00:00Z", "country": "us", "salary_min": 100000, "salary_max": 100000, "description": "Great job.", "url": f"https://example.com/a{i}"}
+            for i in range(5)
+        ],
+    ]
+    e_ind = [{"id": p["id"], "relevant": True, "skills": []} for p in p_ind]
+    st_ind = compute_stats(p_ind, e_ind, title_variants=["Data Analyst"])
+    assert st_ind["salary"]["is_indicative"] is True
+    comp_ind = next(f for f in st_ind["facts"] if f["id"] == "compensation")
+    assert "indicative only" in comp_ind["default_text"].lower()
+    brief_ind = write_brief(
+        {"use_mock_jobs": True, "request": HiringRequest(role="Data Analyst", location="Austin", country="us").model_dump(), "raw_request": {"role": "Data Analyst", "location": "Austin"}, "stats": st_ind, "postings": p_ind, "n_raw_fetched": 6},
+        store=None,
+    )["brief"]
+    assert "Indicative Salary Band" in render_markdown(brief_ind)
+
+    # 3. 5 verified (150k) + 5 assumed (100k) -> primary band uses verified 150k only
+    p_ver = [
+        *[
+            {"id": f"ver{i}", "title": "Data Analyst", "company": f"VCo{i}", "created": "2026-12-10T00:00:00Z", "country": "us", "salary_min": 150000, "salary_max": 150000, "salary_period": "year", "url": f"https://example.com/ver{i}"}
+            for i in range(5)
+        ],
+        *[
+            {"id": f"ass{i}", "title": "Data Analyst", "company": f"ACo{i}", "created": "2026-12-10T00:00:00Z", "country": "us", "salary_min": 100000, "salary_max": 100000, "description": "Great job.", "url": f"https://example.com/ass{i}"}
+            for i in range(5)
+        ],
+    ]
+    e_ver = [{"id": p["id"], "relevant": True, "skills": []} for p in p_ver]
+    st_ver = compute_stats(p_ver, e_ver, title_variants=["Data Analyst"])
+    assert st_ver["salary"]["is_indicative"] is False
+    assert st_ver["salary"]["median"] == 150000.0
+
+    # 4. Field-level skill fallback: LLM returns skills=[] -> supplemented by scan_skills
+    class _EmptySkillsChain:
+        def invoke(self, *a, **kw):
+            return BatchExtraction(items=[PostingExtraction(id="s1", relevant=True, skills=[])])
+
+    monkeypatch.setattr(nodes_mod, "structured_chain", lambda schema, demo=False: _EmptySkillsChain())
+    out = analyse_batch(
+        {
+            "batch": [{"id": "s1", "title": "Data Analyst", "description": "Requires SQL, Python, and NLP."}],
+            "role": "Data Analyst",
+            "title_variants": ["Data Analyst"],
+            "batch_no": 1,
+            "n_batches": 1,
+            "demo": True,
+        }
+    )
+    assert set(out["batch_results"][0]["skills"]) >= {"SQL", "Python", "NLP"}
+    assert out["batch_results"][0]["extraction_source"] == "fallback"
+    assert "keyword_fallback_used" in out["quality_flags"]
+
+
+def test_compensation_confidence_calibration_verified_vs_assumed() -> None:
+    """Compensation confidence is controlled by verified observations, never inflated by assumed ones."""
+    def _make_posts(n_ver: int, n_ass: int, *, spread: bool = False) -> tuple[list[dict], list[dict]]:
+        posts = []
+        for i in range(n_ver):
+            sal = 50000 + (i * 15000 if spread else 0)
+            posts.append({
+                "id": f"v{i}", "title": "Data Analyst", "company": f"V{i}",
+                "created": "2026-12-10T00:00:00Z", "country": "us",
+                "salary_min": sal, "salary_max": sal, "salary_period": "year",
+                "url": f"https://example.com/v{i}",
+            })
+        for i in range(n_ass):
+            posts.append({
+                "id": f"a{i}", "title": "Data Analyst", "company": f"A{i}",
+                "created": "2026-12-10T00:00:00Z", "country": "us",
+                "salary_min": 120000, "salary_max": 120000, "description": "Great job.",
+                "url": f"https://example.com/a{i}",
+            })
+        exts = [{"id": p["id"], "relevant": True, "skills": []} for p in posts]
+        return posts, exts
+
+    def _conf(st: dict) -> str:
+        return next(f["confidence"] for f in st["facts"] if f["id"] == "compensation")
+
+    # 1. Texas-like: 1 verified + 30 assumed -> Low
+    p1, e1 = _make_posts(1, 30)
+    assert _conf(compute_stats(p1, e1, title_variants=["Data Analyst"])) == "Low"
+
+    # 2. 10 verified + 40 assumed -> Low
+    p2, e2 = _make_posts(10, 40)
+    assert _conf(compute_stats(p2, e2, title_variants=["Data Analyst"])) == "Low"
+
+    # 3. 15 verified + 0 assumed (strong agreement) -> Medium
+    p3, e3 = _make_posts(15, 0)
+    assert _conf(compute_stats(p3, e3, title_variants=["Data Analyst"])) == "Medium"
+
+    # 4. 50 verified + 0 assumed (strong agreement) -> High
+    p4, e4 = _make_posts(50, 0)
+    assert _conf(compute_stats(p4, e4, title_variants=["Data Analyst"])) == "High"
+
+    # 5. 50 verified + 0 assumed (wide spread -> weak agreement) -> not High
+    p5, e5 = _make_posts(50, 0, spread=True)
+    assert _conf(compute_stats(p5, e5, title_variants=["Data Analyst"])) != "High"
+
+    # 6. 0 verified + 10 assumed -> Low
+    p6, e6 = _make_posts(0, 10)
+    assert _conf(compute_stats(p6, e6, title_variants=["Data Analyst"])) == "Low"
+
+
+def test_directional_skill_recommendations_and_outlook_proxy() -> None:
+    """When strong skill threshold is unmet but >=5 postings have skills, directional_skills are returned."""
+    from scout.nodes import write_brief
+    from scout.render import render_markdown
+    from scout.schemas import HiringRequest
+
+    # 60 postings: 8 have Oracle (13.3% < 15%), 8 have Python -> directional_skills populated
+    posts = [
+        {"id": str(i), "title": "Software Engineer", "company": f"C{i}", "created": "2026-12-10T00:00:00Z", "country": "us", "url": f"https://example.com/{i}"}
+        for i in range(60)
+    ]
+    exts = [
+        {"id": str(i), "relevant": True, "skills": ["Oracle", "Python"] if i < 8 else [], "seniority": "mid"}
+        for i in range(60)
+    ]
+    st = compute_stats(posts, exts, title_variants=["Software Engineer"], total_available=150)
+    assert "employer-demand proxy" in st["outlook"]["reason"].lower()
+    assert st["outlook"]["confidence"] in ("Low", "Medium")
+
+    brief = write_brief(
+        {"use_mock_jobs": True, "request": HiringRequest(role="Software Engineer", location="Texas", country="us").model_dump(), "raw_request": {"role": "Software Engineer", "location": "Texas"}, "stats": st, "postings": posts, "n_raw_fetched": 60},
+        store=None,
+    )["brief"]
+    assert brief["recommendations"]["top_skills"] == []
+    assert "Oracle (8/60)" in brief["recommendations"]["directional_skills"]
+    assert "Python (8/60)" in brief["recommendations"]["directional_skills"]
+    md = render_markdown(brief)
+    assert "Recommended Skills to Consider (directional evidence, Low confidence)" in md
+    assert "Oracle (8/60)" in md
+
+
 
 
 

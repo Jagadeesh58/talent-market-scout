@@ -2,106 +2,107 @@
   "role": "Data Analyst",
   "location": "Bangalore",
   "country": "in",
-  "summary": "The talent market for Data Analyst in Bangalore shows about 199 search matches on Adzuna based on 122 unique listings sampled. Out of these, 21 postings were relevant to the role, reflecting a niche hiring segment for this title and location. Note: Only 21 relevant postings analysed (below 30), so these findings are directional.",
+  "summary": "The talent market for Data Analyst in Bangalore features about 478 search matches on Adzuna, with 45 relevant postings identified from 137 unique listings sampled. Top hiring organizations such as Amazon, Cisco, Paytm, VDart Software Services Pvt. Ltd., and BlackRock are actively participating in the market. Due to low salary disclosure rates, compensation data is limited.",
   "insights": [
     {
       "id": "market_size",
-      "text": "Adzuna reports about 199 search matches from 122 unique listings sampled.",
+      "text": "Adzuna reports about 478 search matches (unverified; 137 unique listings sampled).",
       "confidence": "Low",
-      "n_postings": 199
+      "n_postings": 478
     },
     {
       "id": "demand",
-      "text": "21 postings of 122 unique listings (17%) were relevant to the role.",
+      "text": "45 postings of 137 unique listings (33%) were relevant to the role.",
       "confidence": "Low",
-      "n_postings": 122
+      "n_postings": 137
     },
     {
       "id": "recency",
-      "text": "Among the newest 21 listings sampled, median age is 4.8 days and 100% were posted in the last 14 days.",
+      "text": "Among the newest 45 listings sampled, median age is 2.8 days and 100% were posted in the last 14 days.",
       "confidence": "Medium",
-      "n_postings": 21
+      "n_postings": 45
     },
     {
       "id": "employers",
-      "text": "Top hiring employers include Eurofins GSC IT DC, Target, Cisco, Future Standard, and Labcorp.",
+      "text": "Top hiring employers include Amazon, Cisco, Paytm, VDart Software Services Pvt. Ltd., BlackRock.",
       "confidence": "Medium",
-      "n_postings": 21
+      "n_postings": 45
     },
     {
       "id": "compensation",
-      "text": "Only 1 posting had verifiable annual-equivalent pay (5%); too few postings disclosed pay for a reliable figure.",
+      "text": "2 postings disclosed a salary figure, but their annual period could not be independently verified. No verified annual compensation observations were available. Too few postings disclosed pay for a reliable figure.",
       "confidence": "Low",
-      "n_postings": 1
+      "n_postings": 2
     },
     {
       "id": "skills",
-      "text": "Most-requested skills (19% of postings mention >=1 tool): SQL (2 of 21 postings), SAS (1 of 21 postings), PL/SQL (1 of 21 postings), Python (1 of 21 postings), Apache Spark (1 of 21 postings). Thin skill evidence: only 4 postings mentioned extractable skills.",
+      "text": "Most-requested skills (33% of postings mention >=1 tool): Data Analytics (11 of 45 postings), SQL (4 of 45 postings), Python (3 of 45 postings), Apache Spark (2 of 45 postings), SAS (1 of 45 postings).",
       "confidence": "Low",
-      "n_postings": 21
+      "n_postings": 45
     }
   ],
   "recommendations": {
     "suggested_title": "Data Analyst",
     "salary_band": null,
-    "top_skills": []
+    "top_skills": [
+      "Data Analytics"
+    ],
+    "directional_skills": []
   },
   "hiring_outlook": {
     "label": "Competitive",
-    "reason": "Score 3/6 \u2014 low evidence (n=21) (volume=1/2, skill_stack=0/2 (insufficient skill data), seniority=2/2)."
+    "reason": "Score 4/6 \u2014 low evidence (n=45) (employer-demand proxy, no candidate-supply data; volume=2/2, skill_stack=0/2, seniority=2/2)."
   },
   "run_notes": {
     "questions_asked": [],
     "answers_given": [],
-    "postings_fetched": 160,
-    "postings_analysed": 122,
-    "total_available": 199,
+    "postings_fetched": 150,
+    "postings_analysed": 137,
+    "total_available": 478,
     "retries_used": 0,
     "assumptions": [
-      "Assumed no specific seniority preference.",
-      "Assumed work mode can be any."
+      "Assumed standard full-time employment"
     ],
     "logs": [
       "intake: clear=True",
       "plan_search: 4 variants, target=100",
-      "38 duplicates collapsed; largest: Kadel Labs, Data Modeller (4)",
-      "fetch_postings: pages used=[1, 2, 1, 1, 1], pages_used=[1, 2, 1, 1, 1], fetched=160, unique=122, deduped=38, title_relevant=46, api_failed=False",
-      "prepare_analysis: prepared 122 postings for batch analysis",
-      "analyse_batch 1/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
-      "analyse_batch 2/3: ok=50, dropped_hallucinated=0, filled_fallback=0",
-      "analyse_batch 3/3: ok=22, dropped_hallucinated=0, filled_fallback=0",
-      "compute_stats: relevant=21, disclosed_pay=1, outlook=Competitive",
-      "Thin data caveat: only 21 relevant postings analysed (below 30); findings are directional."
+      "13 duplicates collapsed; largest: Infosys Limited, IT Delivery (4)",
+      "fetch_postings: pages used=[1, 2, 1], pages_used=[1, 2, 1], fetched=150, unique=137, deduped=13, title_relevant=53, api_failed=False",
+      "prepare_analysis: prepared 137 postings for batch analysis",
+      "analyse_batch 1/3: ok=50, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=6",
+      "analyse_batch 2/3: ok=50, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=8",
+      "analyse_batch 3/3: ok=37, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=13",
+      "compute_stats: relevant=45, disclosed_pay=2, outlook=Competitive"
     ]
   },
   "evidence": {
     "market_size": [],
     "demand": [
       {
-        "id": "6000805333",
-        "title": "Clinical Data Analyst II",
-        "company": "Labcorp",
-        "url": "https://www.adzuna.in/details/6000805333?utm_medium=api"
+        "id": "6001462765",
+        "title": "Technology Business Analyst, VP",
+        "company": "Natwest Group",
+        "url": "https://www.adzuna.in/details/6001462765?utm_medium=api"
       },
       {
-        "id": "6000804540",
-        "title": "Data Analyst",
-        "company": "Insight Global",
-        "url": "https://www.adzuna.in/details/6000804540?utm_medium=api"
+        "id": "6001429083",
+        "title": "Senior Analyst/Associate - Data Analyst",
+        "company": "Future Standard",
+        "url": "https://www.adzuna.in/details/6001429083?utm_medium=api"
       },
       {
-        "id": "5996252513",
-        "title": "Data Analyst II",
-        "company": "MiQ",
-        "url": "https://www.adzuna.in/details/5996252513?utm_medium=api"
+        "id": "6000814523",
+        "title": "Sr. Data Analyst",
+        "company": "Stanley Black and Decker",
+        "url": "https://www.adzuna.in/details/6000814523?utm_medium=api"
       }
     ],
     "recency": [
       {
-        "id": "6002220974",
-        "title": "Data Analyst",
-        "company": "Target",
-        "url": "https://www.adzuna.in/details/6002220974?utm_medium=api"
+        "id": "6002221261",
+        "title": "Senior IT Business Analyst",
+        "company": "Zimmer Biomet",
+        "url": "https://www.adzuna.in/details/6002221261?utm_medium=api"
       },
       {
         "id": "6002218969",
@@ -110,24 +111,30 @@
         "url": "https://www.adzuna.in/details/6002218969?utm_medium=api"
       },
       {
-        "id": "6001429083",
-        "title": "Senior Analyst/Associate - Data Analyst",
-        "company": "Future Standard",
-        "url": "https://www.adzuna.in/details/6001429083?utm_medium=api"
+        "id": "6002218535",
+        "title": "Business Analyst Support, ROW AOP",
+        "company": "Amazon",
+        "url": "https://www.adzuna.in/details/6002218535?utm_medium=api"
       }
     ],
     "employers": [
       {
-        "id": "5988869393",
-        "title": "Senior Data Analyst",
-        "company": "Eurofins GSC IT DC",
-        "url": "https://www.adzuna.in/details/5988869393?utm_medium=api"
+        "id": "6001458545",
+        "title": "Business Analyst | Bangalore | Paytm Money",
+        "company": "Paytm",
+        "url": "https://www.adzuna.in/details/6001458545?utm_medium=api"
       },
       {
-        "id": "5988869388",
-        "title": "BI/Data Analyst - Power Platform",
-        "company": "Eurofins GSC IT DC",
-        "url": "https://www.adzuna.in/details/5988869388?utm_medium=api"
+        "id": "6001455052",
+        "title": "Business Analyst",
+        "company": "Cisco",
+        "url": "https://www.adzuna.in/details/6001455052?utm_medium=api"
+      },
+      {
+        "id": "5991319463",
+        "title": "Data Analyst- Finance",
+        "company": "Paytm",
+        "url": "https://www.adzuna.in/details/5991319463?utm_medium=api"
       }
     ],
     "compensation": [
@@ -136,9 +143,21 @@
         "title": "Senior Data Analyst",
         "company": "Scripbox",
         "url": "https://www.adzuna.in/details/5997996462?utm_medium=api"
+      },
+      {
+        "id": "5993596793",
+        "title": "Data Operation Analyst",
+        "company": "Acme Services Private Limited",
+        "url": "https://www.adzuna.in/details/5993596793?utm_medium=api"
       }
     ],
     "skills": [
+      {
+        "id": "6002220974",
+        "title": "Data Analyst",
+        "company": "Target",
+        "url": "https://www.adzuna.in/details/6002220974?utm_medium=api"
+      },
       {
         "id": "6000805227",
         "title": "Data Analyst",
@@ -146,25 +165,18 @@
         "url": "https://www.adzuna.in/details/6000805227?utm_medium=api"
       },
       {
-        "id": "5996767200",
-        "title": "Senior Data Analyst",
-        "company": "Smiths Detection",
-        "url": "https://www.adzuna.in/details/5996767200?utm_medium=api"
-      },
-      {
-        "id": "5990727962",
-        "title": "Business Analyst",
-        "company": "NetApp",
-        "url": "https://www.adzuna.in/details/5990727962?utm_medium=api"
+        "id": "6000046221",
+        "title": "Business Analyst - Risk Management & GRC",
+        "company": "VDart Software Services Pvt. Ltd.",
+        "url": "https://www.adzuna.in/details/6000046221?utm_medium=api"
       }
     ]
   },
   "data_source": "live",
-  "fetched_at": "2026-12-13 12:43 UTC",
+  "fetched_at": "2026-12-13 14:53 UTC",
   "widened_to_country": false,
   "quality_flags": [
-    "thin_data",
-    "pay_data_sparse",
-    "low_skill_coverage"
+    "keyword_fallback_used",
+    "pay_data_sparse"
   ]
 }

@@ -1,83 +1,84 @@
 {
   "counts": {
-    "raw_fetched": 200,
-    "unique": 160,
-    "relevant": 62,
-    "total_available": 4048
+    "raw_fetched": 250,
+    "unique": 216,
+    "relevant": 63,
+    "total_available": 4095
   },
   "recency": {
-    "median_age_days": 0.6,
+    "median_age_days": 1.1,
     "within_7d_share": 1.0,
     "within_14d_share": 1.0,
     "within_30d_share": 1.0
   },
   "top_employers": [
     {
-      "name": "Pinnacle Technical Resources",
-      "count": 7,
-      "share": 0.113
+      "name": "Cisco",
+      "count": 5,
+      "share": 0.079
     },
     {
-      "name": "Capital One",
-      "count": 5,
-      "share": 0.081
+      "name": "Amazon",
+      "count": 3,
+      "share": 0.048
+    },
+    {
+      "name": "Visa",
+      "count": 3,
+      "share": 0.048
+    },
+    {
+      "name": "Oracle Corporation",
+      "count": 2,
+      "share": 0.032
     },
     {
       "name": "Apple",
-      "count": 4,
-      "share": 0.065
-    },
-    {
-      "name": "Maximus",
-      "count": 4,
-      "share": 0.065
-    },
-    {
-      "name": "Cisco",
-      "count": 3,
-      "share": 0.048
+      "count": 2,
+      "share": 0.032
     }
   ],
   "top_titles": [
-    {
-      "title": "Senior Full Stack Software Engineer",
-      "count": 5
-    },
     {
       "title": "Software Engineer Full Stack / Backend I (Full Time) - United States",
       "count": 3
     },
     {
-      "title": "Senior Director, Full-stack Engineer (Remote-Eligible) - Global Payment Network",
+      "title": "Sr. Software Engineer",
       "count": 2
     },
     {
-      "title": "Senior Software Engineer, Documents",
+      "title": "Software Developer 2",
       "count": 2
     },
     {
-      "title": "Summer 2027 FinTech Platforms Software Engineer Internship",
-      "count": 1
+      "title": "Staff Software Engineer",
+      "count": 2
+    },
+    {
+      "title": "Full Stack Software Developer",
+      "count": 2
     }
   ],
   "salary": {
     "currency": "USD",
     "period": "annual",
-    "p25": 136000.0,
-    "median": 141000.0,
-    "p75": 169000.0,
-    "min_val": 80100.0,
-    "max_val": 198000.0,
-    "raw_with_salary": 62,
+    "p25": 142000.0,
+    "median": 169000.0,
+    "p75": 175000.0,
+    "min_val": 109000.0,
+    "max_val": 520000.0,
+    "raw_with_salary": 63,
     "missing_salary": 0,
-    "disclosed_count": 29,
-    "disclosure_rate": 0.468,
-    "predicted_excluded": 33,
+    "disclosed_count": 25,
+    "verified_count": 2,
+    "disclosure_rate": 0.397,
+    "predicted_excluded": 37,
     "unknown_period_excluded": 0,
     "ambiguous_period_excluded": 0,
     "stipend_excluded": 0,
     "non_base_only_excluded": 0,
-    "ambiguous_compensation_excluded": 0,
+    "ambiguous_compensation_excluded": 1,
     "part_time_hourly_excluded": 0,
     "implausible_dropped": 0,
     "outliers_dropped": 0,
@@ -85,431 +86,425 @@
     "daily_converted": 0,
     "weekly_converted": 0,
     "monthly_converted": 0,
-    "annual_count": 29,
-    "assumed_annual_count": 28
+    "annual_count": 25,
+    "assumed_annual_count": 23,
+    "is_indicative": true
   },
   "skills": [
     {
+      "skill": "Java",
+      "count": 8,
+      "share": 0.127,
+      "posting_ids": [
+        "6002285799",
+        "6002269003",
+        "6001431128",
+        "6001431117",
+        "6001429735"
+      ]
+    },
+    {
       "skill": ".NET",
-      "count": 10,
-      "share": 0.161,
+      "count": 5,
+      "share": 0.079,
       "posting_ids": [
         "6002336821",
         "6002259707",
-        "6002216941",
-        "6002042153",
-        "6001431962"
+        "6001431962",
+        "6000450672",
+        "5998544863"
       ]
     },
     {
       "skill": "Python",
-      "count": 7,
-      "share": 0.113,
+      "count": 5,
+      "share": 0.079,
       "posting_ids": [
         "6002336821",
         "6002285799",
         "6002176116",
-        "6002047540",
-        "6002045330"
+        "6000584103",
+        "5999464681"
+      ]
+    },
+    {
+      "skill": "Oracle",
+      "count": 4,
+      "share": 0.063,
+      "posting_ids": [
+        "6002497719",
+        "6002443309",
+        "6001359358",
+        "6001338372"
+      ]
+    },
+    {
+      "skill": "Agile",
+      "count": 4,
+      "share": 0.063,
+      "posting_ids": [
+        "6002285799",
+        "6002205543",
+        "6001194946",
+        "6001194900"
       ]
     },
     {
       "skill": "AWS",
-      "count": 7,
-      "share": 0.113,
+      "count": 3,
+      "share": 0.048,
       "posting_ids": [
         "6002269003",
-        "6002047540",
-        "6002043162",
-        "6000451682",
-        "6000451685"
-      ]
-    },
-    {
-      "skill": "TypeScript",
-      "count": 7,
-      "share": 0.113,
-      "posting_ids": [
-        "6002049994",
-        "6001419854",
-        "6001330260",
-        "6000451682",
-        "6000451685"
+        "6001190820",
+        "6000659081"
       ]
     },
     {
       "skill": "React",
-      "count": 6,
-      "share": 0.097,
+      "count": 3,
+      "share": 0.048,
       "posting_ids": [
-        "6002216941",
-        "6002049994",
-        "6002047540",
-        "6002047594",
-        "6001443450"
+        "6001431128",
+        "6001431117",
+        "6000659081"
       ]
     },
     {
-      "skill": "Java",
-      "count": 5,
-      "share": 0.081,
+      "skill": "REST APIs",
+      "count": 3,
+      "share": 0.048,
       "posting_ids": [
-        "6002285799",
-        "6002269003",
-        "6002047594",
-        "6001429735",
-        "6000301951"
+        "6001431128",
+        "6001431117",
+        "6000584103"
       ]
     },
     {
-      "skill": "C#",
-      "count": 5,
-      "share": 0.081,
+      "skill": "Machine Learning",
+      "count": 2,
+      "share": 0.032,
       "posting_ids": [
-        "6002216941",
-        "6000451682",
-        "6000451685",
-        "6000451679",
-        "6000451678"
+        "6002631770",
+        "6002176116"
       ]
     },
     {
-      "skill": "SQL Server",
-      "count": 4,
-      "share": 0.065,
+      "skill": "LLMs",
+      "count": 2,
+      "share": 0.032,
       "posting_ids": [
-        "6000451682",
-        "6000451685",
-        "6000451679",
-        "6000451678"
+        "6002443972",
+        "6002176116"
       ]
     },
     {
-      "skill": "Vue.js",
-      "count": 4,
-      "share": 0.065,
+      "skill": "Data Analytics",
+      "count": 2,
+      "share": 0.032,
       "posting_ids": [
-        "6000451682",
-        "6000451685",
-        "6000451679",
-        "6000451678"
+        "6002350218",
+        "6001433223"
       ]
     },
     {
       "skill": "SQL",
-      "count": 3,
-      "share": 0.048,
+      "count": 2,
+      "share": 0.032,
       "posting_ids": [
         "6002289368",
-        "6002045330",
-        "6000301951"
+        "6000450672"
       ]
     },
     {
-      "skill": "Azure",
-      "count": 3,
-      "share": 0.048,
-      "posting_ids": [
-        "6002216941",
-        "6002043450",
-        "6000583274"
-      ]
-    },
-    {
-      "skill": "Go",
+      "skill": "React JS",
       "count": 2,
       "share": 0.032,
       "posting_ids": [
-        "6002269003",
-        "6002105596"
+        "6001431128",
+        "6001431117"
       ]
     },
     {
-      "skill": "Angular",
+      "skill": "Spring Reactive",
       "count": 2,
       "share": 0.032,
       "posting_ids": [
-        "6002216941",
-        "6002047594"
+        "6001431128",
+        "6001431117"
       ]
     },
     {
-      "skill": "Spring Boot",
-      "count": 2,
-      "share": 0.032,
+      "skill": "GPU",
+      "count": 1,
+      "share": 0.016,
       "posting_ids": [
-        "6002047594",
-        "6000301951"
-      ]
-    },
-    {
-      "skill": "Node.js",
-      "count": 2,
-      "share": 0.032,
-      "posting_ids": [
-        "6001443450",
-        "6001419854"
+        "6002442420"
       ]
     }
   ],
-  "posts_with_skills": 28,
-  "skill_coverage": 0.452,
+  "posts_with_skills": 34,
+  "skill_coverage": 0.54,
   "work_mode_shares": {
-    "onsite": 0.2,
-    "hybrid": 0.3,
-    "remote": 0.5
+    "onsite": 0.364,
+    "hybrid": 0.091,
+    "remote": 0.545
   },
   "seniority_shares": {
-    "intern": 0.019,
-    "lead": 0.056,
-    "senior": 0.741,
-    "mid": 0.074,
-    "junior": 0.074,
-    "executive": 0.037
+    "senior": 0.652,
+    "junior": 0.13,
+    "mid": 0.087,
+    "lead": 0.13
   },
   "facts": [
     {
       "id": "market_size",
-      "n_postings": 4048,
-      "agreement": 0.388,
+      "n_postings": 4095,
+      "agreement": 0.292,
       "confidence": "Low",
       "data": {
-        "total_available": 4048,
-        "sampled": 160,
+        "total_available": 4095,
+        "sampled": 216,
         "widened_to_country": false
       },
-      "default_text": "Adzuna reports about 4,048 search matches (unverified; 160 unique listings sampled)."
+      "default_text": "Adzuna reports about 4,095 search matches (unverified; 216 unique listings sampled)."
     },
     {
       "id": "demand",
-      "n_postings": 160,
-      "agreement": 0.388,
+      "n_postings": 216,
+      "agreement": 0.292,
       "confidence": "Low",
       "data": {
-        "raw_fetched": 200,
-        "unique": 160,
-        "relevant": 62
+        "raw_fetched": 250,
+        "unique": 216,
+        "relevant": 63
       },
-      "default_text": "62 postings of 160 unique listings (39%) were relevant to the role."
+      "default_text": "63 postings of 216 unique listings (29%) were relevant to the role."
     },
     {
       "id": "recency",
-      "n_postings": 62,
+      "n_postings": 63,
       "agreement": 1.0,
       "confidence": "Medium",
       "data": {
-        "median_age_days": 0.6,
+        "median_age_days": 1.1,
         "within_7d_pct": 100,
         "within_14d_pct": 100
       },
-      "default_text": "Among the newest 62 listings sampled, median age is 0.6 days and 100% were posted in the last 14 days."
+      "default_text": "Among the newest 63 listings sampled, median age is 1.1 days and 100% were posted in the last 14 days."
     },
     {
       "id": "employers",
-      "n_postings": 62,
+      "n_postings": 63,
       "agreement": 1.0,
       "confidence": "High",
       "data": {
         "top_employers": [
           {
-            "name": "Pinnacle Technical Resources",
-            "count": 7,
-            "share": 0.113
+            "name": "Cisco",
+            "count": 5,
+            "share": 0.079
           },
           {
-            "name": "Capital One",
-            "count": 5,
-            "share": 0.081
+            "name": "Amazon",
+            "count": 3,
+            "share": 0.048
+          },
+          {
+            "name": "Visa",
+            "count": 3,
+            "share": 0.048
+          },
+          {
+            "name": "Oracle Corporation",
+            "count": 2,
+            "share": 0.032
           },
           {
             "name": "Apple",
-            "count": 4,
-            "share": 0.065
-          },
-          {
-            "name": "Maximus",
-            "count": 4,
-            "share": 0.065
-          },
-          {
-            "name": "Cisco",
-            "count": 3,
-            "share": 0.048
+            "count": 2,
+            "share": 0.032
           }
         ]
       },
-      "default_text": "Top hiring employers include Pinnacle Technical Resources, Capital One, Apple."
+      "default_text": "Top hiring employers include Cisco, Amazon, Visa."
     },
     {
       "id": "compensation",
-      "n_postings": 29,
-      "agreement": 0.883,
-      "confidence": "Medium",
+      "n_postings": 25,
+      "agreement": 0.902,
+      "confidence": "Low",
       "data": {
         "currency": "USD",
-        "p25": 136000,
-        "median": 141000,
-        "p75": 169000,
-        "disclosed_count": 29,
-        "disclosure_pct": 47,
-        "assumed_annual_count": 28,
+        "p25": 142000,
+        "median": 169000,
+        "p75": 175000,
+        "disclosed_count": 25,
+        "verified_count": 2,
+        "disclosure_pct": 40,
+        "assumed_annual_count": 23,
         "unknown_period_excluded": 0,
         "stipend_excluded": 0
       },
-      "default_text": "Disclosed pay (47% of postings) has a median of 141,000 USD (middle 50%: 136,000-169,000 USD). (28 assumed annual without explicit period text.)"
+      "default_text": "Disclosed pay (40% of postings) has a median of 169,000 USD (middle 50%: 142,000-175,000 USD). Indicative only \u2014 assumes annual compensation where the source did not establish a pay period. (2 verified, 23 assumed annual without explicit period text.)"
     },
     {
       "id": "skills",
-      "n_postings": 62,
-      "agreement": 0.452,
+      "n_postings": 63,
+      "agreement": 0.54,
       "confidence": "Medium",
       "data": {
         "top_skills": [
-          ".NET (10 of 62 postings)",
-          "Python (7 of 62 postings)",
-          "AWS (7 of 62 postings)",
-          "TypeScript (7 of 62 postings)",
-          "React (6 of 62 postings)"
+          "Java (8 of 63 postings)",
+          ".NET (5 of 63 postings)",
+          "Python (5 of 63 postings)",
+          "Oracle (4 of 63 postings)",
+          "Agile (4 of 63 postings)"
         ],
-        "pct_mentioning_skills": 45,
-        "posts_with_skills": 28,
+        "pct_mentioning_skills": 54,
+        "posts_with_skills": 34,
+        "llm_extraction_count": 23,
+        "deterministic_fallback_count": 11,
+        "empty_extraction_count": 29,
         "thin_skill_evidence": false
       },
-      "default_text": "Most-requested skills (45% of postings mention \u22651 tool): .NET (10 of 62 postings), Python (7 of 62 postings), AWS (7 of 62 postings), TypeScript (7 of 62 postings), React (6 of 62 postings)."
+      "default_text": "Most-requested skills (54% of postings mention \u22651 tool): Java (8 of 63 postings), .NET (5 of 63 postings), Python (5 of 63 postings), Oracle (4 of 63 postings), Agile (4 of 63 postings)."
     }
   ],
   "evidence": {
     "market_size": [],
     "demand": [
       {
-        "id": "6002443309",
-        "title": "Senior Platform Software Engineer",
-        "company": "Oracle Corporation",
-        "url": "https://www.adzuna.com/details/6002443309?utm_medium=api"
-      },
-      {
-        "id": "6002441847",
-        "title": "Sr. Software Developer",
-        "company": "McGuireWoods",
-        "url": "https://www.adzuna.com/details/6002441847?utm_medium=api"
-      },
-      {
-        "id": "6002424601",
-        "title": "Software Engineer, Baseball Solutions",
-        "company": "MLB",
-        "url": "https://www.adzuna.com/details/6002424601?utm_medium=api"
-      }
-    ],
-    "recency": [
-      {
-        "id": "6002443972",
-        "title": "Principal AI & Agentic Software Engineer",
-        "company": "AT&T",
-        "url": "https://www.adzuna.com/details/6002443972?utm_medium=api"
-      },
-      {
-        "id": "6002443495",
-        "title": "Embedded Software Engineer Sr Stf - E5",
-        "company": "Lockheed Martin",
-        "url": "https://www.adzuna.com/details/6002443495?utm_medium=api"
+        "id": "6002542882",
+        "title": "Associate Software Engineer",
+        "company": "Fortive",
+        "url": "https://www.adzuna.com/details/6002542882?utm_medium=api"
       },
       {
         "id": "6002443341",
         "title": "Real-Time Software Engineer - Simulation (Associate or Experienced)",
         "company": "Boeing",
         "url": "https://www.adzuna.com/details/6002443341?utm_medium=api"
+      },
+      {
+        "id": "6002443309",
+        "title": "Senior Platform Software Engineer",
+        "company": "Oracle Corporation",
+        "url": "https://www.adzuna.com/details/6002443309?utm_medium=api"
+      }
+    ],
+    "recency": [
+      {
+        "id": "6002651190",
+        "title": "Sr. Software Engineer",
+        "company": "Cisco",
+        "url": "https://www.adzuna.com/details/6002651190?utm_medium=api"
+      },
+      {
+        "id": "6002647437",
+        "title": "Senior Software Engineer II",
+        "company": "Rocket Lab",
+        "url": "https://www.adzuna.com/details/6002647437?utm_medium=api"
+      },
+      {
+        "id": "6002637874",
+        "title": "Senior Backend Engineer",
+        "company": "Vay",
+        "url": "https://www.adzuna.com/details/6002637874?utm_medium=api"
       }
     ],
     "employers": [
       {
-        "id": "6002288794",
-        "title": "Software Engineer: DevOps/Automation Engineer",
-        "company": "Apple",
-        "url": "https://www.adzuna.com/details/6002288794?utm_medium=api"
+        "id": "6002350218",
+        "title": "Software Development Engineer II, Amazon Flex, Last Mile - UTX",
+        "company": "Amazon",
+        "url": "https://www.adzuna.com/land/ad/6002350218?se=4kGr-gT38RGtX7yeciEipw&utm_medium=api&v=9EF3DAAC131D16F06323A113A522221554D7D930"
       },
       {
-        "id": "6002269003",
-        "title": "Full-stack Engineer 4 (Java, Golang, AWS) (Enterprise Platforms Technology)",
-        "company": "Capital One",
-        "url": "https://www.adzuna.com/land/ad/6002269003?se=CJKYx_L28RGXabZuFe5ivg&utm_medium=api&v=502A37B5AE8CFF781A5D784EA7985536C638610E"
+        "id": "6001430944",
+        "title": "Sr. Software Engineer",
+        "company": "Cisco",
+        "url": "https://www.adzuna.com/details/6001430944?utm_medium=api"
       },
       {
-        "id": "6002260683",
-        "title": "Software Quality Engineer, Retail Engineering, IS&T",
-        "company": "Apple",
-        "url": "https://www.adzuna.com/details/6002260683?utm_medium=api"
+        "id": "6001423456",
+        "title": "Sr. Software Dev Engineer, Amazon Leo Customer Terminal Software",
+        "company": "Amazon",
+        "url": "https://www.adzuna.com/land/ad/6001423456?se=svDEAgX38RGj6o5JssM-ew&utm_medium=api&v=5120EDDDF976ED4297CEA119A1A939261313508E"
       }
     ],
     "compensation": [
       {
-        "id": "6002491879",
-        "title": "Summer 2027 FinTech Platforms Software Engineer Internship",
-        "company": "T-Mobile",
-        "url": "https://www.adzuna.com/details/6002491879?utm_medium=api"
+        "id": "5997438880",
+        "title": "Full-Stack Software Engineer II, Plans",
+        "company": "Wellfit Technologies",
+        "url": "https://www.adzuna.com/details/5997438880?utm_medium=api"
       },
       {
-        "id": "6002045330",
-        "title": "Junior Data Scientist/Junior Full-Stack Engineer \u2013 Remote",
-        "company": "SynergisticIT",
-        "url": "https://www.adzuna.com/details/6002045330?utm_medium=api"
+        "id": "6000450672",
+        "title": "Senior Software Engineer (.NET C# and SQL)",
+        "company": "Fathom Management LLC",
+        "url": "https://www.adzuna.com/details/6000450672?utm_medium=api"
       },
       {
-        "id": "6002047594",
-        "title": "Senior Full Stack Software Engineer \u2013 Java/Spring Boot & Angular/React",
-        "company": "Pinnacle Technical Resources",
-        "url": "https://www.adzuna.com/details/6002047594?utm_medium=api"
+        "id": "6002494672",
+        "title": "NASA Space Reactor-1 Freedom Software Systems Engineer",
+        "company": "CACI",
+        "url": "https://www.adzuna.com/land/ad/6002494672?se=BoYd-AT38RGSCe0hnxOY1A&utm_medium=api&v=28DD3D879340B80AD1E319C39CE506CB227ECFEB"
       }
     ],
     "skills": [
       {
-        "id": "6002442420",
-        "title": "Senior Software Engineer, AI Compute Scheduling",
-        "company": "NVIDIA",
-        "url": "https://www.adzuna.com/details/6002442420?utm_medium=api"
+        "id": "6002631770",
+        "title": "Senior AI/ML Software Engineer",
+        "company": "CVS Health",
+        "url": "https://www.adzuna.com/details/6002631770?utm_medium=api"
       },
       {
-        "id": "6002441822",
-        "title": "Staff Software Engineer, Infrastructure, Google Cloud AI",
-        "company": "Google",
-        "url": "https://www.adzuna.com/details/6002441822?utm_medium=api"
+        "id": "6002497719",
+        "title": "Software Developer 2",
+        "company": "Oracle Corporation",
+        "url": "https://www.adzuna.com/land/ad/6002497719?se=BoYd-AT38RGSCe0hnxOY1A&utm_medium=api&v=63AE89B7F90ECC89A7F92DD842272DF56F9BB467"
       },
       {
-        "id": "6002336821",
-        "title": "Software Engineer III",
-        "company": "FCCU Career",
-        "url": "https://www.adzuna.com/details/6002336821?utm_medium=api"
+        "id": "6002443972",
+        "title": "Principal AI & Agentic Software Engineer",
+        "company": "AT&T",
+        "url": "https://www.adzuna.com/details/6002443972?utm_medium=api"
       }
     ]
   },
   "outlook": {
     "label": "Competitive",
-    "reason": "Score 4/6 (volume=2/2, skill_stack=0/2, seniority=2/2)."
+    "confidence": "Medium",
+    "reason": "Score 4/6 (employer-demand proxy, no candidate-supply data; volume=2/2, skill_stack=0/2, seniority=2/2)."
   },
   "data_source": "live",
-  "fetched_at": "2026-12-13 12:43 UTC",
+  "fetched_at": "2026-12-13 14:54 UTC",
   "widened_to_country": false,
-  "quality_flags": [],
+  "quality_flags": [
+    "keyword_fallback_used"
+  ],
   "run_metrics": {
-    "run_id": "27349128-b856-447b-95c3-e66f3ce498c3",
-    "total_seconds": 39.846,
+    "run_id": "fd4c1afa-ec73-4e90-83f3-262584bc98a0",
+    "total_seconds": 56.995,
     "per_node_seconds": {
-      "intake": 0.013,
-      "clarify": 2.278,
-      "plan_search": 2.101,
-      "fetch_postings": 13.361,
-      "prepare_analysis": 0.003,
-      "analyse_batch": 19.255,
-      "compute_stats": 0.036,
-      "write_brief": 2.725
+      "intake": 0.052,
+      "clarify": 4.081,
+      "plan_search": 4.248,
+      "fetch_postings": 23.111,
+      "prepare_analysis": 0.007,
+      "analyse_batch": 22.667,
+      "compute_stats": 0.037,
+      "write_brief": 2.663
     },
-    "llm_calls": 11,
+    "llm_calls": 14,
     "llm_errors": 0,
-    "fallbacks": 0,
+    "fallbacks": 4,
     "tokens": {
-      "input": 29199,
-      "output": 10510,
-      "total": 39709
+      "input": 39607,
+      "output": 13793,
+      "total": 53400
     },
-    "adzuna_calls": 4
+    "adzuna_calls": 5
   }
 }

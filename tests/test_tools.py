@@ -95,6 +95,42 @@ def test_search_tool_handles_empty_and_errors_without_raising(monkeypatch: pytes
     _patch_client(monkeypatch, [_DummyResponse(401)])
     tm_err = tool.invoke({"name": "search_jobs", "args": {"what": "Unicorn"}, "id": "c2", "type": "tool_call"})
     parsed = json.loads(tm_err.content)
-    assert "error" in parsed
+    assert parsed["error"]
     assert parsed["retryable"] is False
     assert tm_err.artifact == []
+
+
+def test_mocked_model_tool_call_decision_and_execution(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Mocked LLM bound to search_jobs chooses tool args and executes the @tool returning content + artifact."""
+    from langchain_core.messages import AIMessage
+    from langchain_core.runnables import RunnableLambda
+
+    search_tool = build_search_tool(mock=True)
+
+    class _ToolModel:
+        def bind_tools(self, tools):
+            assert any(t.name == "search_jobs" for t in tools)
+            return RunnableLambda(
+                lambda msgs: AIMessage(
+                    content="",
+                    tool_calls=[
+                        {
+                            "name": "search_jobs",
+                            "args": {"what": "Data Analyst", "where": "Austin, TX", "country": "us", "page": 1},
+                            "id": "call_mock_1",
+                            "type": "tool_call",
+                        }
+                    ],
+                )
+            )
+
+    bound = _ToolModel().bind_tools([search_tool])
+    ai_msg = bound.invoke([{"role": "user", "content": "Search Data Analyst in Austin, TX"}])
+    assert len(ai_msg.tool_calls) == 1
+    tc = ai_msg.tool_calls[0]
+    assert tc["name"] == "search_jobs"
+
+    tm = search_tool.invoke(tc)
+    payload = json.loads(tm.content)
+    assert payload["returned"] > 0
+    assert len(tm.artifact) == payload["returned"]
