@@ -320,6 +320,39 @@ def test_app_shows_quality_flags_banner_when_degraded_and_hides_when_clean() -> 
     assert "broadened" in warnings.lower()
 
 
+def test_app_new_request_deletes_finished_thread_from_checkpointer(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Clicking 'New request' deletes the finished thread from MemorySaver."""
+    import scout.housekeeping as hk
+
+    deleted_calls: list[tuple[object, str]] = []
+    orig_delete = hk.delete_thread_safe
+
+    def _spy_delete(checkpointer, thread_id, **kwargs):
+        orig_delete(checkpointer, thread_id, **kwargs)
+        deleted_calls.append((checkpointer, thread_id))
+
+    monkeypatch.setattr(hk, "delete_thread_safe", _spy_delete)
+
+    at = AppTest.from_file(APP_PATH, default_timeout=60).run()
+    at.checkbox(key="demo_toggle").set_value(True).run()
+    at.text_input(key="role").set_value("Data Analyst")
+    at.text_input(key="location").set_value("Bangalore")
+    at.button(key="start_button").click().run()
+    assert not at.exception
+    assert at.session_state["phase"] == "done"
+
+    tid = at.session_state["thread_id"]
+    assert tid
+
+    at.button(key="new_request_button").click().run()
+    assert at.session_state["phase"] == "form"
+    assert at.session_state["thread_id"] is None
+    assert len(deleted_calls) == 1
+    cp, deleted_tid = deleted_calls[0]
+    assert deleted_tid == tid
+    assert cp.get_tuple({"configurable": {"thread_id": tid}}) is None
+
+
 
 
 

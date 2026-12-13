@@ -25,7 +25,9 @@ from scout.guard import (  # noqa: E402
     sanitize_user_id,
     validate_request,
 )
+from scout.config import RUN_TTL_MINUTES  # noqa: E402
 from scout.graph import build_graph  # noqa: E402
+from scout.housekeeping import delete_thread_safe, purge_expired, touch_thread  # noqa: E402
 from scout.memory import load_prefs  # noqa: E402
 from scout.render import _EVIDENCE_LABELS  # noqa: E402
 from scout.runner import advance, initial_state, new_config  # noqa: E402
@@ -85,8 +87,11 @@ def _init_session() -> None:
 
 
 def _reset_session() -> None:
-    """Reset per-run session state back to the initial request form."""
+    """Delete the current thread from MemorySaver and reset per-run session state."""
     ss = st.session_state
+    if ss.get("thread_id"):
+        graph, _ = get_runtime()
+        delete_thread_safe(getattr(graph, "checkpointer", None), ss.thread_id)
     ss.phase = "form"
     ss.thread_id = None
     ss.pause = None
@@ -100,6 +105,10 @@ def _run_step(payload: Any) -> None:
     """Advance or resume the graph once and update st.session_state."""
     ss = st.session_state
     graph, _ = get_runtime()
+    checkpointer = getattr(graph, "checkpointer", None)
+    purge_expired(checkpointer, RUN_TTL_MINUTES)
+    if ss.thread_id:
+        touch_thread(ss.thread_id)
     cfg = new_config(ss.thread_id)
     try:
         with st.status("Building your market brief...", expanded=True) as status:

@@ -1294,6 +1294,47 @@ def test_observability_metrics_and_safe_json_logging() -> None:
         obs_logger.removeHandler(mem_handler)
 
 
+def test_housekeeping_ttl_expiry_fresh_stay_and_paused_stay() -> None:
+    """Expired threads are deleted from MemorySaver, while fresh and non-expired paused runs stay."""
+    from langgraph.checkpoint.memory import MemorySaver
+    from langgraph.store.memory import InMemoryStore
+    from scout.graph import build_graph
+    from scout.housekeeping import ThreadRegistry
+    from scout.runner import advance, initial_state, new_config
+
+    now = [1000.0]
+    reg = ThreadRegistry(clock=lambda: now[0])
+    cp = MemorySaver()
+    g = build_graph(cp, InMemoryStore())
+
+    # Run 1: finishes at t=1000
+    cfg_old = new_config(thread_id="hk-old")
+    advance(g, initial_state({"role": "Data Analyst", "location": "Austin, TX"}, use_mock_jobs=True), cfg_old)
+    reg.touch("hk-old")
+
+    # Advance 50 minutes -> paused run starts at t=4000, fresh run starts at t=4000
+    now[0] += 50 * 60
+    cfg_paused = new_config(thread_id="hk-paused")
+    pause = advance(g, initial_state({"role": "Engineer", "location": "Texas"}, use_mock_jobs=True), cfg_paused)
+    assert pause is not None
+    reg.touch("hk-paused")
+
+    cfg_fresh = new_config(thread_id="hk-fresh")
+    advance(g, initial_state({"role": "Data Analyst", "location": "Bangalore"}, use_mock_jobs=True), cfg_fresh)
+    reg.touch("hk-fresh")
+
+    # Advance another 15 minutes (total 65 min since hk-old, 15 min since hk-paused and hk-fresh)
+    now[0] += 15 * 60
+    deleted = reg.purge_expired(cp, ttl_minutes=60)
+    assert deleted == ["hk-old"]
+
+    # Expired run has no values left in MemorySaver
+    assert not g.get_state(cfg_old).values
+    # Fresh and paused runs are still intact
+    assert g.get_state(cfg_fresh).values.get("brief")
+    assert g.get_state(cfg_paused).next == ("clarify",)
+
+
 
 
 

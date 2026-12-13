@@ -36,6 +36,9 @@ CONF_HIGH_AGREEMENT: float = 0.70
 CONF_MED_N: int = 15
 CONF_MED_AGREEMENT: float = 0.40
 
+# In-memory checkpoint housekeeping
+RUN_TTL_MINUTES: int = int(os.getenv("RUN_TTL_MINUTES", "60"))
+
 # Skill recommendation and chart thresholds
 SKILL_MIN_POSTINGS: int = 5
 SKILL_MIN_SHARE: float = 0.15
