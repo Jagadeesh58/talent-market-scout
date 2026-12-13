@@ -400,10 +400,12 @@ def main() -> None:
                     st.markdown("#### Recommendations")
                     st.write(f"**Suggested Job Title:** {rec.get('suggested_title', '')}")
                     if isinstance(sal, dict) and sal.get("median") is not None:
+                        assumed_cnt = int(sal.get("assumed_annual_count", 0))
+                        assumed_note = f" ({assumed_cnt} assumed annual)" if assumed_cnt > 0 else ""
                         st.write(
                             f"**Salary Band ({sal.get('currency', 'USD')}, annual):** "
                             f"Median {format_money(sal.get('median'))} "
-                            f"(Middle 50%: {format_money(sal.get('p25'))} – {format_money(sal.get('p75'))})"
+                            f"(Middle 50%: {format_money(sal.get('p25'))} – {format_money(sal.get('p75'))}){assumed_note}"
                         )
                     else:
                         st.info("Recommended salary band suppressed (fewer than 5 postings disclosed pay).")

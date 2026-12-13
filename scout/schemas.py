@@ -165,6 +165,7 @@ class SalaryBand(BaseModel):
     max_val: float | None = None
     disclosed_count: int = 0
     disclosure_rate: float = 0.0
+    assumed_annual_count: int = 0
 
 
 class Recommendations(BaseModel):

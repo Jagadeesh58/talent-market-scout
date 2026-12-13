@@ -984,6 +984,7 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
             max_val=sal_data.get("max_val"),
             disclosed_count=disclosed_count,
             disclosure_rate=float(sal_data.get("disclosure_rate", 0.0)),
+            assumed_annual_count=int(sal_data.get("assumed_annual_count", 0)),
         )
         if disclosed_count >= 5
         else None

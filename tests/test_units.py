@@ -858,8 +858,24 @@ def test_annual_salary_mandatory_conversions_and_invalid_values() -> None:
 
 
 def test_9100_missing_period_vs_monthly_regression() -> None:
-    """$9,100 without period evidence is excluded; $9,100 with monthly evidence normalizes to $109,200."""
+    """Below annual floor without period is excluded; $9,100 without period is assumed_annual; $9,100 monthly is $109,200."""
     from scout.normalize import normalize_posting_salary
+
+    below_floor_post = {
+        "id": "reg0",
+        "title": "Data Analyst",
+        "company": "Co0",
+        "created": "2026-12-10T00:00:00Z",
+        "salary_min": 2000,
+        "salary_max": 2000,
+        "salary_predicted": False,
+        "description": "Analyze business metrics and build dashboards.",
+        "country": "us",
+    }
+    res_below = normalize_posting_salary(below_floor_post)
+    assert res_below["eligible"] is False
+    assert res_below["annual_amount"] is None
+    assert res_below["exclusion_reason"] == "unknown_period"
 
     missing_period_post = {
         "id": "reg1",
@@ -873,9 +889,9 @@ def test_9100_missing_period_vs_monthly_regression() -> None:
         "country": "us",
     }
     res_missing = normalize_posting_salary(missing_period_post)
-    assert res_missing["eligible"] is False
-    assert res_missing["annual_amount"] is None
-    assert res_missing["exclusion_reason"] == "unknown_period"
+    assert res_missing["eligible"] is True
+    assert res_missing["period_source"] == "assumed_annual"
+    assert res_missing["annual_amount"] == 9100.0
 
     monthly_post = {
         "id": "reg2",
@@ -893,9 +909,9 @@ def test_9100_missing_period_vs_monthly_regression() -> None:
     assert res_monthly["period"] == "month"
     assert res_monthly["annual_amount"] == 109200.0
 
-    # Verify stats never absorbs the 9,100 missing-period posting into annual stats
+    # Verify stats excludes below-floor missing-period posting from annual stats
     posts = [
-        missing_period_post,
+        below_floor_post,
         *[
             {
                 "id": f"yr{i}",
@@ -1534,6 +1550,179 @@ def test_base_salary_vs_non_base_component_classification_all_scenarios() -> Non
     comp_ids = {ref["id"] for ref in st["evidence"]["compensation"]}
     assert comp_ids <= {"v1", "v2", "v3", "v4", "v5"}
     assert "nb1" not in comp_ids and "amb1" not in comp_ids
+
+
+def test_api_salary_mismatch_and_unpriced_base_regression() -> None:
+    """Issue 2 (A-H): API salary contradicting description evidence is excluded as ambiguous."""
+    from scout.normalize import classify_compensation_components, normalize_posting_salary
+
+    # A. Mandatory regression: API $200,000/year vs explicit $100,000/year base + $10,000 bonus -> ambiguous
+    comp_a = classify_compensation_components(
+        "Data Analyst",
+        "Base salary is $100,000 per year. A separate signing bonus is $10,000.",
+        salary_min=200000,
+        salary_max=200000,
+    )
+    assert comp_a["status"] == "ambiguous"
+    assert comp_a["reason"] == "ambiguous_compensation"
+    res_a = normalize_posting_salary({
+        "id": "a", "title": "Data Analyst", "country": "us",
+        "salary_min": 200000, "salary_max": 200000, "salary_period": "year",
+        "description": "Base salary is $100,000 per year. A separate signing bonus is $10,000.",
+    })
+    assert res_a["eligible"] is False
+    assert res_a["exclusion_reason"] == "ambiguous_compensation"
+    assert res_a["annual_amount"] is None
+
+    # B. API $80,000/year vs $100,000/year explicit base salary -> ambiguous
+    res_b = normalize_posting_salary({
+        "id": "b", "title": "Data Analyst", "country": "us",
+        "salary_min": 80000, "salary_max": 80000, "salary_period": "year",
+        "description": "Base salary is $100,000 per year.",
+    })
+    assert res_b["eligible"] is False
+    assert res_b["exclusion_reason"] == "ambiguous_compensation"
+
+    # C. API $100,000/year matching explicit $100,000/year base salary + $10,000 bonus -> accepted
+    res_c = normalize_posting_salary({
+        "id": "c", "title": "Data Analyst", "country": "us",
+        "salary_min": 100000, "salary_max": 100000, "salary_period": "year",
+        "description": "Base salary is $100,000 per year. A separate signing bonus is $10,000.",
+    })
+    assert res_c["eligible"] is True
+    assert res_c["annual_amount"] == 100000.0
+
+    # D. API $10,000/year matching only the signing bonus -> excluded
+    res_d = normalize_posting_salary({
+        "id": "d", "title": "Data Analyst", "country": "us",
+        "salary_min": 10000, "salary_max": 10000, "salary_period": "year",
+        "description": "Base salary is $100,000 per year. A separate signing bonus is $10,000.",
+    })
+    assert res_d["eligible"] is False
+    assert res_d["exclusion_reason"] == "non_base_compensation"
+
+    # E. API salary with explicit year metadata, no monetary description evidence, no non-base cue -> accepted
+    res_e = normalize_posting_salary({
+        "id": "e", "title": "Data Analyst", "country": "us",
+        "salary_min": 110000, "salary_max": 120000, "salary_period": "year",
+        "description": "Analyze 5 years of customer metrics and build SQL dashboards.",
+    })
+    assert res_e["eligible"] is True
+    assert res_e["annual_amount"] == 115000.0
+
+    # Rule 8: Unpriced base salary statement + separate priced bonus -> excluded as ambiguous
+    res_unpriced = normalize_posting_salary({
+        "id": "u1", "title": "Data Analyst", "country": "us",
+        "salary_min": 100000, "salary_max": 100000, "salary_period": "year",
+        "description": "Competitive base salary. Plus a $10,000 signing bonus.",
+    })
+    assert res_unpriced["eligible"] is False
+    assert res_unpriced["exclusion_reason"] == "ambiguous_compensation"
+
+    # G. Base salary linked to API + unpriced bonus mention -> accepted
+    res_g = normalize_posting_salary({
+        "id": "g", "title": "Data Analyst", "country": "us",
+        "salary_min": 95000, "salary_max": 95000, "salary_period": "year",
+        "description": "Base salary is $95,000 per year. Eligible for annual discretionary bonus.",
+    })
+    assert res_g["eligible"] is True
+    assert res_g["annual_amount"] == 95000.0
+
+    # F. Five valid salaries + one mismatched API salary ($200k vs $100k) -> mismatched does not affect stats
+    valid_posts = [
+        {
+            "id": f"ok{i}",
+            "title": "Data Analyst",
+            "company": f"Co{i}",
+            "created": "2026-12-10T00:00:00Z",
+            "country": "us",
+            "salary_min": 100000,
+            "salary_max": 100000,
+            "salary_period": "year",
+            "description": "Base salary is $100,000 per year.",
+            "url": f"https://example.com/ok{i}",
+        }
+        for i in range(5)
+    ]
+    mismatched = {
+        "id": "mismatch",
+        "title": "Data Analyst",
+        "company": "BadCo",
+        "created": "2026-12-10T00:00:00Z",
+        "country": "us",
+        "salary_min": 200000,
+        "salary_max": 200000,
+        "salary_period": "year",
+        "description": "Base salary is $100,000 per year. A separate signing bonus is $10,000.",
+        "url": "https://example.com/mismatch",
+    }
+    all_posts = valid_posts + [mismatched]
+    exts = [{"id": p["id"], "relevant": True, "skills": []} for p in all_posts]
+    st = compute_stats(all_posts, exts, title_variants=["Data Analyst"])
+    assert st["salary"]["disclosed_count"] == 5
+    assert st["salary"]["median"] == 100000.0
+    assert st["salary"]["p25"] == 100000.0
+    assert st["salary"]["p75"] == 100000.0
+    assert st["salary"]["ambiguous_compensation_excluded"] == 1
+    assert "mismatch" not in {ref["id"] for ref in st["evidence"]["compensation"]}
+
+
+def test_missing_period_at_or_above_annual_floor_is_assumed_annual() -> None:
+    """Adzuna record with no period, not predicted, and >= annual floor is assumed_annual and capped at Medium."""
+    from scout.normalize import normalize_posting_salary, to_posting
+
+    posting = to_posting(
+        {
+            "id": "adz-assumed-1",
+            "title": "Data Analyst",
+            "company": {"display_name": "Acme"},
+            "location": {"display_name": "Austin, TX"},
+            "created": "2026-12-10T00:00:00Z",
+            "description": "Great job.",
+            "salary_min": 120000,
+            "salary_max": 140000,
+            "salary_is_predicted": "0",
+            "redirect_url": "https://www.adzuna.com/land/ad/1",
+        },
+        country="us",
+    )
+    res = normalize_posting_salary(posting)
+    assert res["eligible"] is True
+    assert res["period"] == "year"
+    assert res["period_source"] == "assumed_annual"
+    assert res["annual_amount"] == 130000.0
+
+    # When most salaries are assumed_annual, compensation confidence must not be High
+    posts = [
+        {**posting, "id": f"p{i}"} for i in range(60)
+    ]
+    exts = [{"id": f"p{i}", "relevant": True, "skills": []} for i in range(60)]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"])
+    assert st["salary"]["assumed_annual_count"] == 60
+    assert st["salary"]["disclosed_count"] == 60
+    comp_fact = next(f for f in st["facts"] if f["id"] == "compensation")
+    assert comp_fact["confidence"] != "High"
+    assert "assumed annual" in comp_fact["default_text"].lower()
+
+
+@pytest.mark.parametrize(
+    "low, high, text, expected",
+    [
+        (100000, 200000, "Base salary is $100,000 - $120,000 per year.", "ambiguous"),
+        (100000, 120000, "Base salary is $100,000 - $120,000 per year.", "base"),
+        (100000, 120000, "Base salary is $100,000 per year.", "ambiguous"),
+        (90000, 110000, "Base salary is $100,000 per year.", "ambiguous"),
+        (100000, 100000, "Base salary is $100,000 per year.", "base"),
+        (100000, 120000, "Base salary between $100,000 and $120,000 per year.", "base"),
+        (100000, 120000, "Base salary 100k-120k.", "base"),
+        (100000, 120000, "Great job.", "base"),
+    ],
+)
+def test_salary_range_must_match_both_ends(low, high, text, expected):
+    from scout.normalize import classify_compensation_components
+
+    result = classify_compensation_components("Analyst", text, low, high)
+    assert result["status"] == expected
 
 
 

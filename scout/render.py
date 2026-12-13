@@ -77,10 +77,12 @@ def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
     lines.append(f"- **Suggested Job Title**: {rec.get('suggested_title', role)}")
     if isinstance(sal, dict) and sal.get("median") is not None:
         cur = sal.get("currency", "USD")
+        assumed_cnt = int(sal.get("assumed_annual_count", 0))
+        assumed_note = f"; {assumed_cnt} assumed annual" if assumed_cnt > 0 else ""
         lines.append(
             f"- **Salary Band ({cur}, {sal.get('period', 'annual')})**: "
             f"Median {_fmt_money(sal['median'])} (Middle 50%: {_fmt_money(sal.get('p25'))} – {_fmt_money(sal.get('p75'))}; "
-            f"disclosed in {_n_postings(int(sal.get('disclosed_count', 0)))}, {round(sal.get('disclosure_rate', 0.0) * 100)}%)"
+            f"disclosed in {_n_postings(int(sal.get('disclosed_count', 0)))}, {round(sal.get('disclosure_rate', 0.0) * 100)}%{assumed_note})"
         )
     else:
         lines.append("- **Salary Band**: Suppressed (fewer than 5 postings disclosed pay)")

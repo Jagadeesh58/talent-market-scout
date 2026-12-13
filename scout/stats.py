@@ -212,6 +212,7 @@ def compute_stats(
     weekly_converted = 0
     monthly_converted = 0
     annual_count = 0
+    assumed_annual_count = 0
     salary_pairs: list[tuple[float, dict[str, Any]]] = []
 
     for p in relevant_posts:
@@ -251,6 +252,8 @@ def compute_stats(
             monthly_converted += 1
         elif period == "year":
             annual_count += 1
+        if norm.get("period_source") == "assumed_annual":
+            assumed_annual_count += 1
 
         local_cur = default_currency_for_country(str(p.get("country", "us")))
         converted_val = convert(float(norm["annual_amount"]), local_cur, target_currency)
@@ -419,7 +422,15 @@ def compute_stats(
             "id": "compensation",
             "n_postings": disclosed_count,
             "agreement": round(sal_agreement, 3),
-            "confidence": confidence_for(disclosed_count, sal_agreement),
+            "confidence": (
+                "Medium"
+                if (
+                    confidence_for(disclosed_count, sal_agreement) == "High"
+                    and disclosed_count > 0
+                    and assumed_annual_count > (disclosed_count / 2)
+                )
+                else confidence_for(disclosed_count, sal_agreement)
+            ),
             "data": {
                 "currency": target_currency,
                 "p25": round(p25) if (disclosed_count >= 5 and p25 is not None) else None,
@@ -427,6 +438,7 @@ def compute_stats(
                 "p75": round(p75) if (disclosed_count >= 5 and p75 is not None) else None,
                 "disclosed_count": disclosed_count,
                 "disclosure_pct": round(disclosure_rate * 100),
+                "assumed_annual_count": assumed_annual_count,
                 "unknown_period_excluded": unknown_period_excluded,
                 "stipend_excluded": stipend_excluded,
             },
@@ -442,6 +454,11 @@ def compute_stats(
                         if disclosed_count > 0
                         else "Too few postings disclosed pay for a reliable figure."
                     )
+                )
+                + (
+                    f" ({assumed_annual_count} assumed annual without explicit period text.)"
+                    if assumed_annual_count > 0
+                    else ""
                 )
                 + (
                     f" ({_n_postings(unknown_period_excluded)} excluded because pay period could not be verified.)"
@@ -553,6 +570,7 @@ def compute_stats(
             "weekly_converted": weekly_converted,
             "monthly_converted": monthly_converted,
             "annual_count": annual_count,
+            "assumed_annual_count": assumed_annual_count,
         },
         "skills": top_skills,
         "posts_with_skills": posts_with_skills,

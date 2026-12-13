@@ -545,9 +545,20 @@ _CLAUSE_SPLIT_RE = re.compile(
     re.IGNORECASE,
 )
 
+SALARY_MATCH_TOLERANCE = 0.05
+_BETWEEN_RE = re.compile(
+    r"\bbetween\s+([$£€₹]?\s*\d[\d,]*(?:\.\d+)?\s*[kK]?)\s+and\s+([$£€₹]?\s*\d[\d,]*(?:\.\d+)?\s*[kK]?)",
+    re.IGNORECASE,
+)
+
 _MONEY_SPAN_RE = re.compile(
-    r"(?:[$£€₹]\s*)?(\d[\d,]*(?:\.\d+)?)\s*([kK]?)"
-    r"(?:\s*(?:[-–—]|to)\s*(?:[$£€₹]\s*)?(\d[\d,]*(?:\.\d+)?)\s*([kK]?))?"
+    r"([$£€₹]\s*)?(\d[\d,]*(?:\.\d+)?)\s*([kK]?)"
+    r"(?:\s*(?:[-–—]|to)\s*([$£€₹]\s*)?(\d[\d,]*(?:\.\d+)?)\s*([kK]?))?"
+)
+
+_PERIOD_WORD_RE = re.compile(
+    r"\b(?:per\s+(?:hour|hr|day|week|month|year|annum)|hourly|daily|weekly|monthly|yearly|annually|p\.?\s*a\.?)\b|/\s*(?:hour|hr|day|week|wk|month|mo|year|yr)\b",
+    re.IGNORECASE,
 )
 
 _PART_TIME_RE = re.compile(
@@ -610,20 +621,24 @@ def classify_compensation_components(
     has_any_base_cue = False
     has_any_non_base_cue = False
 
-    for clause in _CLAUSE_SPLIT_RE.split(cleaned):
+    for clause in _CLAUSE_SPLIT_RE.split(_BETWEEN_RE.sub(r"\1 - \2", cleaned)):
         c = clause.strip()
         if not c:
             continue
         has_base = bool(_BASE_COMP_RE.search(c))
         has_non_base = bool(_NON_BASE_RE.search(c))
+        has_period = bool(_PERIOD_WORD_RE.search(c))
         if has_base:
             has_any_base_cue = True
         if has_non_base:
             has_any_non_base_cue = True
 
         for m in _MONEY_SPAN_RE.finditer(c):
-            v1 = _parse_desc_number(m.group(1), m.group(2))
-            v2 = _parse_desc_number(m.group(3), m.group(4)) if m.group(3) else None
+            has_currency_or_k = bool(m.group(1) or m.group(3) or m.group(4) or m.group(6))
+            if not (has_currency_or_k or has_base or has_non_base or has_period):
+                continue
+            v1 = _parse_desc_number(m.group(2), m.group(3) or "")
+            v2 = _parse_desc_number(m.group(5), m.group(6) or "") if m.group(5) else None
             vals = [v for v in (v1, v2) if v is not None]
             if not vals:
                 continue
@@ -642,14 +657,15 @@ def classify_compensation_components(
     def _matches_api(vals: list[float]) -> bool:
         if not structured_vals:
             return False
-        return any(abs(dv - sv) / max(sv, 1e-9) <= 0.15 for dv in vals for sv in structured_vals)
+        pairs = ((min(vals), min(structured_vals)), (max(vals), max(structured_vals)))
+        return all(abs(text - api) / api <= SALARY_MATCH_TOLERANCE for text, api in pairs)
 
     if structured_vals:
         matched_base = [snip for vals, snip in base_mentions if _matches_api(vals)]
         matched_non_base = [snip for vals, snip in non_base_mentions if _matches_api(vals)]
         matched_neutral = [snip for vals, snip in neutral_mentions if _matches_api(vals)]
 
-        # Rule 1 & 4: Explicit base (or clean neutral) matches API salary and does not collide with non-base
+        # Rules 1, 2, 3, 7: API salary links cleanly or collides with non-base
         if matched_base and not matched_non_base:
             return {"status": "base", "reason": None, "evidence": matched_base[0]}
         if matched_base and matched_non_base:
@@ -667,14 +683,22 @@ def classify_compensation_components(
         if matched_neutral and not matched_non_base:
             return {"status": "base", "reason": None, "evidence": matched_neutral[0]}
 
-        # No monetary match in description, but non-base cues appear without explicit base cue -> ambiguous/non-base
-        if has_any_non_base_cue and not has_any_base_cue:
-            if not base_mentions and not neutral_mentions:
-                return {
-                    "status": "ambiguous",
-                    "reason": "ambiguous_compensation",
-                    "evidence": "non-base compensation wording without identifiable base salary",
-                }
+        # Rules 4, 6, 8: Description contains monetary compensation evidence that contradicts or fails to match API salary
+        if base_mentions or non_base_mentions or neutral_mentions:
+            return {
+                "status": "ambiguous",
+                "reason": "ambiguous_compensation",
+                "evidence": "API salary does not match monetary compensation evidence in description",
+            }
+
+        # Non-base compensation wording without any linked base salary -> ambiguous
+        if has_any_non_base_cue:
+            return {
+                "status": "ambiguous",
+                "reason": "ambiguous_compensation",
+                "evidence": "non-base compensation wording without identifiable base salary",
+            }
+        # Rule 5: No monetary compensation evidence or non-base cues in snippet -> preserve API-field fallback
         return {"status": "base", "reason": None, "evidence": ""}
 
     if non_base_mentions and not base_mentions:
@@ -834,7 +858,7 @@ def normalize_posting_salary(posting: dict[str, Any]) -> dict[str, Any]:
     comp = classify_compensation_components(title, desc, raw_min, raw_max)
     if comp["status"] == "non_base_only":
         return {"eligible": False, "annual_amount": None, "period": "unknown", "period_source": "none", "exclusion_reason": "non_base_compensation", "evidence": comp["evidence"]}
-    if comp["status"] == "ambiguous":
+    if comp["status"] == "ambiguous" and detect_salary_period(posting)["status"] != "ambiguous":
         return {"eligible": False, "annual_amount": None, "period": "unknown", "period_source": "none", "exclusion_reason": "ambiguous_compensation", "evidence": comp["evidence"]}
 
     period_info = detect_salary_period(posting)
@@ -842,26 +866,35 @@ def normalize_posting_salary(posting: dict[str, Any]) -> dict[str, Any]:
         return {"eligible": False, "annual_amount": None, "period": "unknown", "period_source": period_info["source"], "exclusion_reason": "ambiguous_period", "evidence": period_info["evidence"]}
 
     period = period_info["period"]
+    period_source = period_info["source"]
+    evidence = period_info["evidence"]
+    local_cur = default_currency_for_country(str(posting.get("country", "us")))
     if period == "unknown":
-        return {"eligible": False, "annual_amount": None, "period": "unknown", "period_source": "none", "exclusion_reason": "unknown_period", "evidence": period_info["evidence"]}
+        vals = [v for v in (v_min, v_max) if v is not None]
+        mid = sum(vals) / len(vals)
+        if mid >= get_annual_floor(local_cur):
+            period = "year"
+            period_source = "assumed_annual"
+            evidence = "assumed annual (no period in data or text; >= annual floor)"
+        else:
+            return {"eligible": False, "annual_amount": None, "period": "unknown", "period_source": "none", "exclusion_reason": "unknown_period", "evidence": evidence}
 
     if period == "hour":
         sched = is_part_time_or_fixed_term(title, desc, str(posting.get("employment_type", "")))
         if sched:
-            return {"eligible": False, "annual_amount": None, "period": period, "period_source": period_info["source"], "exclusion_reason": "part_time_hourly", "evidence": sched}
+            return {"eligible": False, "annual_amount": None, "period": period, "period_source": period_source, "exclusion_reason": "part_time_hourly", "evidence": sched}
 
-    local_cur = default_currency_for_country(str(posting.get("country", "us")))
     ann = annual_salary(v_min, v_max, local_cur, period=period)
     if ann is None:
-        return {"eligible": False, "annual_amount": None, "period": period, "period_source": period_info["source"], "exclusion_reason": "implausible", "evidence": period_info["evidence"]}
+        return {"eligible": False, "annual_amount": None, "period": period, "period_source": period_source, "exclusion_reason": "implausible", "evidence": evidence}
 
     return {
         "eligible": True,
         "annual_amount": ann,
         "period": period,
-        "period_source": period_info["source"],
+        "period_source": period_source,
         "exclusion_reason": None,
-        "evidence": period_info["evidence"],
+        "evidence": evidence,
     }
 
 
