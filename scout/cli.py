@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from scout.config import FX_TO_USD
 from scout.graph import build_graph
 from scout.runner import advance, initial_state, new_config, parse_plan_edits, resume
 
@@ -27,6 +28,10 @@ def _build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     """Execute a full Talent Market Scout run, handling any human-in-the-loop pause."""
     args = _build_parser().parse_args(argv)
+    cur = str(args.currency or "").strip().upper()
+    if cur and cur not in FX_TO_USD:
+        print(f"Error: currency '{cur}' is not supported. Supported currencies: {', '.join(sorted(FX_TO_USD))}.")
+        return 2
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
 

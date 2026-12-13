@@ -745,6 +745,36 @@ def test_license_and_readme_live_demo_section() -> None:
     assert "live demo" in readme_head
 
 
+def test_unsupported_currencies_rejected_and_supported_work() -> None:
+    """JPY and AED are rejected in convert(), guard, CLI, and intake; USD, INR, and GBP still work."""
+    import pytest
+    from scout.cli import main as cli_main
+    from scout.guard import validate_request
+    from scout.nodes import intake
+    from scout.normalize import convert
+
+    # Supported currencies work
+    assert convert(100.0, "USD", "USD") == 100.0
+    assert convert(100.0, "GBP", "USD") > 100.0
+    assert convert(84000.0, "INR", "USD") > 0
+
+    # Unsupported currencies fail in convert() instead of silently using 1.0
+    for bad in ("JPY", "AED"):
+        with pytest.raises(ValueError, match="Unsupported"):
+            convert(1000.0, bad, "USD")
+        with pytest.raises(ValueError, match="Unsupported"):
+            convert(1000.0, "USD", bad)
+
+        _, errs = validate_request("Data Analyst", "Bangalore", currency=bad)
+        assert any(bad in e and "not supported" in e.lower() for e in errs)
+
+        assert cli_main(["--demo", "--role", "Data Analyst", "--location", "Bangalore", "--currency", bad]) != 0
+
+        out = intake({"raw_request": {"role": "Data Analyst", "location": "Bangalore", "currency": bad}, "use_mock_jobs": True})
+        assert out["request"].get("currency") != bad
+
+
+
 
 
 

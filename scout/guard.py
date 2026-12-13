@@ -8,6 +8,7 @@ import time
 from datetime import datetime, timezone
 from typing import Callable
 
+from scout.config import FX_TO_USD
 from scout.memory import sanitize_user_id
 
 _CTRL_RE = re.compile(r"[\x00-\x1f\x7f]+")
@@ -52,8 +53,13 @@ def validate_request(
     elif len(raw_loc) > 80:
         errors.append("Location must be 80 characters or fewer.")
 
-    if clean_cur and not _CURRENCY_RE.match(clean_cur):
-        errors.append("Currency must be blank or a 3-letter ISO code (e.g. USD, INR, GBP).")
+    if clean_cur:
+        if not _CURRENCY_RE.match(clean_cur):
+            errors.append("Currency must be blank or a 3-letter ISO code (e.g. USD, INR, GBP).")
+        elif clean_cur not in FX_TO_USD:
+            errors.append(
+                f"Currency '{clean_cur}' is not supported. Supported currencies: {', '.join(sorted(FX_TO_USD))}."
+            )
 
     if clean_wm not in VALID_WORK_MODES:
         errors.append(f"Work mode must be one of: {', '.join(VALID_WORK_MODES)}.")

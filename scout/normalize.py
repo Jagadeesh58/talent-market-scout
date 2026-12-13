@@ -74,6 +74,22 @@ _COUNTRY_KEYWORDS = {
     "delhi": "in",
     "hyderabad": "in",
     "pune": "in",
+    "chennai": "in",
+    "kolkata": "in",
+    "calcutta": "in",
+    "ahmedabad": "in",
+    "jaipur": "in",
+    "kochi": "in",
+    "chandigarh": "in",
+    "noida": "in",
+    "gurugram": "in",
+    "gurgaon": "in",
+    "indore": "in",
+    "lucknow": "in",
+    "nagpur": "in",
+    "surat": "in",
+    "coimbatore": "in",
+    "visakhapatnam": "in",
     "uk": "gb",
     "united kingdom": "gb",
     "london": "gb",
@@ -85,6 +101,7 @@ _COUNTRY_KEYWORDS = {
     "new york": "us",
     "california": "us",
     "san francisco": "us",
+    "indiana": "us",
     "smalltown": "us",
     "canada": "ca",
     "toronto": "ca",
@@ -94,6 +111,81 @@ _COUNTRY_KEYWORDS = {
     "berlin": "de",
     "singapore": "sg",
 }
+
+_UNSUPPORTED_COUNTRY_KEYWORDS = {
+    "dubai": "ae",
+    "abu dhabi": "ae",
+    "sharjah": "ae",
+    "uae": "ae",
+    "united arab emirates": "ae",
+    "doha": "qa",
+    "qatar": "qa",
+    "riyadh": "sa",
+    "saudi arabia": "sa",
+}
+
+
+def is_unsupported_country(location: str, typed_country: str = "") -> tuple[bool, str]:
+    """Return (True, code) if typed_country or location belongs to a region Adzuna does not cover."""
+    typed = str(typed_country or "").strip().lower()
+    if typed:
+        return (typed not in COUNTRY_CURRENCY, typed)
+    loc = str(location or "").lower()
+    for kw, code in _UNSUPPORTED_COUNTRY_KEYWORDS.items():
+        if re.search(rf"(?<![a-z]){re.escape(kw)}(?![a-z])", loc):
+            return (True, code)
+    return (False, "")
+
+
+_COUNTRY_NAMES = {
+    "united states": "us",
+    "usa": "us",
+    "america": "us",
+    "united kingdom": "gb",
+    "uk": "gb",
+    "britain": "gb",
+    "england": "gb",
+    "india": "in",
+    "australia": "au",
+    "canada": "ca",
+    "germany": "de",
+    "france": "fr",
+    "netherlands": "nl",
+    "italy": "it",
+    "spain": "es",
+    "austria": "at",
+    "belgium": "be",
+    "poland": "pl",
+    "brazil": "br",
+    "mexico": "mx",
+    "new zealand": "nz",
+    "singapore": "sg",
+    "south africa": "za",
+    "switzerland": "ch",
+    "japan": "jp",
+    "uae": "ae",
+    "united arab emirates": "ae",
+    "qatar": "qa",
+    "saudi arabia": "sa",
+    "china": "cn",
+    "south korea": "kr",
+    "korea": "kr",
+}
+
+
+def resolve_country_answer(answer: str) -> str:
+    """Resolve a human country answer (name or 2-letter ISO code) into a lowercase code."""
+    cleaned = re.sub(r"[^a-z\s]", "", str(answer or "").strip().lower()).strip()
+    if not cleaned:
+        return ""
+    if len(cleaned) == 2 and cleaned.isalpha():
+        return cleaned
+    if cleaned in _COUNTRY_NAMES:
+        return _COUNTRY_NAMES[cleaned]
+    for name, code in _COUNTRY_NAMES.items():
+        if re.search(rf"(?<![a-z]){re.escape(name)}(?![a-z])", cleaned):
+            return code
+    return guess_country(cleaned, "")
 
 # ~60 skill spelling aliases mapped to canonical display names
 ALIASES: dict[str, str] = {
@@ -330,7 +422,7 @@ def guess_country(location: str, default: str = "us") -> str:
     for kw, code in _COUNTRY_KEYWORDS.items():
         if re.search(rf"(?<![a-z]){re.escape(kw)}(?![a-z])", loc):
             return code
-    return default.lower() or "us"
+    return default.lower()
 
 
 def annual_salary(salary_min: float | None, salary_max: float | None, currency: str = "USD") -> float | None:
@@ -352,9 +444,11 @@ def convert(amount: float, from_currency: str, to_currency: str) -> float:
     dst = to_currency.upper()
     if src == dst:
         return amount
-    src_rate = FX_TO_USD.get(src, 1.0)
-    dst_rate = FX_TO_USD.get(dst, 1.0)
-    return round(amount * src_rate / dst_rate, 2)
+    if src not in FX_TO_USD:
+        raise ValueError(f"Unsupported source currency: {src}")
+    if dst not in FX_TO_USD:
+        raise ValueError(f"Unsupported target currency: {dst}")
+    return round(amount * FX_TO_USD[src] / FX_TO_USD[dst], 2)
 
 
 def canon_skill(skill: str) -> str:
