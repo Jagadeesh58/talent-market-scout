@@ -12,9 +12,9 @@ A human-in-the-loop AI agent built with **LangGraph**, **LangChain**, and **Stre
   2. `approve_plan`: optional pause (`--approve-plan` / UI toggle) to review or edit `SearchPlan` before any jobs API call.
 - **Cross-Run Long-Term Memory (`InMemoryStore`)**: remembers each user's explicit currency preference across separate runs.
 - **Adaptive Fetch & Broaden Loop**: model-driven `@tool("search_jobs")` with `content_and_artifact`, adaptive multi-page fetching (up to 50 relevant postings or 5 pages, capped at 12 calls/run), and ≤2 broaden retries.
-- **Parallel `Send` Batching & Python Stats**: splits large posting sets into chunks of 50, merges via `operator.add`, computes percentiles, canonical skills, confidence tags, and 0–6 hiring outlook in Python, and blocks invented numbers >10 with a Number Guard.
+- **Parallel `Send` Batching & Python Stats**: splits large posting sets into chunks of 50, merges via `operator.add`, computes percentiles, canonical skills, confidence tags, and 0–6 hiring outlook in Python, and blocks invented quantitative numbers with a Number Guard.
 - **Streamlit Web UI & Hosted Safety**: per-run demo mode (`use_mock_jobs`), input validation, constant-time `APP_PASSCODE` check, thread-safe `RunLimiter`, and `st.secrets` support.
-- **Offline Golden Evaluation Harness**: 10 golden cases + 10 brief invariants (`scripts/run_evals.py`), run automatically in CI.
+- **Offline Golden Evaluation Harness**: 11 golden cases + 10 brief invariants (`scripts/run_evals.py`), run automatically in CI.
 
 ## Agent Graph
 
@@ -103,7 +103,7 @@ See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step instructions to deploy to 
 
 ## Folder Map
 - `app.py` — Streamlit web UI entry point
-- `scout/` — Core LangGraph agent, schemas, normalizers, stats, guards, memory, secrets, UI helpers, CLI
+- `scout/` — Core LangGraph agent, schemas, normalizers, stats, guards, memory, secrets, observability (`obs.py`), TTL housekeeping (`housekeeping.py`), UI helpers, CLI
 - `evals/` — Golden evaluation cases (`cases.py`) and brief invariants (`invariants.py`)
 - `scripts/` — `run_evals.py`, `check_adzuna.py`, `check_llm.py`, `verify_live.py`
 - `tests/` — Offline unit, tool, regression, plan-pause, memory, guard, `AppTest` UI, and eval tests

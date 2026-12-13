@@ -78,16 +78,28 @@ def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
     if isinstance(sal, dict) and sal.get("median") is not None:
         cur = sal.get("currency", "USD")
         assumed_cnt = int(sal.get("assumed_annual_count", 0))
-        assumed_note = f"; {assumed_cnt} assumed annual" if assumed_cnt > 0 else ""
+        verified_cnt = int(sal.get("verified_count", max(0, int(sal.get("disclosed_count", 0)) - assumed_cnt)))
+        is_ind = bool(sal.get("is_indicative", verified_cnt < 5 and assumed_cnt > 0))
+        assumed_note = f"; {verified_cnt} verified, {assumed_cnt} assumed annual" if assumed_cnt > 0 else ""
+        ind_label = " — Indicative only — assumes annual compensation where the source did not establish a pay period" if is_ind else ""
+        heading_prefix = "Indicative Salary Band" if is_ind else "Salary Band"
         lines.append(
-            f"- **Salary Band ({cur}, {sal.get('period', 'annual')})**: "
+            f"- **{heading_prefix} ({cur}, {sal.get('period', 'annual')})**: "
             f"Median {_fmt_money(sal['median'])} (Middle 50%: {_fmt_money(sal.get('p25'))} – {_fmt_money(sal.get('p75'))}; "
-            f"disclosed in {_n_postings(int(sal.get('disclosed_count', 0)))}, {round(sal.get('disclosure_rate', 0.0) * 100)}%{assumed_note})"
+            f"disclosed in {_n_postings(int(sal.get('disclosed_count', 0)))}, {round(sal.get('disclosure_rate', 0.0) * 100)}%{assumed_note}){ind_label}"
         )
     else:
         lines.append("- **Salary Band**: Suppressed (fewer than 5 postings disclosed pay)")
     top_skills = rec.get("top_skills", [])
-    lines.append(f"- **Top Skills to Lead With**: {', '.join(top_skills) if top_skills else 'Not enough skill evidence'}")
+    directional_skills = rec.get("directional_skills", [])
+    if top_skills:
+        lines.append(f"- **Top Skills to Lead With**: {', '.join(top_skills)}")
+    elif directional_skills:
+        lines.append(
+            f"- **Recommended Skills to Consider (directional evidence, Low confidence)**: {', '.join(directional_skills)}"
+        )
+    else:
+        lines.append("- **Top Skills to Lead With**: Not enough skill evidence")
 
     evidence = data.get("evidence", {})
     lines.extend(["", "## Sample Evidence"])

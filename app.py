@@ -401,17 +401,27 @@ def main() -> None:
                     st.write(f"**Suggested Job Title:** {rec.get('suggested_title', '')}")
                     if isinstance(sal, dict) and sal.get("median") is not None:
                         assumed_cnt = int(sal.get("assumed_annual_count", 0))
-                        assumed_note = f" ({assumed_cnt} assumed annual)" if assumed_cnt > 0 else ""
+                        verified_cnt = int(sal.get("verified_count", max(0, int(sal.get("disclosed_count", 0)) - assumed_cnt)))
+                        is_ind = bool(sal.get("is_indicative", verified_cnt < 5 and assumed_cnt > 0))
+                        assumed_note = f" ({verified_cnt} verified, {assumed_cnt} assumed annual)" if assumed_cnt > 0 else ""
+                        label_prefix = "Indicative Salary Band" if is_ind else "Salary Band"
                         st.write(
-                            f"**Salary Band ({sal.get('currency', 'USD')}, annual):** "
+                            f"**{label_prefix} ({sal.get('currency', 'USD')}, annual):** "
                             f"Median {format_money(sal.get('median'))} "
                             f"(Middle 50%: {format_money(sal.get('p25'))} – {format_money(sal.get('p75'))}){assumed_note}"
                         )
+                        if is_ind:
+                            st.caption("Indicative only — assumes annual compensation where the source did not establish a pay period.")
                     else:
                         st.info("Recommended salary band suppressed (fewer than 5 postings disclosed pay).")
                     rec_skills = rec.get("top_skills", [])
+                    dir_skills = rec.get("directional_skills", [])
                     if rec_skills:
                         st.write(f"**Top Skills to Lead With:** {', '.join(rec_skills)}")
+                    elif dir_skills:
+                        st.info(
+                            f"Recommended Skills to Consider (directional evidence, Low confidence): {', '.join(dir_skills)}"
+                        )
                     else:
                         st.info("Top Skills to Lead With: Not enough skill evidence.")
 
