@@ -66,8 +66,24 @@ def plan_edits_from_form(
     return edits
 
 
+def should_show_skills_chart(stats: dict[str, Any]) -> bool:
+    """Return True only when at least SKILL_MIN_POSTINGS postings mention any skill."""
+    from scout.config import SKILL_MIN_POSTINGS
+
+    posts_with_skills = stats.get("posts_with_skills")
+    if posts_with_skills is None:
+        skills_fact = next((f for f in stats.get("facts", []) if f.get("id") == "skills"), None)
+        if skills_fact and isinstance(skills_fact.get("data"), dict):
+            posts_with_skills = skills_fact["data"].get("posts_with_skills")
+    if posts_with_skills is None:
+        return bool(stats.get("skills"))
+    return int(posts_with_skills) >= SKILL_MIN_POSTINGS
+
+
 def skills_chart_frame(stats: dict[str, Any]) -> dict[str, list[Any]]:
-    """Build a column-oriented dict of top 10 skills for st.bar_chart."""
+    """Build a column-oriented dict of top 10 skills for st.bar_chart, or empty if evidence is too thin."""
+    if not should_show_skills_chart(stats):
+        return {"Skill": [], "Postings": []}
     skills = stats.get("skills", [])[:10]
     return {
         "Skill": [str(s.get("skill", "")) for s in skills],

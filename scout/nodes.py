@@ -19,6 +19,8 @@ from scout.config import (
     MAX_CLARIFY_ROUNDS,
     MAX_TOOL_ROUNDS,
     MIN_RELEVANT_POSTINGS,
+    SKILL_MIN_POSTINGS,
+    SKILL_MIN_SHARE,
 )
 from scout.llm import get_llm, structured_chain, throttle
 from scout.memory import load_prefs, save_prefs
@@ -948,10 +950,14 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
         if disclosed_count >= 5
         else None
     )
+    n_rel = int(stats.get("counts", {}).get("relevant", 0))
     top_skills = [
         str(s.get("skill", ""))
         for s in stats.get("skills", [])
-        if s.get("skill") and int(s.get("count", 0)) > 1
+        if s.get("skill")
+        and int(s.get("count", 0)) >= SKILL_MIN_POSTINGS
+        and n_rel > 0
+        and (int(s.get("count", 0)) / n_rel) >= SKILL_MIN_SHARE
     ][:10]
     requested_seniority = str(req.get("seniority", "")).strip()
     if requested_seniority:

@@ -391,9 +391,10 @@ def main() -> None:
                     else:
                         st.info("Recommended salary band suppressed (fewer than 5 postings disclosed pay).")
                     rec_skills = rec.get("top_skills", [])
-                    st.write(
-                        f"**Top Skills to Lead With:** {', '.join(rec_skills) if rec_skills else 'None (no skill seen in >1 posting)'}"
-                    )
+                    if rec_skills:
+                        st.write(f"**Top Skills to Lead With:** {', '.join(rec_skills)}")
+                    else:
+                        st.info("Top Skills to Lead With: Not enough skill evidence.")
 
             with chart_col:
                 chart_data = skills_chart_frame(stats)
@@ -415,7 +416,7 @@ def main() -> None:
                                 )
                             )
                     else:
-                        st.caption("No recurring technical skills extracted.")
+                        st.caption("Chart hidden: fewer than 5 postings mentioned any extractable skill.")
                     st.caption("Skills are counted once per posting from short Adzuna snippets, so counts are conservative.")
 
         with tab_evidence:

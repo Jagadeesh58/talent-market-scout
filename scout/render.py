@@ -85,7 +85,7 @@ def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
     else:
         lines.append("- **Salary Band**: Suppressed (fewer than 5 postings disclosed pay)")
     top_skills = rec.get("top_skills", [])
-    lines.append(f"- **Top Skills to Lead With**: {', '.join(top_skills) if top_skills else 'None extracted'}")
+    lines.append(f"- **Top Skills to Lead With**: {', '.join(top_skills) if top_skills else 'Not enough skill evidence'}")
 
     evidence = data.get("evidence", {})
     lines.extend(["", "## Sample Evidence"])

@@ -36,6 +36,10 @@ CONF_HIGH_AGREEMENT: float = 0.70
 CONF_MED_N: int = 15
 CONF_MED_AGREEMENT: float = 0.40
 
+# Skill recommendation and chart thresholds
+SKILL_MIN_POSTINGS: int = 5
+SKILL_MIN_SHARE: float = 0.15
+
 # Low-evidence threshold for capping Hiring Outlook (distinct from MIN_RELEVANT_POSTINGS=30)
 LOW_EVIDENCE_N: int = 50
 

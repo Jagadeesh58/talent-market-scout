@@ -547,6 +547,7 @@ def compute_stats(
             "annual_count": annual_count,
         },
         "skills": top_skills,
+        "posts_with_skills": posts_with_skills,
         "skill_coverage": skill_coverage,
         "work_mode_shares": work_mode_shares,
         "seniority_shares": seniority_shares,

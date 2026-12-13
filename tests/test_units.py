@@ -527,8 +527,8 @@ def test_skills_count_format_single_posting_filter_and_thin_caveat() -> None:
     }
     res = write_brief(state, store=None)
     top_rec_skills = res["brief"]["recommendations"]["top_skills"]
-    assert "SQL" in top_rec_skills
-    assert "Python" in top_rec_skills
+    # With only 6 postings, 3 postings for SQL and 2 for Python are below SKILL_MIN_POSTINGS=5
+    assert top_rec_skills == []
     assert "Rust" not in top_rec_skills
 
 
@@ -1096,6 +1096,84 @@ def test_no_unsupported_supply_claims_in_code_or_briefs() -> None:
     assert "Based on posting volume and seniority mix only; no candidate-supply data was used." in md
     for phrase in forbidden:
         assert phrase not in md.lower()
+
+
+def test_skill_recommendation_and_chart_thresholds() -> None:
+    """Skills are recommended only when count >= 5 and share >= 15%; chart hidden when < 5 skill postings."""
+    from scout.config import SKILL_MIN_POSTINGS, SKILL_MIN_SHARE
+    from scout.nodes import write_brief
+    from scout.render import render_markdown
+    from scout.schemas import HiringRequest
+    from scout.ui_helpers import should_show_skills_chart, skills_chart_frame
+
+    assert SKILL_MIN_POSTINGS == 5
+    assert SKILL_MIN_SHARE == 0.15
+
+    # Case 1: Below thresholds (4 postings with SQL out of 20 -> <5 postings)
+    posts_low = [
+        {"id": str(i), "title": "Data Analyst", "company": f"C{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
+        for i in range(20)
+    ]
+    exts_low = [{"id": str(i), "relevant": True, "skills": ["SQL"] if i < 4 else []} for i in range(20)]
+    st_low = compute_stats(posts_low, exts_low, title_variants=["Data Analyst"])
+    assert should_show_skills_chart(st_low) is False
+    assert skills_chart_frame(st_low) == {"Skill": [], "Postings": []}
+
+    brief_low = write_brief(
+        {
+            "use_mock_jobs": True,
+            "request": HiringRequest(role="Data Analyst", location="Austin", country="us").model_dump(),
+            "raw_request": {"role": "Data Analyst", "location": "Austin"},
+            "stats": st_low,
+            "postings": posts_low,
+            "n_raw_fetched": 20,
+        },
+        store=None,
+    )["brief"]
+    assert brief_low["recommendations"]["top_skills"] == []
+    md_low = render_markdown(brief_low)
+    assert "Not enough skill evidence" in md_low
+
+    # Case 2: 5 postings with Python out of 40 (5 >= 5, but 5/40 = 12.5% < 15%) -> not recommended, chart IS shown
+    posts_mid = [
+        {"id": str(i), "title": "Data Analyst", "company": f"C{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
+        for i in range(40)
+    ]
+    exts_mid = [{"id": str(i), "relevant": True, "skills": ["Python"] if i < 5 else []} for i in range(40)]
+    st_mid = compute_stats(posts_mid, exts_mid, title_variants=["Data Analyst"])
+    assert should_show_skills_chart(st_mid) is True
+    brief_mid = write_brief(
+        {
+            "use_mock_jobs": True,
+            "request": HiringRequest(role="Data Analyst", location="Austin", country="us").model_dump(),
+            "raw_request": {"role": "Data Analyst", "location": "Austin"},
+            "stats": st_mid,
+            "postings": posts_mid,
+            "n_raw_fetched": 40,
+        },
+        store=None,
+    )["brief"]
+    assert brief_mid["recommendations"]["top_skills"] == []
+
+    # Case 3: At/above thresholds (5 postings with SQL out of 20 -> 25% >= 15%) -> recommended & chart drawn
+    exts_ok = [{"id": str(i), "relevant": True, "skills": ["SQL"] if i < 5 else []} for i in range(20)]
+    st_ok = compute_stats(posts_low, exts_ok, title_variants=["Data Analyst"])
+    assert should_show_skills_chart(st_ok) is True
+    assert skills_chart_frame(st_ok)["Skill"] == ["SQL"]
+    brief_ok = write_brief(
+        {
+            "use_mock_jobs": True,
+            "request": HiringRequest(role="Data Analyst", location="Austin", country="us").model_dump(),
+            "raw_request": {"role": "Data Analyst", "location": "Austin"},
+            "stats": st_ok,
+            "postings": posts_low,
+            "n_raw_fetched": 20,
+        },
+        store=None,
+    )["brief"]
+    assert brief_ok["recommendations"]["top_skills"] == ["SQL"]
+    md_ok = render_markdown(brief_ok)
+    assert "**Top Skills to Lead With**: SQL" in md_ok
 
 
 
