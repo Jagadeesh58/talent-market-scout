@@ -459,6 +459,9 @@ def main() -> None:
             with st.expander("Execution logs"):
                 for log in rn.get("logs", []):
                     st.text(log)
+            if isinstance(stats.get("run_metrics"), dict):
+                with st.expander("Run metrics"):
+                    st.json(stats["run_metrics"])
             with st.expander("Markdown brief"):
                 st.code(brief_md, language="markdown")
 

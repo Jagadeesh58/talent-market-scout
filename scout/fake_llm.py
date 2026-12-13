@@ -77,9 +77,17 @@ class FakeLLM:
         return RunnableLambda(self._tool_step)
 
     def _respond(self, schema: type, msgs: list[BaseMessage]) -> Any:
+        from scout.obs import get_active_handler
+
+        handler = get_active_handler()
+        if handler is not None:
+            handler.on_llm_start({}, [])
         self.structured_calls += 1
         if self.structured_calls <= self.fail_structured_times:
-            raise ValueError("Simulated malformed LLM output")
+            err = ValueError("Simulated malformed LLM output")
+            if handler is not None:
+                handler.on_llm_error(err)
+            raise err
 
         payload = json.loads(str(msgs[-1].content))
         if schema is IntakeAssessment:
@@ -230,6 +238,11 @@ class FakeLLM:
 
     def _tool_step(self, msgs: list[BaseMessage]) -> AIMessage:
         """Request pages 1-5 of the first title variant, following HumanMessage hints and stopping on empty/error."""
+        from scout.obs import get_active_handler
+
+        handler = get_active_handler()
+        if handler is not None:
+            handler.on_llm_start({}, [])
         tool_msgs = [m for m in msgs if isinstance(m, ToolMessage)]
         if tool_msgs:
             try:

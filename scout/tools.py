@@ -2,6 +2,7 @@
 
 import json
 import os
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -179,6 +180,24 @@ class SearchJobsInput(BaseModel):
     title_only: bool = Field(default=False, description="If true, match keywords in job title only")
 
 
+_ADZUNA_CALL_LOCK = threading.Lock()
+_ADZUNA_CALL_COUNT = 0
+
+
+def record_adzuna_call() -> int:
+    """Increment and return the process-wide jobs search call counter."""
+    global _ADZUNA_CALL_COUNT
+    with _ADZUNA_CALL_LOCK:
+        _ADZUNA_CALL_COUNT += 1
+        return _ADZUNA_CALL_COUNT
+
+
+def get_adzuna_call_count() -> int:
+    """Return the total number of jobs search calls recorded."""
+    with _ADZUNA_CALL_LOCK:
+        return _ADZUNA_CALL_COUNT
+
+
 def build_search_tool(mock: bool = False):
     """Create the LangChain @tool 'search_jobs' bound to either mock_search or adzuna_search."""
     search_fn = mock_search if mock else adzuna_search
@@ -193,6 +212,7 @@ def build_search_tool(mock: bool = False):
         title_only: bool = False,
     ) -> tuple[str, list[dict[str, Any]]]:
         """Search real job postings. Request page=1 first, then page=2, page=3 if more results are needed."""
+        record_adzuna_call()
         try:
             data = search_fn(
                 what=what,

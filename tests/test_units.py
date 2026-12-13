@@ -1237,6 +1237,63 @@ def test_quality_flags_raised_in_degraded_scenarios_and_empty_when_clean(monkeyp
     assert {"api_errors", "thin_data", "pay_data_sparse", "low_skill_coverage"} <= flags_api
 
 
+def test_observability_metrics_and_safe_json_logging() -> None:
+    """Demo run collects run_metrics in stats and log_event emits valid JSON without secrets or postings."""
+    import io
+    import json
+    import logging
+    from langgraph.checkpoint.memory import MemorySaver
+    from langgraph.store.memory import InMemoryStore
+    from scout.graph import build_graph
+    from scout.obs import get_obs_logger, log_event
+    from scout.runner import advance, initial_state, new_config
+
+    buf = io.StringIO()
+    obs_logger = get_obs_logger()
+    mem_handler = logging.StreamHandler(buf)
+    mem_handler.setFormatter(logging.Formatter("%(message)s"))
+    obs_logger.addHandler(mem_handler)
+    try:
+        g = build_graph(MemorySaver(), InMemoryStore())
+        cfg = new_config(thread_id="obs-test-run")
+        advance(g, initial_state({"role": "Data Analyst", "location": "Austin, TX"}, use_mock_jobs=True), cfg)
+
+        metrics = g.get_state(cfg).values["stats"]["run_metrics"]
+        assert metrics["run_id"] == "obs-test-run"
+        assert metrics["total_seconds"] >= 0
+        assert "intake" in metrics["per_node_seconds"]
+        assert metrics["llm_calls"] >= 1
+        assert metrics["adzuna_calls"] >= 1
+        assert metrics["fallbacks"] == 0
+
+        # Emit a log with secret-like strings and blocked keys -> must be scrubbed and valid JSON
+        line = log_event(
+            "test_safety",
+            run_id="obs-test-run",
+            role="Data Analyst",
+            location="Austin, TX",
+            note="AIzaSyDummyKey1234567890 AQ.DummySecretToken123",
+            api_key="super-secret-value",
+            description="Full posting text that must never be logged",
+        )
+        parsed = json.loads(line)
+        assert parsed["event"] == "test_safety"
+        assert parsed["run_id"] == "obs-test-run"
+        assert "AIzaSyDummyKey1234567890" not in line
+        assert "AQ.DummySecretToken123" not in line
+        assert "super-secret-value" not in line
+        assert "Full posting text that must never be logged" not in line
+        assert "[REDACTED]" in line
+
+        captured = buf.getvalue().strip().splitlines()
+        assert len(captured) >= 1
+        for out_line in captured:
+            obj = json.loads(out_line)
+            assert "ts" in obj and "event" in obj and "run_id" in obj
+    finally:
+        obs_logger.removeHandler(mem_handler)
+
+
 
 
 

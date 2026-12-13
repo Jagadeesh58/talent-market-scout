@@ -1,20 +1,25 @@
 """Graph runner helpers for starting, inspecting, and resuming runs on the same thread_id."""
 
 import re
+import time
 import uuid
 from typing import Any, Callable
 
 from langgraph.types import Command
 
 from scout.config import MAX_CONCURRENCY
+from scout.obs import get_tracker, log_event, reset_active_run_id, set_active_run_id
 from scout.state import AgentState
 
 
 def new_config(thread_id: str | None = None) -> dict[str, Any]:
-    """Create a LangGraph runnable config with a thread_id and bounded concurrency."""
+    """Create a LangGraph runnable config with a thread_id, bounded concurrency, and metrics callback."""
+    tid = thread_id or str(uuid.uuid4())
+    tracker = get_tracker(tid, reset=True)
     return {
-        "configurable": {"thread_id": thread_id or str(uuid.uuid4())},
+        "configurable": {"thread_id": tid},
         "max_concurrency": MAX_CONCURRENCY,
+        "callbacks": [tracker.handler],
     }
 
 
@@ -60,12 +65,46 @@ def advance(
     on_node: Callable[[str], None] | None = None,
 ) -> dict[str, Any] | None:
     """Stream the graph until it finishes or pauses at an interrupt()."""
-    for chunk in graph.stream(payload, config, stream_mode="updates"):
-        if on_node:
+    tid = str(config.get("configurable", {}).get("thread_id", "default"))
+    tracker = get_tracker(tid)
+    callbacks = list(config.get("callbacks") or [])
+    if tracker.handler not in callbacks:
+        callbacks.append(tracker.handler)
+    run_cfg = {**config, "callbacks": callbacks}
+
+    last_t = time.perf_counter()
+    token = set_active_run_id(tid)
+    try:
+        for chunk in graph.stream(payload, run_cfg, stream_mode="updates"):
+            now_t = time.perf_counter()
+            dt = now_t - last_t
+            last_t = now_t
             for node in chunk:
                 if node != "__interrupt__":
-                    on_node(node)
-    return get_pause(graph, config)
+                    tracker.record_node(node, dt)
+                    log_event("node_complete", run_id=tid, node=node, duration_s=round(dt, 3))
+                    if on_node:
+                        on_node(node)
+    finally:
+        reset_active_run_id(token)
+
+    pause = get_pause(graph, run_cfg)
+    if pause is None:
+        snap = graph.get_state(run_cfg)
+        vals = snap.values if isinstance(getattr(snap, "values", None), dict) else {}
+        stats = vals.get("stats")
+        if isinstance(stats, dict) and "run_metrics" not in stats:
+            metrics = tracker.to_dict(vals)
+            updated_stats = {**stats, "run_metrics": metrics}
+            graph.update_state(run_cfg, {"stats": updated_stats}, as_node="write_brief")
+            log_event(
+                "run_complete",
+                run_id=tid,
+                total_seconds=metrics["total_seconds"],
+                llm_calls=metrics["llm_calls"],
+                adzuna_calls=metrics["adzuna_calls"],
+            )
+    return pause
 
 
 def resume(
