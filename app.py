@@ -59,8 +59,9 @@ st.set_page_config(page_title="Talent Market Scout", page_icon=_load_page_icon()
 
 @st.cache_resource
 def get_runtime():
-    """Create one shared compiled LangGraph runtime with MemorySaver and InMemoryStore."""
-    return build_graph(MemorySaver(), InMemoryStore()), InMemoryStore()
+    """Create one shared compiled LangGraph runtime with MemorySaver and a single InMemoryStore."""
+    store = InMemoryStore()
+    return build_graph(MemorySaver(), store), store
 
 
 @st.cache_resource
@@ -191,6 +192,9 @@ def main() -> None:
                 given_passcode = st.text_input("Access passcode", type="password", key="passcode")
             elif is_local_run():
                 st.warning("Live search has no passcode set on this local session.")
+            else:
+                st.error("Live search is disabled on this hosted app until an access passcode is set. Please use Demo mode.")
+                live_blocked = True
 
         st.divider()
         st.subheader("Saved preferences")
@@ -297,6 +301,12 @@ def main() -> None:
         else:
             st.success(f"LIVE: Adzuna job postings, fetched {fetched_at or 'UTC'}")
 
+        if brief.get("widened_to_country") or stats.get("widened_to_country"):
+            st.info(
+                f"Scope widened: figures below are **country-wide ({str(brief.get('country', '')).upper()})**, "
+                f"broadened from {brief.get('location', 'the city')} due to low local posting volume."
+            )
+
         if ss.result.get("api_failed") or counts.get("relevant", 0) == 0:
             st.warning("No usable postings were gathered (or the jobs API was unavailable). Showing an honest empty-data brief.")
 
@@ -308,11 +318,32 @@ def main() -> None:
                 _reset_session()
                 st.rerun()
 
-        m1, m2, m3 = st.columns(3)
-        m1.metric("Matching on Adzuna (search matches)", f"{counts.get('total_available', 0):,}", border=True)
-        m2.metric("Relevant Analysed", f"{counts.get('relevant', 0):,}", border=True)
+        sal = brief.get("recommendations", {}).get("salary_band")
+        insights = brief.get("insights", [])
+        comp_ins = next((i for i in insights if i.get("id") == "compensation"), None)
+        disclosed_cnt = int(stats.get("salary", {}).get("disclosed_count", 0))
+        median_display = (
+            f"{format_money(sal['median'])} {sal.get('currency', 'USD')}"
+            if isinstance(sal, dict) and sal.get("median") is not None
+            else "Not enough data"
+        )
+        pay_conf_display = (
+            comp_ins.get("confidence", "Low")
+            if comp_ins and disclosed_cnt >= 5
+            else "Not enough data"
+        )
+
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Median Salary", median_display, border=True)
+        m2.metric(
+            "Relevant Ads (Matching on Adzuna)",
+            f"{counts.get('relevant', 0):,}",
+            help=f"Adzuna reported {counts.get('total_available', 0):,} unverified search matches.",
+            border=True,
+        )
         outlook = brief.get("hiring_outlook", {})
         m3.metric("Hiring Outlook", outlook.get("label", "Competitive"), border=True)
+        m4.metric("Pay Confidence", pay_conf_display, border=True)
         st.write(plain_outlook_summary(outlook.get("label", "Competitive"), outlook.get("reason", "")))
         with st.expander("How we calculated this"):
             st.caption(outlook.get("reason", ""))

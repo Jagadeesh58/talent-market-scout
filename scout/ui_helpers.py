@@ -91,9 +91,28 @@ def format_money(val: float | int | None) -> str:
     return _fmt_money(val)
 
 
+_HOSTED_ENV_VARS = (
+    "IS_STREAMLIT_CLOUD",
+    "STREAMLIT_SHARING_MODE",
+    "STREAMLIT_CLOUD",
+    "DYNO",
+    "RENDER",
+    "RAILWAY_ENVIRONMENT",
+    "FLY_APP_NAME",
+    "SPACE_ID",
+    "K_SERVICE",
+    "CLOUD_RUN_JOB",
+    "VERCEL",
+)
+
+
 def is_local_run() -> bool:
-    """Return True when running locally rather than on Streamlit Community Cloud."""
-    return not os.path.exists("/mount/src") and not os.getenv("IS_STREAMLIT_CLOUD")
+    """Return True only when running locally (not on Streamlit Cloud or other hosted platforms)."""
+    if os.path.exists("/mount/src") or os.path.exists("/.dockerenv"):
+        return False
+    if os.getenv("HOSTNAME", "").strip().lower() == "streamlit":
+        return False
+    return not any(os.getenv(k) for k in _HOSTED_ENV_VARS)
 
 
 def plain_outlook_summary(label: str, reason: str) -> str:

@@ -257,4 +257,46 @@ def test_app_icon_and_missing_icon_fallback(monkeypatch: pytest.MonkeyPatch) -> 
     assert not at_fallback.exception
 
 
+def test_app_saved_currency_shows_in_sidebar() -> None:
+    """After a run with currency USD, the sidebar displays the saved currency USD from the shared Store."""
+    at = AppTest.from_file(APP_PATH, default_timeout=60).run()
+    at.checkbox(key="demo_toggle").set_value(True).run()
+    at.text_input(key="user_id").set_value("alice_fix1")
+    at.text_input(key="role").set_value("Data Analyst")
+    at.text_input(key="location").set_value("Bangalore")
+    at.text_input(key="currency").set_value("USD")
+    at.button(key="start_button").click().run()
+    assert not at.exception
+    assert at.session_state["phase"] == "done"
+
+    sidebar_info = " ".join(i.value for i in at.sidebar.info)
+    assert "USD" in sidebar_info
+
+
+def test_app_hosted_without_passcode_blocks_live_while_local_allows(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Hosted environments without APP_PASSCODE block live mode (demo only); local runs still allow live."""
+    from scout.ui_helpers import is_local_run
+
+    monkeypatch.setenv("GOOGLE_API_KEY", "test-key")
+    monkeypatch.setenv("ADZUNA_APP_ID", "test-id")
+    monkeypatch.setenv("ADZUNA_APP_KEY", "test-key")
+    monkeypatch.delenv("APP_PASSCODE", raising=False)
+
+    # Local run (no hosted env markers) allows live mode
+    assert is_local_run() is True
+    at_local = AppTest.from_file(APP_PATH, default_timeout=60).run()
+    assert at_local.checkbox(key="demo_toggle").value is False
+    assert at_local.button(key="start_button").disabled is False
+
+    # Hosted run (e.g. Render / Railway / Fly / HF Spaces / Streamlit Cloud) without passcode blocks live
+    for env_var in ("RENDER", "RAILWAY_ENVIRONMENT", "FLY_APP_NAME", "SPACE_ID", "IS_STREAMLIT_CLOUD"):
+        monkeypatch.setenv(env_var, "1")
+        assert is_local_run() is False
+        at_hosted = AppTest.from_file(APP_PATH, default_timeout=60).run()
+        assert at_hosted.button(key="start_button").disabled is True
+        monkeypatch.delenv(env_var, raising=False)
+
+
+
+
 
