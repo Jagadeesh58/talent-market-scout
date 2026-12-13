@@ -262,7 +262,8 @@ def main() -> None:
         return
 
     if ss.phase == "clarify" and isinstance(ss.pause, dict):
-        with st.container(border=True):
+        clarify_slot = st.empty()
+        with clarify_slot.container(border=True):
             st.subheader(f"Clarify Request (Round {ss.pause.get('round', 1)})")
             st.caption("Your request needs a bit more detail so the search targets the right roles.")
             questions = ss.pause.get("questions", [])
@@ -272,6 +273,7 @@ def main() -> None:
                     answers.append(st.text_input(q, key=f"clarify_answer_{idx}"))
                 submitted = st.form_submit_button("Submit answers", key="clarify_submit", type="primary")
             if submitted:
+                clarify_slot.info("Processing your answers...")
                 ss.pending_payload = Command(resume=answers)
                 st.rerun()
         return

@@ -433,7 +433,7 @@ def test_demand_text_has_no_duplicated_postings_listings() -> None:
     exts = [{"id": str(i), "relevant": i < 4, "skills": []} for i in range(10)]
     st = compute_stats(posts, exts, title_variants=["Data Analyst"])
     demand_text = next(f["default_text"] for f in st["facts"] if f["id"] == "demand")
-    assert "Found 4 postings relevant to the role out of 10 unique listings fetched." == demand_text
+    assert demand_text == "4 postings of 10 unique listings (40%) were relevant to the role."
     assert "postings unique listings" not in demand_text
 
 
@@ -1364,6 +1364,22 @@ def test_dedupe_with_report_and_fetch_run_note() -> None:
     advance(g, initial_state({"role": "Data Analyst", "location": "Austin, TX"}, use_mock_jobs=True), cfg)
     logs = g.get_state(cfg).values["brief"]["run_notes"]["logs"]
     assert any("duplicates collapsed; largest:" in line for line in logs)
+
+
+def test_brief_prompt_forbids_recency_claims_and_demand_shows_relevance_pct() -> None:
+    """BRIEF_SYSTEM forbids recency claims in summary and demand insight includes relevance percentage."""
+    from scout.prompts import BRIEF_SYSTEM
+
+    assert "Do not make claims about how recent postings are" in BRIEF_SYSTEM
+
+    posts = [
+        {"id": str(i), "title": "Data Analyst" if i < 30 else "Nurse", "company": f"Co{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
+        for i in range(122)
+    ]
+    exts = [{"id": str(i), "relevant": i < 30, "skills": []} for i in range(122)]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"])
+    demand_text = next(f["default_text"] for f in st["facts"] if f["id"] == "demand")
+    assert "30 postings of 122 unique listings (25%) were relevant" in demand_text
 
 
 
