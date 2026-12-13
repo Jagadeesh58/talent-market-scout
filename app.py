@@ -22,6 +22,7 @@ from scout.guard import (  # noqa: E402
     VALID_SENIORITIES,
     VALID_WORK_MODES,
     RunLimiter,
+    LiveRunGate,
     check_passcode,
     sanitize_user_id,
     validate_request,
@@ -74,6 +75,12 @@ def get_limiter() -> RunLimiter:
     return RunLimiter()
 
 
+@st.cache_resource
+def get_live_gate() -> LiveRunGate:
+    """Create one shared non-blocking LiveRunGate capping concurrent live runs."""
+    return LiveRunGate()
+
+
 def _init_session() -> None:
     ss = st.session_state
     ss.setdefault("session_id", str(uuid.uuid4()))
@@ -111,6 +118,11 @@ def _run_step(payload: Any) -> None:
     if ss.thread_id:
         touch_thread(ss.thread_id)
     cfg = new_config(ss.thread_id)
+    is_live = not bool(ss.get("demo_toggle", False))
+    gate = get_live_gate() if is_live else None
+    if gate is not None and not gate.acquire():
+        st.warning("The service is busy. Please try again in a minute.")
+        return
     try:
         with st.status("Building your market brief...", expanded=True) as status:
             pause = advance(
@@ -124,6 +136,9 @@ def _run_step(payload: Any) -> None:
         ss.phase = "error"
         ss.error = "Something went wrong while building the brief. Please try again or switch to sample data mode."
         return
+    finally:
+        if gate is not None:
+            gate.release()
 
     ss.error = ""
     ss.pause = pause

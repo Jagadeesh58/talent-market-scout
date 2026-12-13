@@ -2233,6 +2233,44 @@ def test_validate_environment_and_doctor_script(monkeypatch, capsys) -> None:
     assert run_doctor(live=True) == 1
 
 
+def test_live_run_gate_semaphore_and_threads() -> None:
+    """LiveRunGate caps concurrent live slots across threads and releases in finally."""
+    import threading
+    from scout.guard import LiveRunGate
+
+    gate = LiveRunGate(max_concurrent=2)
+    barrier = threading.Barrier(2)
+    results: list[bool] = []
+    lock = threading.Lock()
+
+    def _worker() -> None:
+        ok = gate.acquire()
+        with lock:
+            results.append(ok)
+        if ok:
+            try:
+                barrier.wait(timeout=2)
+            finally:
+                gate.release()
+
+    t1 = threading.Thread(target=_worker)
+    t2 = threading.Thread(target=_worker)
+    t1.start()
+    t2.start()
+    t1.join(timeout=3)
+    t2.join(timeout=3)
+    assert results == [True, True]
+
+    # Now slots are free again; holding 2 blocks a 3rd until released
+    assert gate.acquire() is True
+    assert gate.acquire() is True
+    assert gate.acquire() is False
+    gate.release()
+    assert gate.acquire() is True
+    gate.release()
+    gate.release()
+
+
 
 
 

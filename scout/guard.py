@@ -135,7 +135,28 @@ class RunLimiter:
             return True, ""
 
 
+class LiveRunGate:
+    """Non-blocking global semaphore capping concurrent live runs."""
+
+    def __init__(self, max_concurrent: int | None = None) -> None:
+        cap = (
+            max_concurrent
+            if max_concurrent is not None
+            else max(1, int(os.getenv("MAX_CONCURRENT_LIVE_RUNS", "2")))
+        )
+        self._sem = threading.BoundedSemaphore(cap)
+
+    def acquire(self) -> bool:
+        """Attempt to acquire a live run slot without blocking."""
+        return self._sem.acquire(blocking=False)
+
+    def release(self) -> None:
+        """Release a previously acquired live run slot."""
+        self._sem.release()
+
+
 __all__ = [
+    "LiveRunGate",
     "RunLimiter",
     "VALID_SENIORITIES",
     "VALID_WORK_MODES",

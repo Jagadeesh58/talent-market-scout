@@ -14,6 +14,7 @@ LLM_TEMPERATURE: float = float(os.getenv("LLM_TEMPERATURE", "0"))
 # Free-tier safety & agent loop limits
 LLM_MIN_INTERVAL_SECONDS: float = float(os.getenv("LLM_MIN_INTERVAL_SECONDS", "2.0"))
 MAX_CONCURRENCY: int = int(os.getenv("MAX_CONCURRENCY", "2"))
+MAX_CONCURRENT_LIVE_RUNS: int = int(os.getenv("MAX_CONCURRENT_LIVE_RUNS", "2"))
 BATCH_SIZE: int = int(os.getenv("BATCH_SIZE", "50"))
 MAX_ANALYSED: int = int(os.getenv("MAX_ANALYSED", "300"))
 MIN_RELEVANT_POSTINGS: int = int(os.getenv("MIN_RELEVANT_POSTINGS", "30"))
