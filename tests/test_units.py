@@ -2207,6 +2207,32 @@ def test_provenance_block_complete_and_prompt_hash_changes(monkeypatch) -> None:
     assert get_prompt_version() != before_hash
 
 
+def test_validate_environment_and_doctor_script(monkeypatch, capsys) -> None:
+    """validate_environment catches missing keys, bad numbers, and bad providers without leaking values."""
+    from scout import config
+    from scripts.doctor import run_doctor
+
+    secret_val = "AI" + "zaSecretShouldNeverAppearInDoctor12345"
+    monkeypatch.setenv("GOOGLE_API_KEY", secret_val)
+    monkeypatch.setenv("ADZUNA_APP_ID", "id123")
+    monkeypatch.setenv("ADZUNA_APP_KEY", "key123")
+    monkeypatch.setenv("LLM_PROVIDER", "google_genai")
+    assert config.validate_environment(live=True) == []
+    assert run_doctor(live=True) == 0
+    out = capsys.readouterr().out
+    assert "GOOGLE_API_KEY: SET" in out
+    assert secret_val not in out
+
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    monkeypatch.setenv("LLM_PROVIDER", "unknown_provider")
+    monkeypatch.setenv("MAX_CONCURRENCY", "not-an-int")
+    probs = config.validate_environment(live=True)
+    assert any("GOOGLE_API_KEY" in p for p in probs)
+    assert any("LLM_PROVIDER" in p for p in probs)
+    assert any("MAX_CONCURRENCY" in p for p in probs)
+    assert run_doctor(live=True) == 1
+
+
 
 
 

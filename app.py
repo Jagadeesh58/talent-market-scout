@@ -8,6 +8,7 @@ from typing import Any
 
 from PIL import Image
 
+from scout.config import validate_environment
 from scout.secrets import load_secrets_into_env
 
 load_secrets_into_env()
@@ -239,8 +240,9 @@ def main() -> None:
 
             if st.button("Build Market Brief", type="primary", key="start_button", disabled=live_blocked):
                 cleaned, errors = validate_request(role, location, currency, work_mode, seniority)
-                if errors:
-                    for err in errors:
+                env_problems = validate_environment(live=not demo_mode)
+                if errors or env_problems:
+                    for err in [*errors, *env_problems]:
                         st.error(err)
                 elif not demo_mode and expected_passcode and not check_passcode(given_passcode, expected_passcode):
                     st.error("Invalid passcode for live mode.")

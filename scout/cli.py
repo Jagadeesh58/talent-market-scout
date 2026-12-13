@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from scout.config import FX_TO_USD
+from scout.config import FX_TO_USD, validate_environment
 from scout.graph import build_graph
 from scout.runner import advance, initial_state, new_config, parse_plan_edits, resume
 
@@ -31,6 +31,11 @@ def main(argv: list[str] | None = None) -> int:
     cur = str(args.currency or "").strip().upper()
     if cur and cur not in FX_TO_USD:
         print(f"Error: currency '{cur}' is not supported. Supported currencies: {', '.join(sorted(FX_TO_USD))}.")
+        return 2
+    env_problems = validate_environment(live=not args.demo)
+    if env_problems:
+        for prob in env_problems:
+            print(f"Configuration error: {prob}")
         return 2
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
