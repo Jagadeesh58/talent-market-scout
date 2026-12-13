@@ -1,5 +1,6 @@
 """Golden evaluation cases and offline runner for Talent Market Scout."""
 
+import json
 import math
 import time
 from dataclasses import dataclass, field
@@ -14,7 +15,7 @@ from scout.config import BATCH_SIZE, MAX_ANALYSED, MAX_CLARIFY_ROUNDS
 from scout.fake_llm import FakeLLM
 from scout.graph import build_graph
 from scout.runner import advance, initial_state, new_config, resume
-from scout.schemas import BatchExtraction
+from scout.schemas import BatchExtraction, HiringRequest, IntakeAssessment
 from scout.tools import JobsAPIError
 
 
@@ -89,6 +90,13 @@ GOLDEN_CASES: list[EvalCase] = [
         request={"role": "Data Analyst", "location": "Bangalore"},
         setup="memory_reuse",
         expect={"currency": "GBP"},
+    ),
+    EvalCase(
+        name="broad_role_llm_says_clear",
+        request={"role": "Senior Engineer", "location": "Austin"},
+        answers=[["Software engineer"]],
+        setup="broad_role_llm_clear",
+        expect={"role": "Software Engineer", "clarify_rounds": 1},
     ),
 ]
 
@@ -191,6 +199,33 @@ def run_case(case: EvalCase) -> tuple[dict[str, Any], list[str], float]:
 
         with patch("scout.tools.mock_search", _boom):
             advance(graph, initial_state(req, use_mock_jobs=True), cfg)
+        final_state = graph.get_state(cfg).values
+    elif case.setup == "broad_role_llm_clear":
+        class _AlwaysClearIntakeLLM(FakeLLM):
+            def _respond(self, schema, msgs):
+                if schema is IntakeAssessment:
+                    payload = json.loads(msgs[-1].content) if hasattr(msgs[-1], "content") else {}
+                    if not payload.get("qa_log"):
+                        req_in = payload.get("request", {})
+                        return IntakeAssessment(
+                            request=HiringRequest(**req_in),
+                            is_clear=True,
+                            questions=[],
+                            assumptions=[],
+                        )
+                return super()._respond(schema, msgs)
+
+        custom_llm = _AlwaysClearIntakeLLM()
+        with (
+            patch("scout.llm.get_llm", lambda *a, **kw: custom_llm),
+            patch("scout.llm.get_fallback_llm", lambda *a, **kw: custom_llm),
+            patch("scout.nodes.get_llm", lambda *a, **kw: custom_llm),
+        ):
+            pause = advance(graph, initial_state(req, use_mock_jobs=True), cfg)
+            ans_q = list(case.answers)
+            while pause is not None:
+                payload = ans_q.pop(0) if ans_q else ["no preference"]
+                pause = resume(graph, payload, cfg)
         final_state = graph.get_state(cfg).values
     elif case.setup in ("malformed_llm", "batch_failure"):
         if case.setup == "malformed_llm":

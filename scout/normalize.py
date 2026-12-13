@@ -38,6 +38,34 @@ _SENIORITY_WORDS = {
     "iv",
 }
 
+BROAD_ROLE_WORDS = {
+    "engineer",
+    "developer",
+    "manager",
+    "analyst",
+    "consultant",
+    "specialist",
+    "associate",
+    "executive",
+    "officer",
+    "assistant",
+    "coordinator",
+    "administrator",
+    "technician",
+    "supervisor",
+    "director",
+    "scientist",
+    "designer",
+    "architect",
+    "programmer",
+}
+
+
+def is_broad_role(role: str) -> bool:
+    """Return True if role (ignoring punctuation and seniority words) has no specific field."""
+    words = [w for w in _WORD_RE.findall(str(role or "").lower()) if w not in _SENIORITY_WORDS]
+    return not words or all(w in BROAD_ROLE_WORDS for w in words)
+
 _COUNTRY_KEYWORDS = {
     "india": "in",
     "bangalore": "in",

@@ -34,3 +34,4 @@
 | Passcode & limiter defaults | `hmac.compare_digest`, `60s` cooldown, `20` live runs/UTC day | Protects public deployment API keys from timing attacks and quota exhaustion. |
 | Adaptive fetch & call cap | `ADAPTIVE_MIN_RELEVANT=50`, `ADAPTIVE_MAX_PAGES=5`, `MAX_ADZUNA_CALLS_PER_RUN=12` | Gathers enough relevant postings for high-confidence stats while protecting free-tier Adzuna quota across retries. |
 | Evals `update_state` | `graph.update_state(..., as_node="fetch_postings")` for 520 postings | Tests `prepare_analysis` capping and 6-batch `Send` execution deterministically without 11 tool-call pages. |
+| Broad role detection | `BROAD_ROLE_WORDS` + `is_broad_role()` in `scout/normalize.py` | Code owns the known-ambiguous cases; the LLM handles the rest. |

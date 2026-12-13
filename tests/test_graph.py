@@ -1,5 +1,8 @@
 """Graph integration tests for intake, clarify pause/resume, and retries."""
 
+import json
+
+import pytest
 from langgraph.types import Command
 
 from scout import config
@@ -418,3 +421,89 @@ def test_adaptive_fetch_5_pages_hint_and_call_cap(monkeypatch, fake, graph) -> N
     vals = graph.get_state(cfg).values
     assert len(calls_seen) <= 12
     assert vals["adzuna_calls"] <= 12
+
+
+def test_broad_roles_always_pause_even_when_llm_says_clear(fake, graph, monkeypatch: pytest.MonkeyPatch) -> None:
+    """'engineer', 'Engineer', 'Senior Engineer', and 'manager' pause even if LLM returns is_clear=True; specific roles do not."""
+    from scout.fake_llm import FakeLLM
+    from scout.schemas import HiringRequest, IntakeAssessment
+
+    class _AlwaysClearLLM(FakeLLM):
+        def _respond(self, schema, msgs):
+            if schema is IntakeAssessment:
+                payload = json.loads(msgs[-1].content)
+                return IntakeAssessment(request=HiringRequest(**payload["request"]), is_clear=True, questions=[], assumptions=[])
+            return super()._respond(schema, msgs)
+
+    always_clear = _AlwaysClearLLM()
+    monkeypatch.setattr("scout.llm.get_llm", lambda *a, **kw: always_clear)
+    monkeypatch.setattr("scout.llm.get_fallback_llm", lambda *a, **kw: always_clear)
+    monkeypatch.setattr("scout.nodes.get_llm", lambda *a, **kw: always_clear)
+
+    for broad in ("engineer", "Engineer", "Senior Engineer", "manager"):
+        cfg = new_config(f"broad-{broad}")
+        pause = advance(graph, initial_state({"role": broad, "location": "Texas"}, use_mock_jobs=True), cfg)
+        assert pause is not None and pause["type"] == "clarify"
+        # Answering once should not loop back into the broad-role question
+        p2 = resume(graph, ["Software engineer" if "eng" in broad.lower() else "Product manager"], cfg)
+        assert p2 is None
+
+    for specific in ("Data Analyst", "Software Engineer"):
+        cfg = new_config(f"specific-{specific}")
+        pause = advance(graph, initial_state({"role": specific, "location": "Austin"}, use_mock_jobs=True), cfg)
+        assert pause is None
+
+
+def test_intake_llm_failure_broad_pauses_specific_records_assumption(fake, graph, monkeypatch: pytest.MonkeyPatch) -> None:
+    """When intake LLM fails, broad roles still pause and specific roles proceed with an assumption in run_notes."""
+    from scout.fake_llm import FakeLLM
+    from scout.schemas import IntakeAssessment
+
+    class _IntakeFailLLM(FakeLLM):
+        def _respond(self, schema, msgs):
+            if schema is IntakeAssessment:
+                raise RuntimeError("Intake LLM offline")
+            return super()._respond(schema, msgs)
+
+    fail_llm = _IntakeFailLLM()
+    monkeypatch.setattr("scout.llm.get_llm", lambda *a, **kw: fail_llm)
+    monkeypatch.setattr("scout.llm.get_fallback_llm", lambda *a, **kw: fail_llm)
+    monkeypatch.setattr("scout.nodes.get_llm", lambda *a, **kw: fail_llm)
+
+    p_broad = advance(graph, initial_state({"role": "Engineer", "location": "Texas"}, use_mock_jobs=True), new_config("fail-broad"))
+    assert p_broad is not None and p_broad["type"] == "clarify"
+
+    cfg_spec = new_config("fail-spec")
+    p_spec = advance(graph, initial_state({"role": "Data Analyst", "location": "Bangalore"}, use_mock_jobs=True), cfg_spec)
+    assert p_spec is None
+    vals = graph.get_state(cfg_spec).values
+    expected_asm = "The ambiguity check could not run, so the request was used as typed"
+    assert expected_asm in vals["brief"]["run_notes"]["assumptions"]
+
+
+def test_filtered_optional_questions_asks_generic_question(fake, graph, monkeypatch: pytest.MonkeyPatch) -> None:
+    """If LLM says is_clear=False but only asks optional-field questions, intake asks a generic clarifying question."""
+    from scout.fake_llm import FakeLLM
+    from scout.schemas import HiringRequest, IntakeAssessment
+
+    class _OptionalOnlyLLM(FakeLLM):
+        def _respond(self, schema, msgs):
+            if schema is IntakeAssessment:
+                payload = json.loads(msgs[-1].content)
+                return IntakeAssessment(
+                    request=HiringRequest(**payload["request"]),
+                    is_clear=False,
+                    questions=["What seniority level do you prefer?", "What work mode?"],
+                    assumptions=[],
+                )
+            return super()._respond(schema, msgs)
+
+    opt_llm = _OptionalOnlyLLM()
+    monkeypatch.setattr("scout.llm.get_llm", lambda *a, **kw: opt_llm)
+    monkeypatch.setattr("scout.llm.get_fallback_llm", lambda *a, **kw: opt_llm)
+    monkeypatch.setattr("scout.nodes.get_llm", lambda *a, **kw: opt_llm)
+
+    pause = advance(graph, initial_state({"role": "Data Analyst", "location": "Bangalore"}, use_mock_jobs=True), new_config("opt-only"))
+    assert pause is not None and pause["type"] == "clarify"
+    assert pause["questions"] == ["Which field or specialty?"]
+

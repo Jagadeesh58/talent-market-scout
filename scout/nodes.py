@@ -25,6 +25,7 @@ from scout.normalize import (
     guess_seniority,
     guess_country,
     guess_work_mode,
+    is_broad_role,
     is_gig_or_crowd_work,
     scan_skills,
     strip_seniority,
@@ -186,6 +187,20 @@ def intake(state: AgentState, *, store: BaseStore | None = None) -> dict:
             "run_notes": [*mem_notes, "intake: missing role or location; asking fixed question(s)"],
         }
 
+    if is_broad_role(req.role) and not state.get("qa_log"):
+        role_words = set(re.findall(r"[a-z]+", req.role.lower()))
+        if "engineer" in role_words:
+            broad_q = "What type of engineer are you hiring for? (Software, Civil, Mechanical, Electrical, or other)"
+        else:
+            broad_q = "Which field or specialty?"
+        return {
+            "request": _fix_country(req.model_dump(), raw),
+            "needs_clarification": True,
+            "questions": [broad_q],
+            "clarification_rounds": state.get("clarification_rounds", 0),
+            "run_notes": [*mem_notes, "intake: broad role detected; asking fixed clarifying question"],
+        }
+
     try:
         demo = bool(state.get("use_mock_jobs", False))
         assessment: IntakeAssessment = structured_chain(IntakeAssessment, demo=demo).invoke(
@@ -194,7 +209,12 @@ def intake(state: AgentState, *, store: BaseStore | None = None) -> dict:
                 HumanMessage(content=json.dumps({"request": req.model_dump(), "qa_log": state.get("qa_log", [])})),
             ]
         )
-        questions = _filter_optional_questions(assessment.questions)[:3] if not assessment.is_clear else []
+        if not assessment.is_clear:
+            questions = _filter_optional_questions(assessment.questions)[:3]
+            if not questions:
+                questions = ["Which field or specialty?"]
+        else:
+            questions = []
         req_out = _fix_country(assessment.request.model_dump(), raw)
         if not req_out.get("currency") and (explicit_currency or saved_currency):
             req_out["currency"] = explicit_currency or saved_currency
@@ -212,6 +232,7 @@ def intake(state: AgentState, *, store: BaseStore | None = None) -> dict:
             "needs_clarification": False,
             "questions": [],
             "clarification_rounds": state.get("clarification_rounds", 0),
+            "assumptions": ["The ambiguity check could not run, so the request was used as typed"],
             "run_notes": [*mem_notes, f"intake: LLM failed ({exc}); proceeding with typed request"],
         }
 

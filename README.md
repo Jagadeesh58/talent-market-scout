@@ -121,6 +121,7 @@ See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step instructions to deploy to 
 8. **Untrusted posting text**: External job descriptions could attempt prompt injection; mitigated by prompt instructions, Pydantic structured output, `safe_link()`, no `unsafe_allow_html`, and the Python number guard, though not eliminated.
 9. **Short Adzuna snippets & sparse skill extraction**: Adzuna search results return truncated description snippets (`<= 700` chars normalized), so technical skills listed deeper in full job ads (or in non-tech roles) are often omitted, triggering `insufficient skill data` when fewer than `10` postings yield extractable skills.
 10. **Static FX table**: Currency conversion uses a fixed `FX_TO_USD` lookup in `scout/config.py`.
+11. **Non-deterministic LLM ambiguity detection**: LLM ambiguity detection is non-deterministic; mitigated by deterministic `is_broad_role()` checks for broad titles (`Engineer`, `Manager`, etc.).
 
 ---
 Job data source: The Adzuna API (https://www.adzuna.com)
