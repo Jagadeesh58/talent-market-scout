@@ -120,20 +120,26 @@ def mock_search(
         title = f"{seniority_prefix}{base_title}".strip()
         created_dt = now - timedelta(days=(src_idx % max(1, min(max_days_old, 25))) + (2 if is_dup else 0))
 
-        # ~40% disclose pay (with a few hourly rates); ~20% carry salary_is_predicted="1"
+        # ~40% disclose pay (with explicit period metadata/text); ~20% carry salary_is_predicted="1"
         salary_min = None
         salary_max = None
+        salary_period = None
         predicted = "0"
+        pay_clause = ""
         if src_idx % 5 in (0, 1):
             if src_idx % 10 == 0:
-                # Hourly figure
+                # Hourly figure with explicit period
                 salary_min = 45.0 if country != "in" else 900.0
                 salary_max = 60.0 if country != "in" else 1200.0
+                salary_period = "hour"
+                pay_clause = f" Compensation: {int(salary_min)}-{int(salary_max)} per hour."
             else:
                 base = 950000.0 if country == "in" else 90000.0
                 step = (src_idx % 6) * (100000.0 if country == "in" else 8000.0)
                 salary_min = base + step
                 salary_max = salary_min + (250000.0 if country == "in" else 20000.0)
+                salary_period = "year"
+                pay_clause = f" Compensation: {int(salary_min):,}-{int(salary_max):,} per year."
         elif src_idx % 5 == 2:
             predicted = "1"
             salary_min = 800000.0 if country == "in" else 85000.0
@@ -141,22 +147,23 @@ def mock_search(
 
         desc = (
             f"Seeking a {title} ({modes[src_idx % len(modes)]}) at {company}. "
-            f"Required skills: {skill_sets[src_idx % len(skill_sets)]}."
+            f"Required skills: {skill_sets[src_idx % len(skill_sets)]}.{pay_clause}"
         )
-        results.append(
-            {
-                "id": f"mock-{country}-{page}-{i}",
-                "title": title,
-                "company": {"display_name": company},
-                "location": {"display_name": loc_label},
-                "created": created_dt.isoformat().replace("+00:00", "Z"),
-                "description": desc,
-                "salary_min": salary_min,
-                "salary_max": salary_max,
-                "salary_is_predicted": predicted,
-                "redirect_url": f"https://www.adzuna.com/details/mock-{country}-{i}",
-            }
-        )
+        item_dict: dict[str, Any] = {
+            "id": f"mock-{country}-{page}-{i}",
+            "title": title,
+            "company": {"display_name": company},
+            "location": {"display_name": loc_label},
+            "created": created_dt.isoformat().replace("+00:00", "Z"),
+            "description": desc,
+            "salary_min": salary_min,
+            "salary_max": salary_max,
+            "salary_is_predicted": predicted,
+            "redirect_url": f"https://www.adzuna.com/details/mock-{country}-{i}",
+        }
+        if salary_period:
+            item_dict["salary_period"] = salary_period
+        results.append(item_dict)
 
     return {"count": total, "results": results}
 

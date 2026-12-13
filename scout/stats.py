@@ -10,15 +10,14 @@ from scout.config import (
     CONF_MED_AGREEMENT,
     CONF_MED_N,
     LOW_EVIDENCE_N,
-    get_hourly_threshold,
 )
 from scout.normalize import (
     age_days,
-    annual_salary,
     canon_skill,
     convert,
     default_currency_for_country,
     is_gig_or_crowd_work,
+    normalize_posting_salary,
     title_relevant,
 )
 
@@ -198,45 +197,71 @@ def compute_stats(
     title_counter = Counter(str(p.get("title", "")).strip() for p in relevant_posts if str(p.get("title", "")).strip())
     top_titles = [{"title": t, "count": cnt} for t, cnt in title_counter.most_common(5)]
 
-    # Salary normalization (exclude predicted salaries; annualize; convert; drop outliers)
+    # Salary normalization (exclude predicted, non-base, unknown/ambiguous periods; annualize; convert; drop outliers)
+    raw_with_salary = 0
     predicted_excluded = 0
+    unknown_period_excluded = 0
+    ambiguous_period_excluded = 0
+    stipend_excluded = 0
+    part_time_hourly_excluded = 0
     implausible_dropped = 0
     hourly_converted = 0
-    converted_vals: list[float] = []
-    salary_posts: list[dict[str, Any]] = []
+    daily_converted = 0
+    weekly_converted = 0
+    monthly_converted = 0
+    annual_count = 0
+    salary_pairs: list[tuple[float, dict[str, Any]]] = []
 
     for p in relevant_posts:
         s_min = p.get("salary_min")
         s_max = p.get("salary_max")
         if s_min is None and s_max is None:
             continue
-        if p.get("salary_predicted"):
-            predicted_excluded += 1
+        raw_with_salary += 1
+        norm = normalize_posting_salary(p)
+        reason = norm["exclusion_reason"]
+        if not norm["eligible"]:
+            if reason == "predicted":
+                predicted_excluded += 1
+            elif reason == "stipend":
+                stipend_excluded += 1
+            elif reason == "part_time_hourly":
+                part_time_hourly_excluded += 1
+            elif reason == "ambiguous_period":
+                ambiguous_period_excluded += 1
+            elif reason == "unknown_period":
+                unknown_period_excluded += 1
+            else:
+                implausible_dropped += 1
             continue
-        local_cur = default_currency_for_country(str(p.get("country", "us")))
-        vals = [float(v) for v in (s_min, s_max) if v is not None and float(v) > 0]
-        if vals and (sum(vals) / len(vals)) < get_hourly_threshold(local_cur):
-            was_hourly = True
-        else:
-            was_hourly = False
-        ann = annual_salary(s_min, s_max, local_cur)
-        if ann is None:
-            implausible_dropped += 1
-            continue
-        if was_hourly:
+
+        period = norm["period"]
+        if period == "hour":
             hourly_converted += 1
-        converted_vals.append(convert(ann, local_cur, target_currency))
-        salary_posts.append(p)
+        elif period == "day":
+            daily_converted += 1
+        elif period == "week":
+            weekly_converted += 1
+        elif period == "month":
+            monthly_converted += 1
+        elif period == "year":
+            annual_count += 1
+
+        local_cur = default_currency_for_country(str(p.get("country", "us")))
+        converted_val = convert(float(norm["annual_amount"]), local_cur, target_currency)
+        salary_pairs.append((converted_val, p))
 
     outliers_dropped = 0
-    if len(converted_vals) >= 5:
-        prelim_med = percentile(sorted(converted_vals), 0.5)
+    if len(salary_pairs) >= 5:
+        prelim_med = percentile(sorted(v for v, _ in salary_pairs), 0.5)
         if prelim_med and prelim_med > 0:
-            filtered = [v for v in converted_vals if (prelim_med / 10.0) <= v <= (prelim_med * 10.0)]
-            outliers_dropped = len(converted_vals) - len(filtered)
-            converted_vals = filtered
+            filtered_pairs = [(v, p) for v, p in salary_pairs if (prelim_med / 10.0) <= v <= (prelim_med * 10.0)]
+            outliers_dropped = len(salary_pairs) - len(filtered_pairs)
+            salary_pairs = filtered_pairs
 
-    converted_vals.sort()
+    salary_pairs.sort(key=lambda item: item[0])
+    converted_vals = [v for v, _ in salary_pairs]
+    salary_posts = [p for _, p in salary_pairs]
     disclosed_count = len(converted_vals)
     disclosure_rate = round(disclosed_count / n_rel, 3) if n_rel else 0.0
     p25 = round_sig(percentile(converted_vals, 0.25) or 0.0) if disclosed_count else None
@@ -397,17 +422,26 @@ def compute_stats(
                 "p75": round(p75) if (disclosed_count >= 5 and p75 is not None) else None,
                 "disclosed_count": disclosed_count,
                 "disclosure_pct": round(disclosure_rate * 100),
+                "unknown_period_excluded": unknown_period_excluded,
+                "stipend_excluded": stipend_excluded,
             },
             "default_text": (
-                f"Disclosed pay ({round(disclosure_rate * 100)}% of postings"
-                f"{f', {scope_label}' if widened_to_country else ''}) has a median of "
-                f"{round(med_sal):,} {target_currency} (middle 50%: {round(p25):,}-{round(p75):,} {target_currency})."
-                if disclosed_count >= 5 and med_sal is not None and p25 is not None and p75 is not None
-                else (
-                    f"Only {_n_postings(disclosed_count)} disclosed pay ({round(disclosure_rate * 100)}%); "
-                    f"too few postings disclosed pay for a reliable figure."
-                    if disclosed_count > 0
-                    else "Too few postings disclosed pay for a reliable figure."
+                (
+                    f"Disclosed pay ({round(disclosure_rate * 100)}% of postings"
+                    f"{f', {scope_label}' if widened_to_country else ''}) has a median of "
+                    f"{round(med_sal):,} {target_currency} (middle 50%: {round(p25):,}-{round(p75):,} {target_currency})."
+                    if disclosed_count >= 5 and med_sal is not None and p25 is not None and p75 is not None
+                    else (
+                        f"Only {_n_postings(disclosed_count)} had verifiable annual-equivalent pay ({round(disclosure_rate * 100)}%); "
+                        f"too few postings disclosed pay for a reliable figure."
+                        if disclosed_count > 0
+                        else "Too few postings disclosed pay for a reliable figure."
+                    )
+                )
+                + (
+                    f" ({_n_postings(unknown_period_excluded)} excluded because pay period could not be verified.)"
+                    if unknown_period_excluded > 0
+                    else ""
                 )
             ),
         },
@@ -496,12 +530,21 @@ def compute_stats(
             "p75": p75,
             "min_val": min_sal,
             "max_val": max_sal,
+            "raw_with_salary": raw_with_salary,
             "disclosed_count": disclosed_count,
             "disclosure_rate": disclosure_rate,
             "predicted_excluded": predicted_excluded,
+            "unknown_period_excluded": unknown_period_excluded,
+            "ambiguous_period_excluded": ambiguous_period_excluded,
+            "stipend_excluded": stipend_excluded,
+            "part_time_hourly_excluded": part_time_hourly_excluded,
             "implausible_dropped": implausible_dropped,
             "outliers_dropped": outliers_dropped,
             "hourly_converted": hourly_converted,
+            "daily_converted": daily_converted,
+            "weekly_converted": weekly_converted,
+            "monthly_converted": monthly_converted,
+            "annual_count": annual_count,
         },
         "skills": top_skills,
         "skill_coverage": skill_coverage,

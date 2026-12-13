@@ -39,10 +39,11 @@ CONF_MED_AGREEMENT: float = 0.40
 # Low-evidence threshold for capping Hiring Outlook (distinct from MIN_RELEVANT_POSTINGS=30)
 LOW_EVIDENCE_N: int = 50
 
-# Salary normalization constants
+# Salary normalization constants (explicit period multipliers; never guess period by magnitude)
 HOURS_PER_YEAR: int = 2080
-HOURLY_THRESHOLD: dict[str, float] = {"INR": 2000.0}
-DEFAULT_HOURLY_THRESHOLD: float = 500.0
+DAYS_PER_YEAR: int = 260
+WEEKS_PER_YEAR: int = 52
+MONTHS_PER_YEAR: int = 12
 ANNUAL_FLOOR: dict[str, float] = {"INR": 100000.0}
 DEFAULT_ANNUAL_FLOOR: float = 5000.0
 
@@ -85,11 +86,6 @@ COUNTRY_CURRENCY: dict[str, str] = {
     "za": "ZAR",
     "ch": "CHF",
 }
-
-
-def get_hourly_threshold(currency: str) -> float:
-    """Return the salary cutoff below which a figure is treated as hourly pay."""
-    return HOURLY_THRESHOLD.get(currency.upper(), DEFAULT_HOURLY_THRESHOLD)
 
 
 def get_annual_floor(currency: str) -> float:

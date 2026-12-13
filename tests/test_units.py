@@ -97,11 +97,11 @@ def test_title_relevant_and_salary_and_skills() -> None:
     assert title_relevant("Truck Driver", ["Data Analyst"]) is False
 
     # Hourly -> annual (50 * 2080 = 104000)
-    assert annual_salary(40, 60, "USD") == 104000.0
-    # Below annual floor (e.g., 1000 USD -> 1000 >= 500 threshold, < 5000 floor -> None)
-    assert annual_salary(1000, 1000, "USD") is None
-    # INR hourly threshold is 2000 (1000 * 2080 = 2,080,000)
-    assert annual_salary(1000, 1000, "INR") == 2080000.0
+    assert annual_salary(40, 60, "USD", period="hour") == 104000.0
+    # Below annual floor (e.g., 1000 USD annual -> < 5000 floor -> None)
+    assert annual_salary(1000, 1000, "USD", period="year") is None
+    # Explicit hourly rate in INR (1000 * 2080 = 2,080,000)
+    assert annual_salary(1000, 1000, "INR", period="hour") == 2080000.0
 
     assert convert(100.0, "USD", "USD") == 100.0
     assert convert(100.0, "GBP", "USD") == 127.0
@@ -140,6 +140,7 @@ def test_skills_once_per_posting_and_predicted_salary_excluded() -> None:
             "created": "2026-12-10T00:00:00Z",
             "salary_min": 100000,
             "salary_max": 120000,
+            "salary_period": "year",
             "salary_predicted": False,
             "country": "us",
             "url": "https://example.com/1",
@@ -603,6 +604,7 @@ def test_evidence_links_match_exact_insight_and_avoid_duplicates() -> None:
                 "created": created,
                 "salary_min": smin,
                 "salary_max": smax,
+                "salary_period": "year" if smin is not None else "",
                 "salary_predicted": False,
                 "country": "us",
                 "url": f"https://example.com/job/{i}",
@@ -772,6 +774,288 @@ def test_unsupported_currencies_rejected_and_supported_work() -> None:
 
         out = intake({"raw_request": {"role": "Data Analyst", "location": "Bangalore", "currency": bad}, "use_mock_jobs": True})
         assert out["request"].get("currency") != bad
+
+
+def test_normalize_period_aliases_and_unknowns() -> None:
+    """All canonical period aliases normalize cleanly and unrecognized values become 'unknown'."""
+    from scout.normalize import normalize_period
+
+    for alias in ("annual", "annually", "yearly", "per year", "per annum", "p.a.", "/year", "year"):
+        assert normalize_period(alias) == "year"
+    for alias in ("hourly", "per hour", "/hour", "/hr", "per hr", "hour"):
+        assert normalize_period(alias) == "hour"
+    for alias in ("weekly", "per week", "/week", "/wk", "week"):
+        assert normalize_period(alias) == "week"
+    for alias in ("monthly", "per month", "/month", "/mo", "month"):
+        assert normalize_period(alias) == "month"
+    for alias in ("daily", "per day", "/day", "day"):
+        assert normalize_period(alias) == "day"
+
+    for missing_or_bad in ("", None, "   ", "biweekly", "per project", "unknown"):
+        assert normalize_period(missing_or_bad) == "unknown"
+
+
+def test_detect_salary_period_priority_conflicts_and_unrelated_words() -> None:
+    """Metadata takes priority over description; conflicting or unrelated period words yield unknown."""
+    from scout.normalize import detect_salary_period
+
+    # Structured metadata overrides description evidence
+    meta_wins = detect_salary_period({
+        "salary_min": 50,
+        "salary_max": 50,
+        "salary_period": "hourly",
+        "description": "Includes $90,000 per year bonus potential.",
+    })
+    assert meta_wins["period"] == "hour"
+    assert meta_wins["source"] == "metadata"
+
+    # Explicit description evidence linked to salary amount
+    desc_weekly = detect_salary_period({
+        "salary_min": 2750,
+        "salary_max": 2750,
+        "description": "Compensation is $2,750 per week on W2.",
+    })
+    assert desc_weekly["period"] == "week"
+    assert desc_weekly["source"] == "description"
+
+    # Conflicting periods in description -> unknown / ambiguous
+    conflict = detect_salary_period({
+        "salary_min": 50,
+        "salary_max": 9100,
+        "description": "Pay is $50 per hour or $9,100 per month depending on contract.",
+    })
+    assert conflict["period"] == "unknown"
+    assert conflict["status"] == "ambiguous"
+
+    # Unrelated period words not tied to a salary figure -> unknown
+    unrelated = detect_salary_period({
+        "salary_min": 9100,
+        "salary_max": 9100,
+        "description": "Join our weekly team standup, annual company offsite, and hourly coffee chats.",
+    })
+    assert unrelated["period"] == "unknown"
+    assert unrelated["status"] == "unknown"
+
+
+def test_annual_salary_mandatory_conversions_and_invalid_values() -> None:
+    """Explicit period multipliers convert hourly/daily/weekly/monthly/yearly and reject unknown/invalid."""
+    assert annual_salary(50, 50, "USD", period="hour") == 104000.0
+    assert annual_salary(2750, 2750, "USD", period="week") == 143000.0
+    assert annual_salary(9100, 9100, "USD", period="month") == 109200.0
+    assert annual_salary(400, 400, "USD", period="day") == 104000.0
+    assert annual_salary(90000, 90000, "USD", period="year") == 90000.0
+
+    # Unknown period must never guess annual or hourly
+    assert annual_salary(9100, 9100, "USD", period=None) is None
+    assert annual_salary(9100, 9100, "USD", period="unknown") is None
+    assert annual_salary(50, 50, "USD", period="unknown") is None
+
+    # Invalid / non-finite / non-positive amounts do not crash
+    for bad in (float("nan"), float("inf"), float("-inf"), 0, -50, "not-a-number"):
+        assert annual_salary(bad, bad, "USD", period="year") is None
+
+
+def test_9100_missing_period_vs_monthly_regression() -> None:
+    """$9,100 without period evidence is excluded; $9,100 with monthly evidence normalizes to $109,200."""
+    from scout.normalize import normalize_posting_salary
+
+    missing_period_post = {
+        "id": "reg1",
+        "title": "Data Analyst",
+        "company": "CoA",
+        "created": "2026-12-10T00:00:00Z",
+        "salary_min": 9100,
+        "salary_max": 9100,
+        "salary_predicted": False,
+        "description": "Analyze business metrics and build dashboards.",
+        "country": "us",
+    }
+    res_missing = normalize_posting_salary(missing_period_post)
+    assert res_missing["eligible"] is False
+    assert res_missing["annual_amount"] is None
+    assert res_missing["exclusion_reason"] == "unknown_period"
+
+    monthly_post = {
+        "id": "reg2",
+        "title": "Data Analyst",
+        "company": "CoB",
+        "created": "2026-12-10T00:00:00Z",
+        "salary_min": 9100,
+        "salary_max": 9100,
+        "salary_predicted": False,
+        "description": "Base compensation: $9,100 per month.",
+        "country": "us",
+    }
+    res_monthly = normalize_posting_salary(monthly_post)
+    assert res_monthly["eligible"] is True
+    assert res_monthly["period"] == "month"
+    assert res_monthly["annual_amount"] == 109200.0
+
+    # Verify stats never absorbs the 9,100 missing-period posting into annual stats
+    posts = [
+        missing_period_post,
+        *[
+            {
+                "id": f"yr{i}",
+                "title": "Data Analyst",
+                "company": f"Co{i}",
+                "created": "2026-12-10T00:00:00Z",
+                "salary_min": 100000,
+                "salary_max": 100000,
+                "salary_period": "year",
+                "salary_predicted": False,
+                "country": "us",
+                "url": f"https://example.com/yr{i}",
+            }
+            for i in range(5)
+        ],
+    ]
+    exts = [{"id": p["id"], "relevant": True, "skills": []} for p in posts]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"])
+    assert st["salary"]["disclosed_count"] == 5
+    assert st["salary"]["median"] == 100000.0
+    assert st["salary"]["unknown_period_excluded"] == 1
+
+
+def test_compensation_exclusions_stipend_ambiguous_and_part_time_hourly() -> None:
+    """Stipends, ambiguous periods, predicted pay, and part-time hourly roles are excluded from base stats."""
+    posts = [
+        # 5 valid annual base-salary postings
+        *[
+            {
+                "id": f"valid{i}",
+                "title": "Data Analyst",
+                "company": f"ValidCo{i}",
+                "created": "2026-12-10T00:00:00Z",
+                "salary_min": 100000,
+                "salary_max": 100000,
+                "salary_period": "year",
+                "salary_predicted": False,
+                "country": "us",
+                "url": f"https://example.com/valid{i}",
+            }
+            for i in range(5)
+        ],
+        # Predicted salary
+        {
+            "id": "pred",
+            "title": "Data Analyst",
+            "company": "PredCo",
+            "created": "2026-12-10T00:00:00Z",
+            "salary_min": 95000,
+            "salary_max": 95000,
+            "salary_period": "year",
+            "salary_predicted": True,
+            "country": "us",
+            "url": "https://example.com/pred",
+        },
+        # Stipend / allowance
+        {
+            "id": "stipend",
+            "title": "Data Analyst",
+            "company": "StipendCo",
+            "created": "2026-12-10T00:00:00Z",
+            "salary_min": 1500,
+            "salary_max": 1500,
+            "salary_period": "month",
+            "salary_predicted": False,
+            "description": "Includes a monthly housing allowance and travel stipend of $1,500 per month.",
+            "country": "us",
+            "url": "https://example.com/stipend",
+        },
+        # Ambiguous conflicting period
+        {
+            "id": "ambig",
+            "title": "Data Analyst",
+            "company": "AmbigCo",
+            "created": "2026-12-10T00:00:00Z",
+            "salary_min": 50,
+            "salary_max": 8000,
+            "salary_predicted": False,
+            "description": "Rate is $50 per hour or $8,000 per month.",
+            "country": "us",
+            "url": "https://example.com/ambig",
+        },
+        # Part-time hourly (must not be annualized as 2080h full-time earnings)
+        {
+            "id": "parttime",
+            "title": "Part-Time Data Analyst",
+            "company": "PTCo",
+            "created": "2026-12-10T00:00:00Z",
+            "salary_min": 50,
+            "salary_max": 50,
+            "salary_period": "hour",
+            "salary_predicted": False,
+            "description": "Part-time role, flexible schedule.",
+            "country": "us",
+            "url": "https://example.com/parttime",
+        },
+    ]
+    exts = [{"id": p["id"], "relevant": True, "skills": []} for p in posts]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"])
+
+    assert st["salary"]["disclosed_count"] == 5
+    assert st["salary"]["median"] == 100000.0
+    diag = st["salary"]
+    assert diag["raw_with_salary"] == 9
+    assert diag["predicted_excluded"] == 1
+    assert diag["stipend_excluded"] == 1
+    assert diag["ambiguous_period_excluded"] == 1
+    assert diag["part_time_hourly_excluded"] == 1
+
+    # Evidence references must only include valid postings (capped at 3 by _pick_evidence)
+    comp_ev_ids = {ref["id"] for ref in st["evidence"]["compensation"]}
+    assert comp_ev_ids and comp_ev_ids <= {f"valid{i}" for i in range(5)}
+
+
+def test_stats_fx_conversion_after_annualization_and_disclosure_rate() -> None:
+    """Annualization happens in source currency before FX conversion, and disclosure_rate uses n_rel."""
+    import pytest
+    from scout.config import FX_TO_USD
+
+    posts = [
+        # 5 INR hourly postings: 1000 INR/hr * 2080 = 2,080,000 INR/yr
+        *[
+            {
+                "id": f"in{i}",
+                "title": "Data Analyst",
+                "company": f"InCo{i}",
+                "created": "2026-12-10T00:00:00Z",
+                "salary_min": 1000,
+                "salary_max": 1000,
+                "salary_period": "hour",
+                "salary_predicted": False,
+                "country": "in",
+                "url": f"https://example.com/in{i}",
+            }
+            for i in range(5)
+        ],
+        # 5 relevant postings without salary
+        *[
+            {
+                "id": f"nosal{i}",
+                "title": "Data Analyst",
+                "company": f"NoSal{i}",
+                "created": "2026-12-10T00:00:00Z",
+                "country": "in",
+            }
+            for i in range(5)
+        ],
+    ]
+    exts = [{"id": p["id"], "relevant": True, "skills": []} for p in posts]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"], target_currency="USD")
+
+    from scout.normalize import convert
+
+    expected_usd = convert(2080000.0, "INR", "USD")
+    expected_rounded = round(expected_usd / 500) * 500
+    assert expected_usd == pytest.approx(2080000.0 * FX_TO_USD["INR"], rel=1e-4)
+    assert st["salary"]["median"] == expected_rounded
+    assert st["salary"]["p25"] == expected_rounded
+    assert st["salary"]["p75"] == expected_rounded
+    assert st["salary"]["disclosed_count"] == 5
+    assert st["salary"]["disclosure_rate"] == 0.5
+
 
 
 

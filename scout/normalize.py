@@ -1,6 +1,7 @@
 """Pure data-cleaning, deduplication, salary normalization, and skill canonicalization helpers."""
 
 import html
+import math
 import re
 from datetime import datetime, timezone
 from typing import Any
@@ -8,10 +9,12 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from scout.config import (
     COUNTRY_CURRENCY,
+    DAYS_PER_YEAR,
     FX_TO_USD,
     HOURS_PER_YEAR,
+    MONTHS_PER_YEAR,
+    WEEKS_PER_YEAR,
     get_annual_floor,
-    get_hourly_threshold,
 )
 
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
@@ -324,7 +327,11 @@ def to_posting(raw: dict[str, Any], country: str = "us") -> dict[str, Any]:
     company = raw.get("company") or {}
     location = raw.get("location") or {}
     desc = clean_text(raw.get("description", ""))
-    return {
+    raw_period = raw.get("salary_period")
+    norm_period = normalize_period(raw_period) if raw_period is not None else "unknown"
+    explicit_period = norm_period if norm_period != "unknown" else ""
+    emp_type = str(raw.get("contract_time") or raw.get("employment_type") or "").strip().lower()
+    posting: dict[str, Any] = {
         "id": str(raw.get("id", "")),
         "title": clean_text(raw.get("title", "")),
         "company": clean_text(company.get("display_name", "") if isinstance(company, dict) else str(company)),
@@ -334,9 +341,15 @@ def to_posting(raw: dict[str, Any], country: str = "us") -> dict[str, Any]:
         "salary_min": raw.get("salary_min"),
         "salary_max": raw.get("salary_max"),
         "salary_predicted": str(raw.get("salary_is_predicted", "0")) == "1",
+        "salary_period": explicit_period,
+        "salary_period_source": "metadata" if explicit_period else "",
+        "employment_type": emp_type,
         "url": clean_url(str(raw.get("redirect_url", ""))),
         "country": country.lower() or "us",
     }
+    period_info = detect_salary_period(posting)
+    posting["salary_evidence"] = period_info["evidence"]
+    return posting
 
 
 def dedupe(postings: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
@@ -425,17 +438,280 @@ def guess_country(location: str, default: str = "us") -> str:
     return default.lower()
 
 
-def annual_salary(salary_min: float | None, salary_max: float | None, currency: str = "USD") -> float | None:
-    """Compute annual midpoint salary, converting hourly rates and rejecting implausible values."""
-    vals = [float(v) for v in (salary_min, salary_max) if v is not None and float(v) > 0]
+CANONICAL_PERIODS = ("hour", "day", "week", "month", "year")
+PERIOD_MULTIPLIERS: dict[str, int] = {
+    "hour": HOURS_PER_YEAR,
+    "day": DAYS_PER_YEAR,
+    "week": WEEKS_PER_YEAR,
+    "month": MONTHS_PER_YEAR,
+    "year": 1,
+}
+
+PERIOD_ALIASES: dict[str, str] = {
+    "hour": "hour",
+    "hr": "hour",
+    "hourly": "hour",
+    "per hour": "hour",
+    "per hr": "hour",
+    "/hour": "hour",
+    "/hr": "hour",
+    "day": "day",
+    "daily": "day",
+    "per day": "day",
+    "/day": "day",
+    "week": "week",
+    "wk": "week",
+    "weekly": "week",
+    "per week": "week",
+    "/week": "week",
+    "/wk": "week",
+    "month": "month",
+    "mo": "month",
+    "monthly": "month",
+    "per month": "month",
+    "/month": "month",
+    "/mo": "month",
+    "year": "year",
+    "yr": "year",
+    "annual": "year",
+    "annually": "year",
+    "yearly": "year",
+    "per year": "year",
+    "per annum": "year",
+    "p.a.": "year",
+    "p.a": "year",
+    "pa": "year",
+    "/year": "year",
+    "/yr": "year",
+}
+
+_SALARY_DESC_RE = re.compile(
+    r"(?:[$£€₹]\s*)?(\d[\d,]*(?:\.\d+)?)\s*([kK]?)"
+    r"(?:\s*(?:[-–—]|to)\s*(?:[$£€₹]\s*)?(\d[\d,]*(?:\.\d+)?)\s*([kK]?))?"
+    r"\s*(per\s+hour|per\s+hr|/\s*hour|/\s*hr|hourly|"
+    r"per\s+day|/\s*day|daily|"
+    r"per\s+week|/\s*week|/\s*wk|weekly|"
+    r"per\s+month|/\s*month|/\s*mo|monthly|"
+    r"per\s+year|per\s+annum|p\.?\s*a\.?|/\s*year|/\s*yr|yearly|annually|annual)\b",
+    re.IGNORECASE,
+)
+
+_NON_BASE_RE = re.compile(
+    r"\b(?:travel\s+stipend|weekly\s+stipend|monthly\s+stipend|stipend|"
+    r"housing\s+allowance|meal\s+allowance|relocation\s+allowance|"
+    r"per[\s-]diem|reimbursement|joining\s+bonus|sign[\s-]on\s+bonus|signing\s+bonus)\b",
+    re.IGNORECASE,
+)
+
+_PART_TIME_RE = re.compile(
+    r"\b(?:part[\s-]time|seasonal|fixed[\s-]term|temporary)\b",
+    re.IGNORECASE,
+)
+
+
+def normalize_period(raw_period: Any) -> str:
+    """Normalize a salary-period string/alias to hour|day|week|month|year or 'unknown'."""
+    if raw_period is None:
+        return "unknown"
+    cleaned = _WS_RE.sub(" ", str(raw_period).strip().lower())
+    cleaned = cleaned.replace("/ ", "/")
+    return PERIOD_ALIASES.get(cleaned, "unknown")
+
+
+def _validate_amount(val: Any) -> float | None:
+    """Parse a positive finite float salary amount, returning None for invalid/non-positive values."""
+    if val is None or isinstance(val, bool):
+        return None
+    try:
+        num = float(val)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(num) or num <= 0:
+        return None
+    return num
+
+
+def is_non_base_compensation(title: str, description: str) -> str | None:
+    """Return an exclusion reason if the posting describes a stipend, allowance, per-diem, or bonus."""
+    combined = f"{title} {description}"
+    match = _NON_BASE_RE.search(combined)
+    if match:
+        return f"non-base compensation ({match.group(0).strip().lower()})"
+    return None
+
+
+def is_part_time_or_fixed_term(title: str, description: str, employment_type: str = "") -> str | None:
+    """Return a schedule note if the posting is part-time, seasonal, or fixed-term."""
+    combined = f"{employment_type} {title} {description}"
+    match = _PART_TIME_RE.search(combined)
+    if match:
+        return match.group(0).strip().lower()
+    return None
+
+
+def _parse_desc_number(num_str: str, k_suffix: str) -> float | None:
+    """Convert matched description number (with optional 'k' suffix) to float."""
+    try:
+        val = float(num_str.replace(",", ""))
+    except ValueError:
+        return None
+    if k_suffix.lower() == "k":
+        val *= 1000.0
+    return val if math.isfinite(val) and val > 0 else None
+
+
+def extract_period_from_description(
+    description: str,
+    salary_min: Any = None,
+    salary_max: Any = None,
+) -> tuple[str, str, str]:
+    """Extract an explicit salary period linked to a monetary amount in description text.
+
+    Returns (period, status, evidence) where status is 'ok', 'ambiguous', or 'unknown'.
+    """
+    text = str(description or "")
+    if not text.strip():
+        return ("unknown", "unknown", "")
+
+    matches = list(_SALARY_DESC_RE.finditer(text))
+    if not matches:
+        return ("unknown", "unknown", "")
+
+    s_min = _validate_amount(salary_min)
+    s_max = _validate_amount(salary_max)
+    structured_vals = [v for v in (s_min, s_max) if v is not None]
+
+    periods_seen: set[str] = set()
+    linked_matches: list[tuple[str, str]] = []
+    all_matches: list[tuple[str, str]] = []
+
+    for m in matches:
+        norm_p = normalize_period(m.group(5))
+        if norm_p == "unknown":
+            continue
+        periods_seen.add(norm_p)
+        snippet = m.group(0).strip()
+        all_matches.append((norm_p, snippet))
+
+        v1 = _parse_desc_number(m.group(1), m.group(2))
+        v2 = _parse_desc_number(m.group(3), m.group(4)) if m.group(3) else None
+        desc_vals = [v for v in (v1, v2) if v is not None]
+
+        if structured_vals and desc_vals:
+            # Verify at least one extracted amount matches salary_min/salary_max within 20%
+            if any(abs(dv - sv) / max(sv, 1e-9) <= 0.20 for dv in desc_vals for sv in structured_vals):
+                linked_matches.append((norm_p, snippet))
+        else:
+            linked_matches.append((norm_p, snippet))
+
+    if len(periods_seen) > 1:
+        return ("unknown", "ambiguous", "conflicting salary periods in description")
+
+    if structured_vals:
+        if len(linked_matches) == 1:
+            return (linked_matches[0][0], "ok", linked_matches[0][1])
+        if len({p for p, _ in linked_matches}) == 1 and linked_matches:
+            return (linked_matches[0][0], "ok", linked_matches[0][1])
+        return ("unknown", "unknown", "description salary amount does not match salary_min/salary_max")
+
+    if all_matches:
+        return (all_matches[0][0], "ok", all_matches[0][1])
+    return ("unknown", "unknown", "")
+
+
+def detect_salary_period(posting: dict[str, Any]) -> dict[str, Any]:
+    """Identify canonical salary period using Priority 1 (metadata) -> Priority 2 (description) -> unknown."""
+    raw_period = posting.get("salary_period")
+    if raw_period is not None and str(raw_period).strip():
+        norm_meta = normalize_period(raw_period)
+        if norm_meta != "unknown":
+            return {
+                "period": norm_meta,
+                "source": "metadata",
+                "status": "ok",
+                "evidence": str(raw_period).strip(),
+            }
+
+    desc = str(posting.get("description", ""))
+    p, status, ev = extract_period_from_description(
+        desc,
+        posting.get("salary_min"),
+        posting.get("salary_max"),
+    )
+    if status == "ok":
+        return {"period": p, "source": "description", "status": "ok", "evidence": ev}
+    if status == "ambiguous":
+        return {"period": "unknown", "source": "description", "status": "ambiguous", "evidence": ev}
+    return {"period": "unknown", "source": "none", "status": "unknown", "evidence": ev}
+
+
+def annual_salary(
+    salary_min: Any,
+    salary_max: Any,
+    currency: str = "USD",
+    period: Any = None,
+) -> float | None:
+    """Compute annual-equivalent midpoint salary using an explicit canonical period (never magnitude)."""
+    norm_p = normalize_period(period)
+    if norm_p == "unknown":
+        return None
+    vals = [v for v in (_validate_amount(salary_min), _validate_amount(salary_max)) if v is not None]
     if not vals:
         return None
     mid = sum(vals) / len(vals)
-    if mid < get_hourly_threshold(currency):
-        mid *= HOURS_PER_YEAR
-    if mid < get_annual_floor(currency):
+    annual = mid * PERIOD_MULTIPLIERS[norm_p]
+    if not math.isfinite(annual) or annual < get_annual_floor(currency):
         return None
-    return round(mid, 2)
+    return round(annual, 2)
+
+
+def normalize_posting_salary(posting: dict[str, Any]) -> dict[str, Any]:
+    """Validate, classify, and annualize one posting's salary deterministically."""
+    raw_min = posting.get("salary_min")
+    raw_max = posting.get("salary_max")
+    if raw_min is None and raw_max is None:
+        return {"eligible": False, "annual_amount": None, "period": "unknown", "period_source": "none", "exclusion_reason": "missing", "evidence": ""}
+
+    v_min = _validate_amount(raw_min)
+    v_max = _validate_amount(raw_max)
+    if v_min is None and v_max is None:
+        return {"eligible": False, "annual_amount": None, "period": "unknown", "period_source": "none", "exclusion_reason": "implausible", "evidence": ""}
+
+    if posting.get("salary_predicted"):
+        return {"eligible": False, "annual_amount": None, "period": "unknown", "period_source": "none", "exclusion_reason": "predicted", "evidence": ""}
+
+    title = str(posting.get("title", ""))
+    desc = str(posting.get("description", ""))
+    non_base = is_non_base_compensation(title, desc)
+    if non_base:
+        return {"eligible": False, "annual_amount": None, "period": "unknown", "period_source": "none", "exclusion_reason": "stipend", "evidence": non_base}
+
+    period_info = detect_salary_period(posting)
+    if period_info["status"] == "ambiguous":
+        return {"eligible": False, "annual_amount": None, "period": "unknown", "period_source": period_info["source"], "exclusion_reason": "ambiguous_period", "evidence": period_info["evidence"]}
+
+    period = period_info["period"]
+    if period == "unknown":
+        return {"eligible": False, "annual_amount": None, "period": "unknown", "period_source": "none", "exclusion_reason": "unknown_period", "evidence": period_info["evidence"]}
+
+    if period == "hour":
+        sched = is_part_time_or_fixed_term(title, desc, str(posting.get("employment_type", "")))
+        if sched:
+            return {"eligible": False, "annual_amount": None, "period": period, "period_source": period_info["source"], "exclusion_reason": "part_time_hourly", "evidence": sched}
+
+    local_cur = default_currency_for_country(str(posting.get("country", "us")))
+    ann = annual_salary(v_min, v_max, local_cur, period=period)
+    if ann is None:
+        return {"eligible": False, "annual_amount": None, "period": period, "period_source": period_info["source"], "exclusion_reason": "implausible", "evidence": period_info["evidence"]}
+
+    return {
+        "eligible": True,
+        "annual_amount": ann,
+        "period": period,
+        "period_source": period_info["source"],
+        "exclusion_reason": None,
+        "evidence": period_info["evidence"],
+    }
 
 
 def convert(amount: float, from_currency: str, to_currency: str) -> float:
