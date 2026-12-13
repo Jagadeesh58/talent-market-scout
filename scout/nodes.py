@@ -155,6 +155,59 @@ def _fix_country(request: dict, raw: dict) -> dict:
     return {**request, "country": country}
 
 
+def _resolve_country_decision(
+    location: str,
+    raw_request: dict[str, Any],
+    *,
+    llm_country: str = "",
+    qa_log: list[dict[str, Any]] | None = None,
+) -> tuple[str, bool, bool, list[str]]:
+    """Resolve country in order: typed -> Q&A answer -> keyword list -> LLM location_country -> ask.
+
+    Returns (country_code, needs_country_question, unsupported_country, assumptions).
+    """
+    extra_assumptions: list[str] = []
+    qa_country = ""
+    for item in qa_log or []:
+        q = str(item.get("question", "")).lower()
+        a = str(item.get("answer", "")).strip()
+        if "which country is" in q:
+            if a.lower() in _VAGUE_ANSWERS:
+                qa_country = "us"
+                extra_assumptions.append("Country was not specified; assumed 'us'.")
+            else:
+                qa_country = resolve_country_answer(a)
+
+    typed = str(raw_request.get("country", "")).strip().lower()
+    keyword = guess_country(location, "")
+    llm_code = str(llm_country or "").strip().lower()
+    if not (len(llm_code) == 2 and llm_code.isalpha()):
+        llm_code = ""
+
+    resolved = typed or qa_country or keyword or llm_code
+    if not resolved:
+        unsupported, unsup_code = is_unsupported_country(location, typed)
+        if unsupported:
+            return (
+                unsup_code,
+                False,
+                True,
+                [*extra_assumptions, f"Country '{unsup_code.upper()}' is not supported by the Adzuna jobs API."],
+            )
+        if location:
+            return ("", True, False, extra_assumptions)
+        return ("us", False, False, extra_assumptions)
+
+    if resolved not in COUNTRY_CURRENCY:
+        return (
+            resolved,
+            False,
+            True,
+            [*extra_assumptions, f"Country '{resolved.upper()}' is not supported by the Adzuna jobs API."],
+        )
+    return (resolved, False, False, extra_assumptions)
+
+
 def intake(state: AgentState, *, store: BaseStore | None = None) -> dict:
     """Validate the hiring request and ask 1-3 clarifying questions only if truly ambiguous."""
     raw = state.get("raw_request", {})
@@ -248,13 +301,28 @@ def intake(state: AgentState, *, store: BaseStore | None = None) -> dict:
             questions = []
 
         req_out = assessment.request.model_dump()
-        resolved_country = known_country or assessment.location_country
         if req_out.get("currency") and req_out["currency"] not in FX_TO_USD:
             req_out["currency"] = ""
         if not req_out.get("currency") and (explicit_currency or saved_currency):
             req_out["currency"] = explicit_currency or saved_currency
 
-        if not resolved_country and location and not state.get("qa_log"):
+        resolved_country, needs_country_q, is_unsup, country_assumptions = _resolve_country_decision(
+            location,
+            raw,
+            llm_country=assessment.location_country,
+            qa_log=state.get("qa_log"),
+        )
+        if is_unsup:
+            return {
+                "request": {**req_out, "country": resolved_country},
+                "unsupported_country": True,
+                "needs_clarification": False,
+                "questions": [],
+                "clarification_rounds": state.get("clarification_rounds", 0),
+                "assumptions": [*cur_assumptions, *assessment.assumptions, *country_assumptions],
+                "run_notes": [*mem_notes, f"intake: country '{resolved_country}' not supported; skipping search"],
+            }
+        if needs_country_q and not state.get("qa_log"):
             country_q = f"Which country is '{location}' in? (e.g., us, gb, in, au, ca)"
             if country_q not in questions:
                 questions = [*questions, country_q][:3]
@@ -263,51 +331,39 @@ def intake(state: AgentState, *, store: BaseStore | None = None) -> dict:
                 "needs_clarification": True,
                 "questions": questions,
                 "clarification_rounds": state.get("clarification_rounds", 0),
-                "assumptions": [*cur_assumptions, *assessment.assumptions],
+                "assumptions": [*cur_assumptions, *assessment.assumptions, *country_assumptions],
                 "run_notes": [*mem_notes, "intake: location country unsure; asking user"],
             }
 
-        final_country = resolved_country or "us"
-        req_out["country"] = final_country
-        if final_country not in COUNTRY_CURRENCY:
-            return {
-                "request": req_out,
-                "unsupported_country": True,
-                "needs_clarification": False,
-                "questions": [],
-                "clarification_rounds": state.get("clarification_rounds", 0),
-                "assumptions": [
-                    *cur_assumptions,
-                    *assessment.assumptions,
-                    f"Country '{final_country.upper()}' is not supported by the Adzuna jobs API.",
-                ],
-                "run_notes": [*mem_notes, f"intake: country '{final_country}' not supported; skipping search"],
-            }
-
+        req_out["country"] = resolved_country or "us"
         return {
             "request": req_out,
             "needs_clarification": not assessment.is_clear and bool(questions),
             "questions": questions,
             "clarification_rounds": state.get("clarification_rounds", 0),
-            "assumptions": [*cur_assumptions, *assessment.assumptions],
+            "assumptions": [*cur_assumptions, *assessment.assumptions, *country_assumptions],
             "run_notes": [*mem_notes, f"intake: clear={assessment.is_clear}"],
         }
     except Exception as exc:
-        if not known_country and location and not state.get("qa_log"):
+        resolved_country, needs_country_q, is_unsup, country_assumptions = _resolve_country_decision(
+            location, raw, llm_country="", qa_log=state.get("qa_log")
+        )
+        if needs_country_q and not state.get("qa_log"):
             return {
                 "request": _fix_country(req.model_dump(), raw),
                 "needs_clarification": True,
                 "questions": [f"Which country is '{location}' in? (e.g., us, gb, in, au, ca)"],
                 "clarification_rounds": state.get("clarification_rounds", 0),
-                "assumptions": [*cur_assumptions, "The ambiguity check could not run, so asking for country."],
+                "assumptions": [*cur_assumptions, *country_assumptions, "The ambiguity check could not run, so asking for country."],
                 "run_notes": [*mem_notes, f"intake: LLM failed ({exc}); asking user for country"],
             }
         return {
-            "request": _fix_country(req.model_dump(), raw),
+            "request": {**_fix_country(req.model_dump(), raw), "country": resolved_country or "us"},
+            "unsupported_country": is_unsup,
             "needs_clarification": False,
             "questions": [],
             "clarification_rounds": state.get("clarification_rounds", 0),
-            "assumptions": [*cur_assumptions, "The ambiguity check could not run, so the request was used as typed"],
+            "assumptions": [*cur_assumptions, *country_assumptions, "The ambiguity check could not run, so the request was used as typed"],
             "run_notes": [*mem_notes, f"intake: LLM failed ({exc}); proceeding with typed request"],
         }
 
@@ -328,40 +384,35 @@ def clarify(state: AgentState) -> dict:
             assumptions.append(f"Clarify round {rounds}: vague answer '{a or 'blank'}' for '{q}'.")
 
     req_dict = dict(state.get("request", {}))
-    resolved_country = ""
-    for q, a in zip(questions, answers):
-        if "which country is" in q.lower():
-            if a.lower() in _VAGUE_ANSWERS:
-                resolved_country = "us"
-                assumptions.append("Country was not specified; assumed 'us'.")
-            else:
-                resolved_country = resolve_country_answer(a)
-            if resolved_country:
-                req_dict["country"] = resolved_country
-                if resolved_country not in COUNTRY_CURRENCY:
-                    return {
-                        "request": req_dict,
-                        "unsupported_country": True,
-                        "needs_clarification": False,
-                        "questions": [],
-                        "clarification_rounds": rounds,
-                        "qa_log": new_qa,
-                        "assumptions": [
-                            *assumptions,
-                            f"Country '{resolved_country.upper()}' is not supported by the Adzuna jobs API.",
-                        ],
-                        "run_notes": [f"clarify round {rounds}: country '{resolved_country}' not supported; skipping search"],
-                    }
+    raw_req = dict(state.get("raw_request", {}))
+    location = str(req_dict.get("location") or raw_req.get("location") or "").strip()
 
+    # Fast check if user just answered a country question with an unsupported country
+    pre_country, _, pre_unsup, pre_asm = _resolve_country_decision(location, raw_req, llm_country="", qa_log=all_qa)
+    if pre_unsup:
+        return {
+            "request": {**req_dict, "country": pre_country},
+            "unsupported_country": True,
+            "needs_clarification": False,
+            "questions": [],
+            "clarification_rounds": rounds,
+            "qa_log": new_qa,
+            "assumptions": [*assumptions, *pre_asm],
+            "run_notes": [f"clarify round {rounds}: country '{pre_country}' not supported; skipping search"],
+        }
+
+    llm_loc_country = ""
     try:
         demo = bool(state.get("use_mock_jobs", False))
+        llm_req_payload = {**req_dict, "country": pre_country}
         assessment: IntakeAssessment = structured_chain(IntakeAssessment, demo=demo).invoke(
             [
                 SystemMessage(content=INTAKE_SYSTEM),
-                HumanMessage(content=json.dumps({"request": req_dict, "qa_log": all_qa})),
+                HumanMessage(content=json.dumps({"request": llm_req_payload, "qa_log": all_qa})),
             ]
         )
         req_dict = assessment.request.model_dump()
+        llm_loc_country = assessment.location_country
         filtered_next = _filter_optional_questions(assessment.questions)[:3] if not assessment.is_clear else []
         needs_more = not assessment.is_clear and bool(filtered_next)
         next_questions = filtered_next
@@ -372,17 +423,41 @@ def clarify(state: AgentState) -> dict:
         next_questions = []
         note = f"clarify round {rounds}: LLM failed ({exc}); proceeding with available info"
 
+    resolved_country, needs_country_q, is_unsup, country_asm = _resolve_country_decision(
+        location,
+        raw_req,
+        llm_country=llm_loc_country,
+        qa_log=all_qa,
+    )
+    assumptions.extend(country_asm)
+    if is_unsup:
+        return {
+            "request": {**req_dict, "country": resolved_country},
+            "unsupported_country": True,
+            "needs_clarification": False,
+            "questions": [],
+            "clarification_rounds": rounds,
+            "qa_log": new_qa,
+            "assumptions": assumptions,
+            "run_notes": [f"clarify round {rounds}: country '{resolved_country}' not supported; skipping search"],
+        }
+
+    if needs_country_q and rounds < MAX_CLARIFY_ROUNDS:
+        country_q = f"Which country is '{location}' in? (e.g., us, gb, in, au, ca)"
+        if country_q not in next_questions:
+            next_questions = [*next_questions, country_q][:3]
+        needs_more = True
+    elif needs_country_q:
+        resolved_country = "us"
+        assumptions.append("Reached maximum clarification rounds; assumed 'us'.")
+
     if rounds >= MAX_CLARIFY_ROUNDS and needs_more:
         needs_more = False
         next_questions = []
         assumptions.append("Reached maximum clarification rounds; proceeding with best available interpretation.")
 
-    raw_for_fix = dict(state.get("raw_request", {}))
-    if resolved_country and not str(raw_for_fix.get("country", "")).strip():
-        raw_for_fix["country"] = resolved_country
-
     return {
-        "request": _fix_country(req_dict, raw_for_fix),
+        "request": {**req_dict, "country": resolved_country or "us"},
         "needs_clarification": needs_more,
         "questions": next_questions,
         "clarification_rounds": rounds,

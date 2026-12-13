@@ -698,6 +698,44 @@ def test_tokyo_via_llm_skips_search_and_ambiguous_place_pauses(fake, graph, monk
     assert any("country" in q.lower() for q in p_unk["questions"])
 
 
+def test_broad_role_with_tokyo_and_zzzville_applies_country_rules(fake, graph, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Broad role ('Engineer') still applies country rules in clarify(): Texas=role-only, Tokyo=unsupported/0-search, Zzzville=asks country (<=2 rounds)."""
+    # 1. Engineer, Texas asks ONLY the role question
+    cfg_tx = new_config("eng-texas")
+    p_tx = advance(graph, initial_state({"role": "Engineer", "location": "Texas"}, use_mock_jobs=True), cfg_tx)
+    assert p_tx is not None and p_tx["type"] == "clarify"
+    assert len(p_tx["questions"]) == 1 and "country" not in p_tx["questions"][0].lower()
+    assert resume(graph, ["Software engineer"], cfg_tx) is None
+    assert graph.get_state(cfg_tx).values["request"]["country"] == "us"
+
+    # 2. Engineer, Tokyo pauses for role, then skips search as unsupported ('jp')
+    search_calls: list[dict] = []
+    monkeypatch.setattr("scout.tools.mock_search", lambda *a, **kw: search_calls.append(kw) or {"count": 0, "results": []})
+    cfg_tok = new_config("eng-tokyo")
+    p_tok1 = advance(graph, initial_state({"role": "Engineer", "location": "Tokyo"}, use_mock_jobs=True), cfg_tok)
+    assert p_tok1 is not None and p_tok1["type"] == "clarify"
+    p_tok2 = resume(graph, ["Software engineer"], cfg_tok)
+    assert p_tok2 is None
+    assert search_calls == []
+    vals_tok = graph.get_state(cfg_tok).values
+    assert vals_tok["request"]["country"] == "jp"
+    assert "not supported" in vals_tok["brief"]["summary"].lower()
+
+    # 3. Engineer, Zzzville pauses for role (round 1), then asks country (round 2), then finishes with 'gb'
+    cfg_zzz = new_config("eng-zzzville")
+    p_z1 = advance(graph, initial_state({"role": "Engineer", "location": "Zzzville"}, use_mock_jobs=True), cfg_zzz)
+    assert p_z1 is not None and p_z1["type"] == "clarify"
+    p_z2 = resume(graph, ["Software engineer"], cfg_zzz)
+    assert p_z2 is not None and p_z2["type"] == "clarify" and p_z2["round"] == 2
+    assert any("country" in q.lower() for q in p_z2["questions"])
+    p_z3 = resume(graph, ["gb"], cfg_zzz)
+    assert p_z3 is None
+    vals_zzz = graph.get_state(cfg_zzz).values
+    assert vals_zzz["request"]["country"] == "gb"
+    assert vals_zzz["clarification_rounds"] <= MAX_CLARIFY_ROUNDS
+
+
+
 
 
 
