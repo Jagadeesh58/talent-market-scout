@@ -1335,6 +1335,37 @@ def test_housekeeping_ttl_expiry_fresh_stay_and_paused_stay() -> None:
     assert g.get_state(cfg_paused).next == ("clarify",)
 
 
+def test_dedupe_with_report_and_fetch_run_note() -> None:
+    """dedupe_with_report counts collapsed groups and fetch_postings logs the largest duplicate group."""
+    from langgraph.checkpoint.memory import MemorySaver
+    from langgraph.store.memory import InMemoryStore
+    from scout.graph import build_graph
+    from scout.normalize import dedupe_with_report
+    from scout.runner import advance, initial_state, new_config
+
+    sample = [
+        {"id": "1", "title": "Data Analyst", "company": "Acme", "location": "Austin", "created": "2026-12-10T00:00:00Z"},
+        {"id": "2", "title": "Data Analyst", "company": "Acme", "location": "Austin", "created": "2026-12-09T00:00:00Z"},
+        {"id": "3", "title": "Data Analyst", "company": "Acme", "location": "Austin", "created": "2026-12-08T00:00:00Z"},
+        {"id": "4", "title": "BI Analyst", "company": "Beta", "location": "Austin", "created": "2026-12-10T00:00:00Z"},
+        {"id": "5", "title": "BI Analyst", "company": "Beta", "location": "Austin", "created": "2026-12-09T00:00:00Z"},
+    ]
+    kept, removed, groups = dedupe_with_report(sample)
+    assert len(kept) == 2
+    assert removed == 3
+    assert groups[0]["company"] == "Acme"
+    assert groups[0]["title"] == "Data Analyst"
+    assert groups[0]["count"] == 3
+    assert groups[1]["count"] == 2
+
+    # Demo fetch_postings collapses every-12th mock duplicate and logs the run note
+    g = build_graph(MemorySaver(), InMemoryStore())
+    cfg = new_config(thread_id="dedupe-report-run")
+    advance(g, initial_state({"role": "Data Analyst", "location": "Austin, TX"}, use_mock_jobs=True), cfg)
+    logs = g.get_state(cfg).values["brief"]["run_notes"]["logs"]
+    assert any("duplicates collapsed; largest:" in line for line in logs)
+
+
 
 
 

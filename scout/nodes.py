@@ -26,6 +26,7 @@ from scout.llm import get_llm, structured_chain, throttle
 from scout.memory import load_prefs, save_prefs
 from scout.normalize import (
     dedupe,
+    dedupe_with_report,
     default_currency_for_country,
     guess_seniority,
     guess_country,
@@ -700,7 +701,13 @@ def fetch_postings(state: AgentState) -> dict:
                 had_error = True
 
     combined = existing_posts + newly_fetched
-    unique_posts, removed = dedupe(combined)
+    unique_posts, removed, dup_groups = dedupe_with_report(combined)
+    if removed > 0 and dup_groups:
+        top_dup = dup_groups[0]
+        noun = "duplicate" if removed == 1 else "duplicates"
+        model_notes.append(
+            f"{removed} {noun} collapsed; largest: {top_dup['company']}, {top_dup['title']} ({top_dup['count']})"
+        )
     n_relevant = sum(
         1
         for p in unique_posts

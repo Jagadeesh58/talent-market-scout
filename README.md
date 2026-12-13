@@ -123,6 +123,7 @@ See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step instructions to deploy to 
 9. **Short Adzuna snippets & sparse skill extraction**: Adzuna search results return truncated description snippets (`<= 700` chars normalized), so technical skills listed deeper in full job ads (or in non-tech roles) are often omitted, triggering `insufficient skill data` when fewer than `10` postings yield extractable skills.
 10. **Static FX table**: Currency conversion uses a fixed `FX_TO_USD` lookup in `scout/config.py`.
 11. **Non-deterministic LLM ambiguity detection**: LLM ambiguity detection is non-deterministic; mitigated by deterministic `is_broad_role()` checks for broad titles (`Engineer`, `Manager`, etc.).
+12. **Collapsed duplicate openings**: Identical openings at the same company and location (same title, company, and location) are collapsed into one posting, so multiple headcount openings under one ad template count as one posting.
 
 ## What's Next
 - **Database storage**: Replace `MemorySaver` and `InMemoryStore` with Postgres-backed persistence so paused runs, user preferences, and rate-limiter counters survive restarts.

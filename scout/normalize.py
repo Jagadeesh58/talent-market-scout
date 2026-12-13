@@ -352,28 +352,57 @@ def to_posting(raw: dict[str, Any], country: str = "us") -> dict[str, Any]:
     return posting
 
 
-def dedupe(postings: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
-    """Remove duplicates by id and by (title, company, location), keeping the newest posting."""
+def dedupe_with_report(
+    postings: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], int, list[dict[str, Any]]]:
+    """Remove duplicates by id and by (title, company, location), returning (kept, removed, collapsed_groups)."""
     sorted_posts = sorted(postings, key=lambda p: str(p.get("created", "")), reverse=True)
-    seen_ids: set[str] = set()
+    seen_ids: dict[str, tuple[str, str, str]] = {}
     seen_keys: set[tuple[str, str, str]] = set()
+    group_counts: dict[tuple[str, str, str], int] = {}
+    group_display: dict[tuple[str, str, str], tuple[str, str, str]] = {}
     kept: list[dict[str, Any]] = []
 
     for p in sorted_posts:
         pid = str(p.get("id", "")).strip()
-        key = (
-            str(p.get("title", "")).strip().lower(),
-            str(p.get("company", "")).strip().lower(),
-            str(p.get("location", "")).strip().lower(),
-        )
-        if (pid and pid in seen_ids) or key in seen_keys:
+        raw_title = str(p.get("title", "")).strip()
+        raw_company = str(p.get("company", "")).strip()
+        raw_loc = str(p.get("location", "")).strip()
+        key = (raw_title.lower(), raw_company.lower(), raw_loc.lower())
+
+        if pid and pid in seen_ids:
+            orig_key = seen_ids[pid]
+            group_counts[orig_key] = group_counts.get(orig_key, 1) + 1
             continue
+        if key in seen_keys:
+            group_counts[key] = group_counts.get(key, 1) + 1
+            continue
+
         if pid:
-            seen_ids.add(pid)
+            seen_ids[pid] = key
         seen_keys.add(key)
+        group_counts[key] = 1
+        group_display[key] = (raw_company or "Unknown", raw_title or "Posting", raw_loc)
         kept.append(p)
 
-    return kept, len(postings) - len(kept)
+    collapsed_groups = [
+        {
+            "company": group_display[k][0],
+            "title": group_display[k][1],
+            "location": group_display[k][2],
+            "count": cnt,
+        }
+        for k, cnt in group_counts.items()
+        if cnt > 1
+    ]
+    collapsed_groups.sort(key=lambda g: g["count"], reverse=True)
+    return kept, len(postings) - len(kept), collapsed_groups
+
+
+def dedupe(postings: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
+    """Remove duplicates by id and by (title, company, location), keeping the newest posting."""
+    kept, removed, _ = dedupe_with_report(postings)
+    return kept, removed
 
 
 def age_days(created_str: str, now: datetime | None = None) -> float:
