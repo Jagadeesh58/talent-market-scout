@@ -354,13 +354,13 @@ def compute_stats(
     skill_posts_sample: list[dict[str, Any]] = []
     seen_skill_pids: set[str] = set()
 
-    effective_role = role
-    for p in relevant_posts:
+    seen_diag_pids: set[str] = set()
+    for p in postings:
         pid = str(p.get("id", ""))
-        if pid in seen_skill_pids:
+        if pid in seen_diag_pids:
             continue
         if pid:
-            seen_skill_pids.add(pid)
+            seen_diag_pids.add(pid)
         ext = ext_by_id.get(pid, {})
         llm_skills_received += int(ext.get("llm_skills_received", 0))
         llm_skills_accepted += int(ext.get("llm_skills_accepted", 0))
@@ -373,6 +373,15 @@ def compute_stats(
             if r_str and r_str not in seen_rejected_names and len(rejected_skill_names) < 10:
                 seen_rejected_names.add(r_str)
                 rejected_skill_names.append(r_str)
+
+    effective_role = role
+    for p in relevant_posts:
+        pid = str(p.get("id", ""))
+        if pid in seen_skill_pids:
+            continue
+        if pid:
+            seen_skill_pids.add(pid)
+        ext = ext_by_id.get(pid, {})
         raw_skills = ext.get("skills", [])
         canon_set = {
             canon_skill(s)

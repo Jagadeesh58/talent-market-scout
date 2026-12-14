@@ -1019,6 +1019,13 @@ def stats_node(state: AgentState) -> dict:
         stats_flags.append("pay_data_sparse")
     if computed["posts_with_skills"] < 10 or (rel_count > 0 and computed["skill_coverage"] < 0.25):
         stats_flags.append("low_skill_coverage")
+    rejected_total = int(computed.get("skill_diagnostics", {}).get("rejected", 0))
+    if rejected_total > 0:
+        stats_flags.append("skills_rejected")
+    prior_flags = [
+        f for f in state.get("quality_flags", [])
+        if not (f == "skills_rejected" and rejected_total <= 0)
+    ]
     computed["provenance"] = build_provenance(
         normalized_request=req,
         search_plan=state.get("search_plan", {}),
@@ -1027,7 +1034,7 @@ def stats_node(state: AgentState) -> dict:
         fetched_at=fetched_at,
         data_source=data_source,
     )
-    computed["quality_flags"] = _dedupe_flags([*state.get("quality_flags", []), *stats_flags])
+    computed["quality_flags"] = _dedupe_flags([*prior_flags, *stats_flags])
     return {
         "stats": computed,
         "run_notes": notes,

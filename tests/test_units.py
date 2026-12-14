@@ -2873,6 +2873,49 @@ def test_keyword_fallback_flag_semantics_and_supplement_count(monkeypatch) -> No
     assert "keyword_fallback_used" in out_omit["quality_flags"]
 
 
+def test_skills_rejected_flag_matches_diagnostics_sum() -> None:
+    """skills_rejected flag is raised iff skill_diagnostics['rejected'] > 0 and equals sum of per-posting counts."""
+    from scout.nodes import stats_node
+    from scout.schemas import HiringRequest
+
+    posts = [
+        {"id": "1", "title": "Data Analyst", "company": "A", "created": "2026-12-10T00:00:00Z", "country": "us"},
+        {"id": "2", "title": "Office Manager", "company": "B", "created": "2026-12-10T00:00:00Z", "country": "us"},
+    ]
+    # Zero rejected across all postings -> no skills_rejected flag even if stale state had it
+    exts_zero = [
+        {"id": "1", "relevant": True, "skills": ["SQL"], "llm_skills_rejected": 0},
+        {"id": "2", "relevant": False, "skills": [], "llm_skills_rejected": 0},
+    ]
+    out_zero = stats_node({
+        "request": HiringRequest(role="Data Analyst", location="Austin", country="us").model_dump(),
+        "search_plan": {"title_variants": ["Data Analyst"]},
+        "postings": posts,
+        "batch_results": exts_zero,
+        "quality_flags": ["skills_rejected"],
+        "use_mock_jobs": True,
+    })
+    assert out_zero["stats"]["skill_diagnostics"]["rejected"] == 0
+    assert "skills_rejected" not in out_zero["stats"]["quality_flags"]
+
+    # Non-zero rejected (1 on relevant + 2 on non-relevant) -> sum=3 and flag raised
+    exts_nonzero = [
+        {"id": "1", "relevant": True, "skills": ["SQL"], "llm_skills_rejected": 1, "rejected_skill_names": ["Spark"]},
+        {"id": "2", "relevant": False, "skills": [], "llm_skills_rejected": 2, "rejected_skill_names": ["React", "Go"]},
+    ]
+    out_nonzero = stats_node({
+        "request": HiringRequest(role="Data Analyst", location="Austin", country="us").model_dump(),
+        "search_plan": {"title_variants": ["Data Analyst"]},
+        "postings": posts,
+        "batch_results": exts_nonzero,
+        "quality_flags": [],
+        "use_mock_jobs": True,
+    })
+    assert out_nonzero["stats"]["skill_diagnostics"]["rejected"] == 3
+    assert "skills_rejected" in out_nonzero["stats"]["quality_flags"]
+    assert "skills_rejected" in out_nonzero["quality_flags"]
+
+
 
 
 
