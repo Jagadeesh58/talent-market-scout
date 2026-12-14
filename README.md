@@ -1,5 +1,7 @@
 # Talent Market Scout
 
+[![CI](https://github.com/Jagadeesh58/talent-market-scout/actions/workflows/ci.yml/badge.svg)](https://github.com/Jagadeesh58/talent-market-scout/actions/workflows/ci.yml)
+
 An AI-powered recruiting intelligence agent built with **LangGraph** and **LangChain**.
 
 **Live demo:** Not deployed yet (see [docs/DEPLOY.md](docs/DEPLOY.md) for Streamlit Community Cloud setup).
@@ -133,7 +135,7 @@ Run the full offline test suite and the 11-case golden evaluation harness:
 - `tests/` — Offline unit, regression, plan-pause, memory, guard, `AppTest` UI, and eval tests
 - `samples/` — Live sample outputs (`clear/`, `ambiguous/`)
 - `.streamlit/` — Theme `config.toml` and `secrets.toml.example`
-- `docs/` — `DEPLOY.md`, `VERIFY_LIVE.md`
+- `docs/` — `DEPLOY.md`, `VERIFY_LIVE.md`, `EVAL_SCORECARD.md`
 
 ## 10. Sample Runs
 

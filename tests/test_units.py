@@ -2916,6 +2916,15 @@ def test_skills_rejected_flag_matches_diagnostics_sum() -> None:
     assert "skills_rejected" in out_nonzero["quality_flags"]
 
 
+def test_readme_has_ci_badge_and_eval_scorecard() -> None:
+    """README includes the CI badge for Jagadeesh58/talent-market-scout and lists EVAL_SCORECARD.md."""
+    from pathlib import Path
+
+    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+    assert "Jagadeesh58/talent-market-scout/actions/workflows/ci.yml" in readme
+    assert "EVAL_SCORECARD.md" in readme
+
+
 
 
 
