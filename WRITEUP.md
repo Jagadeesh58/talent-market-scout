@@ -22,7 +22,7 @@ Two `interrupt()` / `Command(resume=...)` pauses sit in isolated nodes so resumi
 
 ## Failure Modes
 
-- **Adjacent titles in relevance filtering:** Relevance combines title/keyword overlap with an LLM flag, so adjacent roles can slip in (in *Data Analyst, Bangalore*, 30 of 122 unique listings were counted as relevant, including two `"Business Analyst"` postings). Consequently, Amazon ranks as the top employer partly from those adjacent titles, making employer and skill rankings directional.
+- **Adjacent titles in relevance filtering:** Relevance combines title/keyword overlap with an LLM flag, so adjacent roles can slip in. In the committed *Data Analyst, Bangalore* sample, 38 of 132 unique listings were counted as relevant, including 5 "Business Analyst" postings in the top titles (such as Amazon's and Cisco's in the sample evidence), so employer and skill rankings are directional.
 - **Guard-railed tool calling:** The model selects the page and planned variant, while Python overrides `where`, `country`, and `max_days_old`, restricts `what` to planned variants, and falls back deterministically if no tool call occurs — trading autonomy for reliability.
 - **Uncalibrated hiring outlook:** Outlook is a heuristic demand proxy (max score 6; `"Hard to fill"` needs `>= 5` and caps at `"Competitive"` below 50 relevant postings), so most runs land on `"Competitive"`. It is not calibrated against real time-to-hire data.
 - **Sampling bias:** Fetches sort by date and cap at 300 analysed postings, reflecting only the newest slice; Adzuna's total match count is unverified.
