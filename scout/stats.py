@@ -293,11 +293,14 @@ def compute_stats(
     is_indicative_band = disclosed_count >= 5 and verified_count < 5
     primary_vals = verified_vals if verified_count >= 5 else converted_vals
     disclosure_rate = round(disclosed_count / n_rel, 3) if n_rel else 0.0
-    p25 = round_sig(percentile(primary_vals, 0.25) or 0.0) if primary_vals else None
-    med_sal = round_sig(percentile(primary_vals, 0.50) or 0.0) if primary_vals else None
-    p75 = round_sig(percentile(primary_vals, 0.75) or 0.0) if primary_vals else None
-    min_sal = round_sig(primary_vals[0]) if primary_vals else None
-    max_sal = round_sig(primary_vals[-1]) if primary_vals else None
+    if disclosed_count >= 5 and primary_vals:
+        p25 = round_sig(percentile(primary_vals, 0.25) or 0.0)
+        med_sal = round_sig(percentile(primary_vals, 0.50) or 0.0)
+        p75 = round_sig(percentile(primary_vals, 0.75) or 0.0)
+        min_sal = round_sig(primary_vals[0])
+        max_sal = round_sig(primary_vals[-1])
+    else:
+        p25 = med_sal = p75 = min_sal = max_sal = None
 
     # Skills (counted ONCE per posting, canonicalized)
     skill_counts: Counter[str] = Counter()

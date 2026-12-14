@@ -169,7 +169,7 @@ def test_skills_once_per_posting_and_predicted_salary_excluded() -> None:
     assert skill_map["SQL"] == 1
     assert st["salary"]["predicted_excluded"] == 1
     assert st["salary"]["disclosed_count"] == 1
-    assert st["salary"]["median"] == 110000.0
+    assert st["salary"]["median"] is None
 
 
 def test_confidence_thresholds_and_outlook_rules() -> None:
@@ -2418,6 +2418,83 @@ def test_samples_do_not_drift_and_validate_against_schema() -> None:
             warnings.warn(f"{sdir.name}/stats.json has no provenance block (kept pre-P0-6 sample).", UserWarning)
         if "keyword_fallback_used" in brief.get("quality_flags", []):
             warnings.warn(f"{sdir.name}/brief.json contains keyword_fallback_used.", UserWarning)
+
+
+def test_salary_minimum_threshold_and_cohort_policy() -> None:
+    """Suppress salary percentiles below 5 observations; separate indicative vs verified cohorts."""
+    from scout.nodes import write_brief
+    from scout.render import render_markdown
+    from scout.schemas import HiringRequest
+
+    def _post(pid: str, sal: float, *, verified: bool) -> tuple[dict, dict]:
+        p = {
+            "id": pid,
+            "title": "Data Analyst",
+            "company": f"Co{pid}",
+            "created": "2026-12-10T00:00:00Z",
+            "country": "us",
+            "url": f"https://example.com/{pid}",
+            "salary_min": sal,
+            "salary_max": sal,
+            "salary_predicted": False,
+        }
+        if verified:
+            p["salary_period"] = "year"
+        return p, {"id": pid, "relevant": True, "skills": ["SQL"], "seniority": "mid"}
+
+    # A1. 2 assumed -> all None, is_indicative=False
+    items_2 = [_post(str(i), 100000 + i * 10000, verified=False) for i in range(2)]
+    st_2 = compute_stats([p for p, _ in items_2], [e for _, e in items_2], title_variants=["Data Analyst"])
+    for k in ("p25", "median", "p75", "min_val", "max_val"):
+        assert st_2["salary"][k] is None
+    assert st_2["salary"]["is_indicative"] is False
+    assert st_2["salary"]["disclosed_count"] == 2
+    assert st_2["salary"]["assumed_annual_count"] == 2
+    comp_2 = next(f for f in st_2["facts"] if f["id"] == "compensation")
+    assert comp_2["data"]["median"] is None
+    br_2 = write_brief(
+        {"use_mock_jobs": True, "request": HiringRequest(role="Data Analyst", location="Austin", country="us").model_dump(), "raw_request": {"role": "Data Analyst", "location": "Austin"}, "stats": st_2, "postings": [p for p, _ in items_2], "n_raw_fetched": 2},
+        store=None,
+    )["brief"]
+    assert br_2["recommendations"]["salary_band"] is None
+    assert "Suppressed" in render_markdown(br_2)
+
+    # A2. 4 valid -> all None; 4 valid + 1 outlier -> outlier dropped -> 4 -> still None
+    items_4 = [_post(str(i), 100000, verified=True) for i in range(4)]
+    st_4 = compute_stats([p for p, _ in items_4], [e for _, e in items_4], title_variants=["Data Analyst"])
+    assert st_4["salary"]["median"] is None
+    items_4_out = items_4 + [_post("out", 5000000, verified=True)]
+    st_4_out = compute_stats([p for p, _ in items_4_out], [e for _, e in items_4_out], title_variants=["Data Analyst"])
+    assert st_4_out["salary"]["outliers_dropped"] == 1
+    assert st_4_out["salary"]["disclosed_count"] == 4
+    assert st_4_out["salary"]["median"] is None
+
+    # B1. 5 assumed -> indicative band, Low
+    items_5a = [_post(str(i), 90000 + i * 5000, verified=False) for i in range(5)]
+    st_5a = compute_stats([p for p, _ in items_5a], [e for _, e in items_5a], title_variants=["Data Analyst"])
+    assert st_5a["salary"]["is_indicative"] is True
+    assert st_5a["salary"]["median"] is not None
+    assert next(f for f in st_5a["facts"] if f["id"] == "compensation")["confidence"] == "Low"
+
+    # B2. 2 verified + 23 assumed -> indicative, Low
+    items_mix = [_post(f"v{i}", 120000, verified=True) for i in range(2)] + [_post(f"a{i}", 150000, verified=False) for i in range(23)]
+    st_mix = compute_stats([p for p, _ in items_mix], [e for _, e in items_mix], title_variants=["Data Analyst"])
+    assert st_mix["salary"]["is_indicative"] is True
+    assert next(f for f in st_mix["facts"] if f["id"] == "compensation")["confidence"] == "Low"
+
+    # C1. 5 verified + 20 extreme assumed -> verified band unaffected by assumed values
+    items_c = [_post(f"v{i}", 100000, verified=True) for i in range(5)] + [_post(f"a{i}", 250000, verified=False) for i in range(20)]
+    st_c = compute_stats([p for p, _ in items_c], [e for _, e in items_c], title_variants=["Data Analyst"])
+    assert st_c["salary"]["is_indicative"] is False
+    assert st_c["salary"]["median"] == 100000.0
+    assert st_c["salary"]["p25"] == 100000.0
+    assert st_c["salary"]["p75"] == 100000.0
+
+    # C2. 50 verified with tight spread -> High
+    items_50 = [_post(str(i), 100000 + (i % 3) * 1000, verified=True) for i in range(50)]
+    st_50 = compute_stats([p for p, _ in items_50], [e for _, e in items_50], title_variants=["Data Analyst"])
+    assert st_50["salary"]["is_indicative"] is False
+    assert next(f for f in st_50["facts"] if f["id"] == "compensation")["confidence"] == "High"
 
 
 
