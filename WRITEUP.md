@@ -1,46 +1,38 @@
 # Talent Market Scout Agent — Technical Write-Up
 
-- **Public GitHub Repository:** https://github.com/Jagadeesh58/talent-market-scout
-- **Live Deployed App (Streamlit):** https://talentmarketscoutjobs.streamlit.app
+- **GitHub Repository:** https://github.com/Jagadeesh58/talent-market-scout
+- **Live Deployed App:** https://talentmarketscoutjobs.streamlit.app
 
----
+## Architecture
 
-## 1. Architecture
+The agent is an explicit LangGraph `StateGraph(AgentState)` in [`scout/graph.py`](scout/graph.py) backed by `MemorySaver` and `InMemoryStore`. `AgentState` (`scout/state.py`) uses typed `TypedDict` contracts with `operator.add` reducers on `batch_results`, `run_notes`, and `quality_flags` so parallel branches merge safely.
 
-The agent is built as an explicit `StateGraph(AgentState)` in [`scout/graph.py`](scout/graph.py) (`build_graph`) backed by `MemorySaver` for thread-level checkpoints and `InMemoryStore` for cross-run currency preferences.
+1. `intake` normalizes the request, applies country resolution and broad-role detection (`is_broad_role()`), and routes via `route_after_intake` to `clarify`, `plan_search`, or `compute_stats` (for unsupported countries).
+2. `plan_search` drafts a `SearchPlan`, then routes via `route_after_plan` to `approve_plan` or `fetch_postings`.
+3. `fetch_postings` binds `@tool("search_jobs", response_format="content_and_artifact")` so raw payloads stay in the tool artifact outside LLM context. `route_after_fetch` loops through `broaden_search` at most twice when volume is low.
+4. `prepare_analysis` caps postings and fans out 50-posting batches in parallel via LangGraph `Send` to `analyse_batch`.
+5. `compute_stats` (`scout/stats.py`) computes all counts, percentiles, skill frequencies, confidence tags, and outlook deterministically in Python. The LLM only extracts per-posting attributes and writes narrative prose (`write_brief`), checked by a per-fact Python number guard (`_numbers_allowed()`). Every figure traces back to real posting IDs.
 
-- **Typed State (`scout/state.py`):** `AgentState` uses `TypedDict` contracts (`RawHiringRequest`, `HiringRequestState`, `SearchPlanState`, `PostingRecord`, `BatchExtractionRecord`, `SalaryStatsState`, `MarketBrief`) with `operator.add` reducers on `batch_results`, `run_notes`, and `quality_flags` so parallel branches append safely without overwriting one another.
-- **Node & Edge Flow:**
-  1. `intake` normalizes the request, applies deterministic country resolution and `is_broad_role()` checks, and routes via `route_after_intake` to `clarify`, `plan_search`, or `compute_stats` (if the country is unsupported by Adzuna).
-  2. `plan_search` generates a structured `SearchPlan` (title variants, location, country, `max_days_old`, `target_postings`), then routes via `route_after_plan` to `approve_plan` (if enabled) or directly to `fetch_postings`.
-  3. `fetch_postings` binds the LangChain `@tool("search_jobs", response_format="content_and_artifact")` to the model so raw Adzuna payloads stay in the tool artifact instead of bloating the LLM context window. `route_after_fetch` loops through `broaden_search` at most `MAX_BROADEN_RETRIES = 2` times (round 1 widens dates and drops seniority; round 2 widens to country-wide) when relevant postings fall below `MIN_RELEVANT_POSTINGS = 30`.
-  4. `prepare_analysis` caps postings at `MAX_ANALYSED = 300` and fans out `BATCH_SIZE = 50` chunks in parallel via LangGraph `Send` to `analyse_batch`.
-  5. `compute_stats` (`scout/stats.py`) computes **all** counts, percentiles, skill frequencies, confidence tags, and the hiring outlook deterministically in pure Python. `write_brief` uses Pydantic (`BriefNarrative` -> `MarketBrief`) for prose only, guarded by `_numbers_allowed()` per fact, and renders both `brief.json` and `brief.md`.
+## Human-in-the-Loop
 
-**Why this structure:** Separating LLM extraction and prose from Python arithmetic guarantees that every number in the brief traces back to real posting IDs (`traceability` in `stats.json`), while `Send` keeps batch sizes inside the model context window for 200+ postings.
+Two `interrupt()` / `Command(resume=...)` pauses sit in isolated nodes so resuming on the same `thread_id` never replays upstream LLM calls:
 
----
+- **Clarification (`clarify`):** Pauses with 1–3 targeted questions when a role is broad (e.g., `"Engineer"`) or the country is ambiguous, filtering out optional questions.
+- **Search-Plan Approval (`approve_plan`):** Optional pause before calling Adzuna, letting users review or edit title variants and `max_days_old` in the CLI or Streamlit UI.
 
-## 2. Human-in-the-Loop
+## Failure Modes
 
-The agent supports two `interrupt()` / `Command(resume=...)` pauses, each isolated in its own node so resuming from line 1 never replays upstream LLM calls:
+- **Adjacent titles in relevance filtering:** Relevance combines title/keyword overlap with an LLM flag, so adjacent roles can slip in (in *Data Analyst, Bangalore*, 30 of 122 unique listings were counted as relevant, including two `"Business Analyst"` postings). Consequently, Amazon ranks as the top employer partly from those adjacent titles, making employer and skill rankings directional.
+- **Guard-railed tool calling:** The model selects the page and planned variant, while Python overrides `where`, `country`, and `max_days_old`, restricts `what` to planned variants, and falls back deterministically if no tool call occurs — trading autonomy for reliability.
+- **Uncalibrated hiring outlook:** Outlook is a heuristic demand proxy (max score 6; `"Hard to fill"` needs `>= 5` and caps at `"Competitive"` below 50 relevant postings), so most runs land on `"Competitive"`. It is not calibrated against real time-to-hire data.
+- **Sampling bias:** Fetches sort by date and cap at 300 analysed postings, reflecting only the newest slice; Adzuna's total match count is unverified.
+- **Truncated snippets (`<= 700` chars):** Skills deeper in full job ads are often missed, triggering `insufficient skill data` below 10 skill-bearing postings.
+- **Unverified salary periods (`assumed_annual`):** Records lacking period text are isolated from verified pay, suppressed below 5 disclosed postings, and labelled `Indicative only` (`Low` confidence) when `< 5` are verified.
+- **No candidate-supply data:** Posting APIs measure employer openings only.
+- **Free-tier limits & ephemeral memory:** Gemini `429` limits can trigger retries or fallbacks (`quality_flags`), and `MemorySaver` / `InMemoryStore` reset on restart.
 
-1. **Clarification Pause (`clarify` node):** Triggered when `is_broad_role()` detects an underspecified role family (e.g., `"Engineer"`, `"Manager"`), when the country is ambiguous, or when the intake LLM flags missing scope. The graph pauses with 1–3 targeted questions, persists state under `thread_id` in `MemorySaver`, and resumes via `Command(resume=...)` up to `MAX_CLARIFY_ROUNDS = 2`. Optional fields (seniority, work mode, currency) are filtered out by `_filter_optional_questions()`.
-2. **Search-Plan Approval Pause (`approve_plan` node):** Optional second pause (`require_plan_approval=True`) before any Adzuna API call, allowing the user in the CLI or Streamlit UI to review or edit `title_variants` and `max_days_old` before `fetch_postings` runs.
+## What's Next
 
----
-
-## 3. Failure Modes (Honest Assessment)
-
-- **Truncated Adzuna Snippets (`<= 700` chars):** Adzuna search results return short description snippets rather than full job descriptions, so technical skills listed deeper in an ad are often missing. When fewer than `10` postings yield extractable skills, the brief surfaces `insufficient skill data` and `low_skill_coverage` instead of overstating skill demand.
-- **Unverified Salary Periods (`assumed_annual`):** Many Adzuna records provide `salary_min`/`salary_max` without a pay-period field or period text in the snippet. Rather than discarding all of them or treating them as verified, the normalizer isolates verified and `assumed_annual` cohorts separately (including independent outlier filtering), suppresses all percentiles when `< 5` disclosed salaries exist, and labels bands with `< 5` verified observations as `Indicative only` (`Low` confidence).
-- **No Candidate-Supply Data:** Job-posting APIs measure employer demand only. Hiring Outlook (`Favourable`, `Competitive`, `Hard to fill`) is explicitly documented as a demand-pressure proxy based on examined relevant posting volume, skill-stack breadth, and seniority mix.
-- **Free-Tier Rate Limits & Ephemeral Memory:** Free Gemini (`429`) limits can trigger retries or deterministic keyword fallback (surfaced via `quality_flags` such as `keyword_fallback_used` and `llm_failure_*`), and `MemorySaver` / `InMemoryStore` reset on server restarts.
-
----
-
-## 4. What’s Next
-
-- **Durable Persistence:** Replace `MemorySaver` and `InMemoryStore` with Postgres-backed LangGraph checkpointer and Store so paused runs and user preferences survive restarts.
-- **User Accounts & Background Workers:** Replace the convenience `user_id` and `RunLimiter` with real authentication and an async job queue for multi-page fetching with live progress streaming.
-- **Richer Compensation & FX Data:** Add a live FX feed (replacing static `FX_TO_USD`) and optional full-description fetching where API terms permit to reduce `assumed_annual` and `low_skill_coverage` rates.
+- Replace `MemorySaver` and `InMemoryStore` with a Postgres checkpointer and Store for durable persistence.
+- Calibrate hiring outlook against historical time-to-fill data and ingest full job descriptions where API terms allow.
+- Add a live FX feed to replace static `FX_TO_USD` rates.
