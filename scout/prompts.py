@@ -54,7 +54,7 @@ Strict rules:
 - When writing the 'skills' insight, format each skill with 'x of y postings' as given in FACTS, and include any thin skill evidence caveat.
 - When writing the 'recency' insight, specify that it is "among the newest N listings sampled".
 - Do not make claims about how recent postings are in the summary (recency is a sampling artefact from date-sorted fetching).
-- summary: 2-3 clear sentences on the market for this role and location. When citing market_size, phrase it as "about N search matches on Adzuna" (unverified total, NOT verified open jobs).
+- summary: 2-3 sentences. Sentence 1: the demand picture for this role and location (relevant postings out of unique listings sampled, and the top hiring employers from FACTS). Sentence 2: the skills picture if FACTS has skill evidence, otherwise say skill evidence is thin. Do NOT write about pay or salary in the summary; a pay sentence is added separately. If you mention the Adzuna search-match total, put it in sentence 1 as a short parenthetical, e.g. "(about N search matches on Adzuna)". NEVER attach it to, or phrase it as the reason for, any claim about skills, pay, or seniority.
 - insights: return one InsightText(id, text) for each fact id in FACTS.
 - suggested_title: choose the best job title from candidate_titles.
 - Reflect any caveats (thin data, low pay disclosure, broadened search) honestly.

@@ -1157,12 +1157,13 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
     else:
         allowed_nums = set(_extract_numbers(json.dumps(facts)))
         total_avail = int(stats.get("counts", {}).get("total_available", 0))
+        n_unique_cnt = int(stats.get("counts", {}).get("unique", len(state.get("postings", []))))
+        top_emps = [str(e.get("name", "")).strip() for e in stats.get("top_employers", [])[:3] if e.get("name")]
+        emp_clause = f", led by {', '.join(top_emps)}" if top_emps else ""
+        match_clause = f" (about {total_avail:,} search matches on Adzuna)" if total_avail > 0 else ""
         template_summary = (
-            f"Adzuna reports about {total_avail:,} search matches for {role} in {location or country.upper()} "
-            f"({relevant_count} relevant in sample), indicating a {hiring_outlook.label.lower()} hiring market."
-            if total_avail > 0
-            else f"Analysis of {relevant_count} relevant {role} postings in {location or country.upper()} "
-            f"shows a {hiring_outlook.label.lower()} hiring market."
+            f"{relevant_count} relevant {role} postings were found out of {n_unique_cnt:,} unique listings sampled "
+            f"in {location or country.upper()}{emp_clause}, indicating a {hiring_outlook.label.lower()} hiring market{match_clause}."
         )
         narrative_by_id: dict[str, str] = {}
         summary = template_summary
@@ -1207,6 +1208,15 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
             )
             if _numbers_allowed(narrative.summary, allowed_nums):
                 summary = narrative.summary
+                if re.search(
+                    r"(skill[^.]*\b(reflect|reflecting|due to|because of)\b[^.]*search matches)",
+                    summary,
+                    re.I,
+                ):
+                    summary = template_summary
+                    msg = "write_brief: summary rewritten to template (search-match clause misattached)"
+                    notes_log.append(msg)
+                    new_notes.append(msg)
             else:
                 msg = "write_brief: number guard replaced summary containing unverified number"
                 notes_log.append(msg)
@@ -1227,15 +1237,11 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
         ass_cnt = int(sal_data.get("assumed_annual_count", 0))
         sal_cur = str(sal_data.get("currency", default_currency_for_country(country)))
         if disclosed_count < 5:
+            noun = "posting" if disclosed_count == 1 else "postings"
             if ver_cnt == 0 and ass_cnt > 0:
-                pron = "its" if ass_cnt == 1 else "their"
-                noun = "posting" if ass_cnt == 1 else "postings"
-                comp_sentence = (
-                    f"{ass_cnt} {noun} disclosed a salary figure, but {pron} annual period could not be "
-                    f"independently verified. Too few postings disclosed pay ({disclosed_count}) for a reliable salary figure."
-                )
+                comp_sentence = f"Only {disclosed_count} {noun} disclosed pay (unverified period), too few for a reliable salary figure."
             else:
-                comp_sentence = f"Too few postings disclosed pay ({disclosed_count}) for a reliable salary figure."
+                comp_sentence = f"Only {disclosed_count} {noun} disclosed pay, too few for a reliable salary figure."
         elif ver_cnt < 5:
             verb = "has" if ver_cnt == 1 else "have"
             comp_sentence = (
@@ -1244,17 +1250,14 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
                 f"the remaining {ass_cnt} rely on an annual-period assumption."
             )
         else:
+            excl = f" (excluding {ass_cnt} assumed-annual)" if ass_cnt > 0 else ""
             comp_sentence = (
-                f"Based on {ver_cnt} verified annual salary disclosures, the median compensation is "
+                f"Based on {ver_cnt} verified annual salary disclosures{excl}, the median compensation is "
                 f"{round(float(sal_data['median'])):,} {sal_cur} "
                 f"(middle 50%: {round(float(sal_data['p25'])):,}–{round(float(sal_data['p75'])):,} {sal_cur})."
-                + (
-                    f" ({ass_cnt} assumed-annual disclosure{'s' if ass_cnt != 1 else ''} excluded from verified percentiles.)"
-                    if ass_cnt > 0
-                    else ""
-                )
             )
-        summary = f"{summary.rstrip()} {comp_sentence}"
+        if not re.search(r"\b(pay|salary|median|disclosed|compensation)\b", summary, re.I):
+            summary = f"{summary.rstrip()} {comp_sentence}"
 
         if relevant_count < MIN_RELEVANT_POSTINGS:
             caveat = (
@@ -1262,7 +1265,11 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
                 f"analysed (below {MIN_RELEVANT_POSTINGS}), so these findings are directional."
             )
             if not any(w in summary.lower() for w in ("directional", "thin", "small sample", "limited sample")):
-                summary = f"{summary} {caveat}"
+                sentences = [s for s in re.split(r"(?<=[.!?])\s+", summary.strip()) if s]
+                if len(sentences) >= 3:
+                    summary = f"{summary.rstrip('.')} (directional sample: {relevant_count} relevant {'posting' if relevant_count == 1 else 'postings'})."
+                else:
+                    summary = f"{summary} {caveat}"
             if not any("Thin data caveat" in n for n in notes_log):
                 notes_log.append(caveat)
             new_notes.append(caveat)

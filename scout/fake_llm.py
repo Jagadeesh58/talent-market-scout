@@ -219,16 +219,23 @@ class FakeLLM:
 
         demand_fact = next((f for f in facts if f.get("id") == "demand"), {})
         ms_fact = next((f for f in facts if f.get("id") == "market_size"), {})
+        emp_fact = next((f for f in facts if f.get("id") == "employers"), {})
+        skills_fact = next((f for f in facts if f.get("id") == "skills"), {})
         rel_count = demand_fact.get("data", {}).get("relevant", 0)
+        uniq_count = demand_fact.get("data", {}).get("unique", rel_count)
         total_avail = ms_fact.get("data", {}).get("total_available", 0)
-        size_phrase = (
-            f"About {total_avail:,} postings match this search on Adzuna, with {rel_count} relevant in the sample"
-            if total_avail > 0
-            else f"The {role} market in {location} shows {rel_count} relevant active postings"
+        top_emps = [e.get("name", "") for e in emp_fact.get("data", {}).get("top_employers", [])[:2] if e.get("name")]
+        emp_phrase = f", led by {', '.join(top_emps)}" if top_emps else ""
+        match_phrase = f" (about {total_avail:,} postings match this search on Adzuna)" if total_avail > 0 else ""
+        top_skills = skills_fact.get("data", {}).get("top_skills", [])[:3]
+        skills_phrase = (
+            f"Top requested tools include {', '.join(top_skills)}."
+            if top_skills
+            else "Skill evidence in the sampled snippets is thin."
         )
         summary = (
-            f"{size_phrase} for {role} in {location}. "
-            f"Use the verified pay band and top skills below to benchmark your job description."
+            f"{rel_count} relevant {role} postings were found out of {uniq_count:,} unique listings sampled "
+            f"in {location}{emp_phrase}{match_phrase}. {skills_phrase}"
         )
         insights = [
             InsightText(id=str(f.get("id", "")), text=str(f.get("default_text", "")))
