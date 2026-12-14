@@ -307,6 +307,10 @@ def test_app_shows_quality_flags_banner_when_degraded_and_hides_when_clean() -> 
     at_clean.button(key="start_button").click().run()
     assert not at_clean.exception
     assert not any("Data quality notices" in w.value for w in at_clean.warning)
+    assert any(
+        "Version 1.1.0" in c.value and "Prompt " in c.value and "Source: demo" in c.value
+        for c in at_clean.caption
+    )
 
     # Smalltown run -> search_broadened & thin_data -> visible warning banner
     at_deg = AppTest.from_file(APP_PATH, default_timeout=60).run()

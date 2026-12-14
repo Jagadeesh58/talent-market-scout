@@ -1,6 +1,7 @@
 """Streamlit web UI for Talent Market Scout (supports both HITL pauses and per-run demo mode)."""
 
 import json
+import math
 import os
 import uuid
 from pathlib import Path
@@ -8,9 +9,11 @@ from typing import Any
 
 from PIL import Image
 
-from scout.config import validate_environment
+from scout import __version__
+from scout.config import BATCH_SIZE, MAX_ANALYSED, validate_environment
 from scout.errors import classify_exception, redact_traceback
 from scout.obs import log_event
+from scout.prompts import get_prompt_version
 from scout.secrets import load_secrets_into_env
 
 load_secrets_into_env()
@@ -126,12 +129,28 @@ def _run_step(payload: Any) -> None:
         st.warning("The service is busy. Please try again in a minute.")
         return
     try:
+        batch_progress = {"done": 0}
+
+        def _on_node(n: str) -> None:
+            if n == "analyse_batch":
+                batch_progress["done"] += 1
+                snap_vals = graph.get_state(cfg).values if hasattr(graph, "get_state") else {}
+                post_cnt = len(snap_vals.get("postings", [])) if isinstance(snap_vals, dict) else 0
+                total_b = (
+                    max(batch_progress["done"], math.ceil(min(post_cnt, MAX_ANALYSED) / BATCH_SIZE))
+                    if post_cnt
+                    else batch_progress["done"]
+                )
+                st.write(f"✓ {NODE_LABELS.get(n, n)} (batch {batch_progress['done']} of {total_b})")
+            else:
+                st.write(f"✓ {NODE_LABELS.get(n, n)}")
+
         with st.status("Building your market brief...", expanded=True) as status:
             pause = advance(
                 graph,
                 payload,
                 cfg,
-                on_node=lambda n: st.write(f"✓ {NODE_LABELS.get(n, n)}"),
+                on_node=_on_node,
             )
             status.update(label="Done", state="complete")
     except Exception as exc:
@@ -240,6 +259,7 @@ def main() -> None:
 
     if ss.phase == "error":
         st.error(ss.error or "An unexpected error occurred.")
+        st.caption("Next step: click New request to adjust your search or switch to Demo mode.")
         if st.button("New request", key="new_request_button"):
             _reset_session()
             st.rerun()
@@ -342,7 +362,10 @@ def main() -> None:
             )
 
         if ss.result.get("api_failed") or counts.get("relevant", 0) == 0:
-            st.warning("No usable postings were gathered (or the jobs API was unavailable). Showing an honest empty-data brief.")
+            st.warning(
+                "No usable postings were gathered (or the jobs API was unavailable). "
+                "Next step: click New request to broaden your location, adjust the role title, or try Demo mode."
+            )
 
         header_l, header_r = st.columns([4, 1])
         with header_l:
@@ -474,7 +497,7 @@ def main() -> None:
             st.caption("Each insight links only to postings that directly support that specific finding.")
             evidence_items = [(fid, refs) for fid, refs in brief.get("evidence", {}).items() if refs]
             if not evidence_items:
-                st.info("No posting evidence links available for this run.")
+                st.info("No posting evidence links available for this run. Click New request to broaden your search.")
             else:
                 ev_cols = st.columns(2)
                 for idx, (fact_id, refs) in enumerate(evidence_items):
@@ -516,7 +539,14 @@ def main() -> None:
             d3.download_button("Download stats.json", json.dumps(stats, indent=2), file_name="stats.json", mime="application/json")
 
         st.divider()
-        st.caption("Job data source: The Adzuna API (https://www.adzuna.com)")
+        prov = brief.get("provenance") or stats.get("provenance") or {}
+        app_ver = prov.get("app_version") or __version__
+        prompt_ver = prov.get("prompt_version") or get_prompt_version()
+        ds_label = prov.get("data_source") or ("demo" if is_demo_run else "live")
+        st.caption(
+            f"Job data source: The Adzuna API (https://www.adzuna.com) · "
+            f"Version {app_ver} · Prompt {prompt_ver} · Source: {ds_label}"
+        )
 
 
 main()
