@@ -132,8 +132,8 @@ def is_local_run() -> bool:
     return not any(os.getenv(k) for k in _HOSTED_ENV_VARS)
 
 
-def plain_outlook_summary(label: str, reason: str) -> str:
-    """Convert a technical outlook label and score string into a plain-language demand-side sentence."""
+def plain_outlook_summary(label: str, reason: str | dict[str, Any]) -> str:
+    """Convert an outlook label and reason/dict into a plain-language demand-side sentence."""
     summaries = {
         "Favourable": "Low demand pressure in the postings analysed.",
         "Competitive": "Moderate demand pressure in the postings analysed.",
@@ -141,7 +141,9 @@ def plain_outlook_summary(label: str, reason: str) -> str:
     }
     base = summaries.get(label, summaries["Competitive"])
     caveat = outlook_caption(reason)
-    if "low evidence" in reason.lower():
+    reason_txt = reason.get("reason", "") if isinstance(reason, dict) else str(reason or "")
+    low_r = reason_txt.lower()
+    if "low evidence" in low_r or "thin evidence" in low_r or "directional" in low_r:
         return f"{base} {caveat} Note: based on a smaller sample, so treat this as directional."
     return f"{base} {caveat}"
 
