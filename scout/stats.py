@@ -347,6 +347,7 @@ def compute_stats(
     llm_skills_rejected = 0
     deterministic_found = 0
     duplicates_removed = 0
+    keyword_supplement_count = 0
     rejected_skill_names: list[str] = []
     seen_rejected_names: set[str] = set()
     extraction_sources: Counter[str] = Counter()
@@ -366,6 +367,7 @@ def compute_stats(
         llm_skills_rejected += int(ext.get("llm_skills_rejected", 0))
         deterministic_found += int(ext.get("deterministic_found", 0))
         duplicates_removed += int(ext.get("duplicates_removed", 0))
+        keyword_supplement_count += int(ext.get("keyword_supplement_count", 0))
         for rname in ext.get("rejected_skill_names", []):
             r_str = str(rname).strip()
             if r_str and r_str not in seen_rejected_names and len(rejected_skill_names) < 10:
@@ -707,6 +709,7 @@ def compute_stats(
             "rejected_skills": rejected_skill_names[:10],
             "deterministic_found": deterministic_found,
             "duplicates_removed": duplicates_removed,
+            "keyword_supplement_count": keyword_supplement_count,
             "empty_extraction_count": empty_extraction_count,
             "extraction_sources": dict(extraction_sources),
         },

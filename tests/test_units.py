@@ -1877,7 +1877,8 @@ def test_verified_vs_assumed_compensation_cohorts_and_field_skill_fallback(monke
     )
     assert set(out["batch_results"][0]["skills"]) >= {"SQL", "Python", "NLP"}
     assert out["batch_results"][0]["extraction_source"] == "fallback"
-    assert "keyword_fallback_used" in out["quality_flags"]
+    assert out["batch_results"][0]["keyword_supplement_count"] == 1
+    assert "keyword_fallback_used" not in out["quality_flags"]
 
 
 def test_compensation_confidence_calibration_verified_vs_assumed() -> None:
@@ -2830,6 +2831,46 @@ def test_write_brief_per_fact_number_guard(monkeypatch) -> None:
     emp_ins = next(i for i in out["brief"]["insights"] if i["id"] == "employers")
     assert "777" not in emp_ins["text"]
     assert any("number guard replaced 'employers'" in n for n in out["run_notes"])
+
+
+def test_keyword_fallback_flag_semantics_and_supplement_count(monkeypatch) -> None:
+    """Supplementation alone emits no keyword_fallback_used flag; failed batch or omitted posting does."""
+    from scout import nodes as nodes_mod
+    from scout.nodes import analyse_batch
+    from scout.schemas import BatchExtraction, PostingExtraction
+
+    posting = {"id": "p1", "title": "Data Analyst", "description": "Requires SQL and Python.", "created": "2026-12-10T00:00:00Z", "country": "us"}
+
+    # 1. Supplementation alone -> NO flag, keyword_supplement_count == 1 in diagnostics
+    class _SuppChain:
+        def invoke(self, *a, **kw):
+            return BatchExtraction(items=[PostingExtraction(id="p1", relevant=True, skills=[])])
+
+    monkeypatch.setattr(nodes_mod, "structured_chain", lambda schema, demo=False: _SuppChain())
+    out_supp = analyse_batch({"batch": [posting], "role": "Data Analyst", "title_variants": ["Data Analyst"], "batch_no": 1, "n_batches": 1, "demo": True})
+    assert "keyword_fallback_used" not in out_supp["quality_flags"]
+    assert out_supp["batch_results"][0]["keyword_supplement_count"] == 1
+    st = compute_stats([posting], out_supp["batch_results"], title_variants=["Data Analyst"])
+    assert st["skill_diagnostics"]["keyword_supplement_count"] == 1
+
+    # 2. Failed batch -> raises keyword_fallback_used + llm_failure_batch
+    class _FailChain:
+        def invoke(self, *a, **kw):
+            raise RuntimeError("boom")
+
+    monkeypatch.setattr(nodes_mod, "structured_chain", lambda schema, demo=False: _FailChain())
+    out_fail = analyse_batch({"batch": [posting], "role": "Data Analyst", "title_variants": ["Data Analyst"], "batch_no": 1, "n_batches": 1, "demo": True})
+    assert "keyword_fallback_used" in out_fail["quality_flags"]
+    assert "llm_failure_batch" in out_fail["quality_flags"]
+
+    # 3. Omitted posting -> raises keyword_fallback_used
+    class _OmitChain:
+        def invoke(self, *a, **kw):
+            return BatchExtraction(items=[])
+
+    monkeypatch.setattr(nodes_mod, "structured_chain", lambda schema, demo=False: _OmitChain())
+    out_omit = analyse_batch({"batch": [posting], "role": "Data Analyst", "title_variants": ["Data Analyst"], "batch_no": 1, "n_batches": 1, "demo": True})
+    assert "keyword_fallback_used" in out_omit["quality_flags"]
 
 
 

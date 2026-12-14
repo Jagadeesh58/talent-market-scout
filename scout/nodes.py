@@ -934,6 +934,7 @@ def analyse_batch(input: BatchInput) -> dict:
             item["rejected_skill_names"] = rejected_names[:10]
             item["deterministic_found"] = det_added
             item["duplicates_removed"] = duplicates_removed
+            item["keyword_supplement_count"] = 1 if (not accepted_llm and kw_skills) else 0
             results.append(item)
         else:
             filled_fallback += 1
@@ -945,6 +946,7 @@ def analyse_batch(input: BatchInput) -> dict:
             fb["rejected_skill_names"] = []
             fb["deterministic_found"] = len(fb.get("skills", []))
             fb["duplicates_removed"] = 0
+            fb["keyword_supplement_count"] = 0
             results.append(fb)
 
     note = (
@@ -957,7 +959,7 @@ def analyse_batch(input: BatchInput) -> dict:
     batch_flags: list[str] = []
     if used_fallback:
         batch_flags.append("llm_failure_batch")
-    if used_fallback or filled_fallback > 0 or supplemented_fallback > 0:
+    if used_fallback or filled_fallback > 0:
         batch_flags.append("keyword_fallback_used")
     if total_rejected > 0:
         batch_flags.append("skills_rejected")
