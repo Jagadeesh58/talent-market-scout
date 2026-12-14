@@ -1124,6 +1124,25 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
         summary = template_summary
         suggested_title = candidate_titles[0]
 
+        llm_facts = [
+            (
+                {
+                    "id": "compensation",
+                    "n_postings": f.get("n_postings", 0),
+                    "confidence": f.get("confidence", "Low"),
+                    "data": {
+                        "disclosed_count": disclosed_count,
+                        "verified_count": int(sal_data.get("verified_count", 0)),
+                        "assumed_annual_count": int(sal_data.get("assumed_annual_count", 0)),
+                    },
+                    "default_text": "Compensation details are generated deterministically by Python.",
+                }
+                if f.get("id") == "compensation"
+                else f
+            )
+            for f in facts
+        ]
+
         demo = bool(state.get("use_mock_jobs", False))
         try:
             narrative: BriefNarrative = structured_chain(BriefNarrative, demo=demo).invoke(
@@ -1135,7 +1154,7 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
                                 "role": role,
                                 "location": location or country.upper(),
                                 "candidate_titles": candidate_titles,
-                                "facts": facts,
+                                "facts": llm_facts,
                                 "assumptions": assumptions,
                             }
                         )
@@ -1160,6 +1179,26 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
             new_notes.append(msg)
             brief_flags.append("llm_failure_brief")
 
+        ver_cnt = int(sal_data.get("verified_count", max(0, disclosed_count - int(sal_data.get("assumed_annual_count", 0)))))
+        ass_cnt = int(sal_data.get("assumed_annual_count", 0))
+        sal_cur = str(sal_data.get("currency", default_currency_for_country(country)))
+        if disclosed_count < 5:
+            comp_sentence = f"Too few postings disclosed pay ({disclosed_count}) for a reliable salary figure."
+        elif ver_cnt < 5:
+            verb = "has" if ver_cnt == 1 else "have"
+            comp_sentence = (
+                f"An indicative annual estimate is available from {disclosed_count} salary disclosures, "
+                f"but only {ver_cnt} {verb} an independently established annual period; "
+                f"the remaining {ass_cnt} rely on an annual-period assumption."
+            )
+        else:
+            comp_sentence = (
+                f"Based on {ver_cnt} verified annual salary disclosures, the median compensation is "
+                f"{round(float(sal_data['median'])):,} {sal_cur} "
+                f"(middle 50%: {round(float(sal_data['p25'])):,}–{round(float(sal_data['p75'])):,} {sal_cur})."
+            )
+        summary = f"{summary.rstrip()} {comp_sentence}"
+
         if relevant_count < MIN_RELEVANT_POSTINGS:
             caveat = (
                 f"Note: Only {relevant_count} relevant posting{'s' if relevant_count != 1 else ''} "
@@ -1182,13 +1221,16 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
         for f in facts:
             fid = str(f.get("id", ""))
             default_txt = str(f.get("default_text", ""))
-            txt = narrative_by_id.get(fid, default_txt)
-            if not txt or not _numbers_allowed(txt, allowed_nums):
-                if fid in narrative_by_id:
-                    msg = f"write_brief: number guard replaced '{fid}' insight with default_text"
-                    notes_log.append(msg)
-                    new_notes.append(msg)
+            if fid in ("market_size", "compensation"):
                 txt = default_txt
+            else:
+                txt = narrative_by_id.get(fid, default_txt)
+                if not txt or not _numbers_allowed(txt, allowed_nums):
+                    if fid in narrative_by_id:
+                        msg = f"write_brief: number guard replaced '{fid}' insight with default_text"
+                        notes_log.append(msg)
+                        new_notes.append(msg)
+                    txt = default_txt
             if widened_country and fid in ("market_size", "compensation") and "country-wide" not in txt.lower():
                 if fid == "market_size" or disclosed_count >= 5:
                     txt = f"{txt.rstrip('.')} (country-wide {country.upper()}, widened from {location or country.upper()})."

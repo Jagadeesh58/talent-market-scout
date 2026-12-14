@@ -406,18 +406,25 @@ def compute_stats(
     facts: list[dict[str, Any]] = [
         {
             "id": "market_size",
-            "n_postings": total_available if total_available > 0 else n_unique,
+            "n_postings": n_unique,
             "agreement": round(relevant_share, 3) if total_available > 0 else 0.0,
             "confidence": market_confidence,
-            "data": {"total_available": total_available, "sampled": n_unique, "widened_to_country": widened_to_country},
+            "data": {
+                "reported_search_matches": total_available,
+                "sampled_unique_postings": n_unique,
+                "relevant_postings": n_rel,
+                "total_available": total_available,
+                "sampled": n_unique,
+                "widened_to_country": widened_to_country,
+            },
             "default_text": (
                 (
-                    f"Adzuna reports about {total_available:,} {scope_label} search matches (unverified; {n_unique} unique listings sampled)."
-                    if widened_to_country
-                    else f"Adzuna reports about {total_available:,} search matches (unverified; {n_unique} unique listings sampled)."
+                    f"Adzuna reports about {total_available:,}"
+                    f"{f' {scope_label}' if widened_to_country else ''} search matches (unverified); "
+                    f"{n_unique:,} unique listings were sampled, of which {n_rel:,} were relevant."
                 )
                 if total_available > 0
-                else f"Sampled {n_unique} unique listings (search-match total unavailable)."
+                else f"{n_unique:,} unique listings were sampled, of which {n_rel:,} were relevant (search-match total unavailable)."
             ),
         },
         {
@@ -589,6 +596,9 @@ def compute_stats(
             "unique": n_unique,
             "relevant": n_rel,
             "total_available": total_available,
+            "reported_search_matches": total_available,
+            "sampled_unique_postings": n_unique,
+            "relevant_postings": n_rel,
         },
         "recency": {
             "median_age_days": med_age,

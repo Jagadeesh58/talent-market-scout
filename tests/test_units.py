@@ -2497,6 +2497,70 @@ def test_salary_minimum_threshold_and_cohort_policy() -> None:
     assert next(f for f in st_50["facts"] if f["id"] == "compensation")["confidence"] == "High"
 
 
+def test_python_compensation_caveats_and_market_size_sampled_counts() -> None:
+    """Summary appends Python compensation caveats; market_size n_postings equals sampled count."""
+    from scout.nodes import write_brief
+    from scout.render import render_markdown
+    from scout.schemas import HiringRequest
+
+    def _mk(n_ver: int, n_ass: int, total_posts: int, total_avail: int) -> tuple[dict, dict, str]:
+        posts = []
+        exts = []
+        for i in range(total_posts):
+            p = {
+                "id": f"p{i}",
+                "title": "Software Engineer",
+                "company": f"C{i}",
+                "created": "2026-12-10T00:00:00Z",
+                "country": "us",
+                "url": f"https://example.com/{i}",
+            }
+            if i < n_ver:
+                p.update({"salary_min": 140000, "salary_max": 160000, "salary_period": "year", "salary_predicted": False})
+            elif i < n_ver + n_ass:
+                p.update({"salary_min": 160000, "salary_max": 180000, "salary_predicted": False})
+            posts.append(p)
+            exts.append({"id": f"p{i}", "relevant": True, "skills": ["Python"], "seniority": "mid"})
+        st = compute_stats(posts, exts, title_variants=["Software Engineer"], total_available=total_avail)
+        br = write_brief(
+            {
+                "use_mock_jobs": True,
+                "request": HiringRequest(role="Software Engineer", location="Texas", country="us").model_dump(),
+                "raw_request": {"role": "Software Engineer", "location": "Texas"},
+                "stats": st,
+                "postings": posts,
+                "n_raw_fetched": total_posts,
+            },
+            store=None,
+        )["brief"]
+        return st, br, render_markdown(br)
+
+    # 2 verified + 23 assumed, 216 sampled, 4095 matches
+    st_b, br_b, md_b = _mk(2, 23, 216, 4095)
+    assert st_b["counts"]["reported_search_matches"] == 4095
+    assert st_b["counts"]["sampled_unique_postings"] == 216
+    ms_fact = next(f for f in st_b["facts"] if f["id"] == "market_size")
+    assert ms_fact["n_postings"] == 216
+    assert "4,095" in ms_fact["default_text"] and "216" in ms_fact["default_text"]
+    assert "only 2 have an independently established annual period" in br_b["summary"]
+    assert "remaining 23 rely on an annual-period assumption" in br_b["summary"]
+    ms_ins = next(i for i in br_b["insights"] if i["id"] == "market_size")
+    assert ms_ins["n_postings"] == 216
+    assert ms_ins["text"] == ms_fact["default_text"]
+    assert "open positions" not in md_b.lower() and "open postings" not in md_b.lower()
+
+    # 0 verified + 2 assumed, 137 sampled, 478 matches -> no median claim
+    st_a, br_a, md_a = _mk(0, 2, 137, 478)
+    assert next(f for f in st_a["facts"] if f["id"] == "market_size")["n_postings"] == 137
+    assert "Too few postings disclosed pay (2)" in br_a["summary"]
+    assert "170,000" not in br_a["summary"]
+    assert "170,000" not in md_a
+
+    # 5 verified -> verified median allowed
+    _, br_c, _ = _mk(5, 0, 20, 50)
+    assert "Based on 5 verified annual salary disclosures, the median compensation is 150,000 USD" in br_c["summary"]
+
+
 
 
 
