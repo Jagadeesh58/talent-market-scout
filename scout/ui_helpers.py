@@ -5,6 +5,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from scout.render import _fmt_money
+from scout.stats import outlook_caption
 
 NODE_LABELS: dict[str, str] = {
     "intake": "Checking hiring request",
@@ -139,7 +140,7 @@ def plain_outlook_summary(label: str, reason: str) -> str:
         "Hard to fill": "High demand pressure in the postings analysed.",
     }
     base = summaries.get(label, summaries["Competitive"])
-    caveat = "Based on posting volume and seniority mix only; no candidate-supply data was used."
+    caveat = outlook_caption(reason)
     if "low evidence" in reason.lower():
         return f"{base} {caveat} Note: based on a smaller sample, so treat this as directional."
     return f"{base} {caveat}"

@@ -111,6 +111,21 @@ def compute_outlook(
     return {"label": label, "confidence": outlook_conf, "reason": reason}
 
 
+def outlook_caption(outlook: dict[str, Any] | str) -> str:
+    """Return the shared plain-language outlook caption matching the 3-factor scoring formula."""
+    reason = outlook.get("reason", "") if isinstance(outlook, dict) else str(outlook or "")
+    base = (
+        "Demand-pressure proxy from posting volume, skill-stack breadth and seniority mix. "
+        "No candidate-supply data was used."
+    )
+    if "insufficient skill data" in reason.lower():
+        return (
+            f"{base} The skill component was not scored (insufficient skill data) "
+            "and contributes 0 points, which can understate difficulty."
+        )
+    return base
+
+
 def _n_postings(n: int) -> str:
     """Format a count with singular/plural 'posting(s)'."""
     return f"{n:,} posting" if n == 1 else f"{n:,} postings"

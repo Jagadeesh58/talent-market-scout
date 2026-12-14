@@ -1088,7 +1088,7 @@ def test_no_unsupported_supply_claims_in_code_or_briefs() -> None:
     ):
         msg = plain_outlook_summary(label, "Score 2/6")
         assert expected in msg
-        assert "Based on posting volume and seniority mix only; no candidate-supply data was used." in msg
+        assert "Demand-pressure proxy from posting volume, skill-stack breadth and seniority mix. No candidate-supply data was used." in msg
         for phrase in forbidden:
             assert phrase not in msg.lower()
 
@@ -1105,7 +1105,7 @@ def test_no_unsupported_supply_claims_in_code_or_briefs() -> None:
             "run_notes": {},
         }
     )
-    assert "Based on posting volume and seniority mix only; no candidate-supply data was used." in md
+    assert "Demand-pressure proxy from posting volume, skill-stack breadth and seniority mix. No candidate-supply data was used." in md
     for phrase in forbidden:
         assert phrase not in md.lower()
 
@@ -2614,6 +2614,45 @@ def test_skill_verification_against_posting_text_and_diagnostics(monkeypatch) ->
     e10 = [{"id": str(i), "relevant": True, "skills": []} for i in range(10)]
     st10 = compute_stats(p10, e10, title_variants=["Data Analyst"], role="Data Analyst")
     assert st10["skill_diagnostics"]["empty_extraction_count"] == 10
+
+
+def test_outlook_formula_sensitivity_and_shared_caption() -> None:
+    """Changing volume, skill breadth, and seniority moves outlook score; UI and Markdown share caption."""
+    from scout.render import render_markdown
+    from scout.schemas import HiringOutlook, MarketBrief, Recommendations, RunNotes
+    from scout.stats import compute_outlook, outlook_caption
+    from scout.ui_helpers import plain_outlook_summary
+
+    low = compute_outlook(50, 1.0, 1, 0.10, total_available=20)
+    mid_vol = compute_outlook(50, 1.0, 1, 0.10, total_available=120)
+    mid_sk = compute_outlook(50, 1.0, 6, 0.10, total_available=120)
+    high_all = compute_outlook(50, 1.0, 6, 0.60, total_available=120)
+    assert low["label"] == "Favourable"
+    assert mid_vol["label"] == "Competitive"
+    assert mid_sk["label"] == "Competitive"
+    assert high_all["label"] == "Hard to fill"
+
+    insuff = compute_outlook(50, 1.0, 0, 0.10, total_available=120, insufficient_skill_data=True)
+    cap_insuff = outlook_caption(insuff)
+    assert "posting volume, skill-stack breadth and seniority mix" in cap_insuff
+    assert "No candidate-supply data was used" in cap_insuff
+    assert "contributes 0 points, which can understate difficulty" in cap_insuff
+
+    ui_text = plain_outlook_summary(insuff["label"], insuff["reason"])
+    md = render_markdown(
+        MarketBrief(
+            role="Data Analyst",
+            location="Austin, TX",
+            country="us",
+            summary="Summary.",
+            insights=[],
+            recommendations=Recommendations(suggested_title="Data Analyst", top_skills=[]),
+            hiring_outlook=HiringOutlook(label=insuff["label"], reason=insuff["reason"]),
+            run_notes=RunNotes(),
+        )
+    )
+    assert cap_insuff in ui_text
+    assert cap_insuff in md
 
 
 
