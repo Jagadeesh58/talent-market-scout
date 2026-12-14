@@ -135,6 +135,22 @@ See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step instructions to deploy to 
 - **Background jobs**: Move multi-page fetching and batch extraction to an async worker queue with progress streaming.
 - **Monitoring**: Add structured telemetry, latency/cost tracking, and alerting for Adzuna/Gemini error spikes.
 
+## Production Readiness
+
+| Area | Status | Details / Why |
+|---|---|---|
+| Core agent & HITL pauses | **Built** | LangGraph `StateGraph`, `clarify` + `approve_plan` `interrupt()`/`Command(resume=...)`, `@tool("search_jobs")`, parallel `Send` batching |
+| Data accuracy & traceability | **Built** | Pure-Python `stats.py` & `normalize.py`, number guard, `traceability` posting IDs (`scout.trace`), `provenance` block (`schema_version="1.0"`) |
+| Safety, budgets & errors | **Built** | `LiveRunGate`, `RunLimiter`, `APP_PASSCODE` (`hmac.compare_digest`), `RUN_FETCH_BUDGET_SECONDS`, `scout/errors.py`, scrubbed `stderr` JSON logs |
+| Tooling & CI | **Built** | `scripts/doctor.py`, `scripts/make_samples.py` quality gate, `11` golden evals, Ruff + pytest (3.11/3.12) + `gitleaks` + `pip-audit` |
+| Postgres-backed persistence | **Not built (by design)** | Keeps deployment zero-infrastructure via RAM `MemorySaver`/`InMemoryStore` with `RUN_TTL_MINUTES=60` |
+| Authentication | **Not built (by design)** | Uses shared `APP_PASSCODE` and convenience `user_id` rather than OAuth/user DB for assessment scope |
+| Background job queue | **Not built (by design)** | Single-user interactive runs finish within the 90s fetch budget without Celery/Redis |
+| Tracing platform | **Not built (by design)** | Scrubbed `stderr` JSON logs + `run_metrics` provide observability without external SaaS |
+| Paid LLM endpoint (data-retention terms) | **Not built (by design)** | Built for free-tier Gemini AI Studio; enterprise deployment can swap `LLM_PROVIDER`/`LLM_MODEL` |
+| Live FX feed | **Not built (by design)** | Static `FX_TO_USD` keeps salary math deterministic without another external API dependency |
+| Candidate-supply data | **Not built (by design)** | Adzuna exposes employer postings only; Hiring Outlook is explicitly framed as a demand-side proxy |
+
 ## Data Handling and Privacy
 - **What is stored**: Only in the server's RAM — run state per `thread_id` (`MemorySaver`), currency preference per `user_id` (`InMemoryStore`), and rate-limiter / concurrency-gate counters (`RunLimiter`, `LiveRunGate`). Data is retained only until `RUN_TTL_MINUTES` (`60` minutes), clicking **New request**, or a server restart. There is no database; the Streamlit UI writes no files to disk, while the CLI writes JSON/Markdown outputs to the local `output/` folder.
 - **What is logged**: Structured JSON lines written to `stderr` (`scout/obs.py`) containing `run_id`, node timings, and aggregate counts. API keys, user free text beyond role and location, and raw job postings are never logged.
