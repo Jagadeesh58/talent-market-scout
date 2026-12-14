@@ -36,3 +36,9 @@ git push origin main
 1. Open the deployed URL in an **Incognito / Private browser window** and run a **Demo mode** request (`Engineer, Texas`) to verify both pauses work.
 2. Open the same URL on your **phone** to confirm the layout, metrics, and download buttons work on mobile.
 3. **If the build fails**: Open **Manage app -> Logs**, check the Python version (must be 3.11+) and `requirements.txt`, fix locally, and `git push`.
+
+## Optional Configuration Variables
+Beyond the required secrets above (`GOOGLE_API_KEY`, `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `APP_PASSCODE`), the runtime supports optional tuning environment variables (with safe defaults in `scout/config.py`, `scout/llm.py`, `scout/ui_helpers.py`, `scout/housekeeping.py`, and `app.py`):
+- `LLM_PROVIDER`, `LLM_MODEL`, `FALLBACK_LLM_MODEL`, `LLM_TEMPERATURE`, `LLM_MIN_INTERVAL_SECONDS`
+- `BATCH_SIZE`, `MAX_ANALYSED`, `MAX_CONCURRENCY`, `MIN_RELEVANT_POSTINGS`
+- `MAX_LIVE_RUNS_PER_DAY`, `LIVE_COOLDOWN_SECONDS`, `MAX_CONCURRENT_LIVE_RUNS`, `RUN_FETCH_BUDGET_SECONDS`, `RUN_TTL_MINUTES`

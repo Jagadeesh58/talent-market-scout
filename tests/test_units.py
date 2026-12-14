@@ -2684,6 +2684,58 @@ def test_all_scripts_help_direct_and_module(script_name: str) -> None:
     assert r_mod.returncode == 0, r_mod.stderr
 
 
+@pytest.mark.parametrize("sample_name", ["clear", "ambiguous"])
+def test_sample_consistency_and_policy_invariants(sample_name: str) -> None:
+    """Verify committed sample artifacts obey salary-threshold, market-size, and outlook invariants."""
+    import json
+    import warnings
+    from pathlib import Path
+
+    sample_dir = Path(__file__).resolve().parent.parent / "samples" / sample_name
+    brief = json.loads((sample_dir / "brief.json").read_text(encoding="utf-8"))
+    stats = json.loads((sample_dir / "stats.json").read_text(encoding="utf-8"))
+
+    assert brief.get("data_source") == "live"
+    assert stats.get("data_source") == "live"
+
+    if not stats.get("provenance"):
+        warnings.warn(
+            f"samples/{sample_name}/stats.json predates provenance/P0-6; skipping strict post-P0-6 invariants.",
+            stacklevel=1,
+        )
+        return
+
+    sal = stats["salary"]
+    disclosed = int(sal.get("disclosed_count", 0))
+    verified = int(sal.get("verified_count", 0))
+    assumed = int(sal.get("assumed_annual_count", 0))
+
+    if disclosed < 5:
+        for key in ("p25", "median", "p75", "min_val", "max_val"):
+            assert sal.get(key) is None
+        assert brief["recommendations"].get("salary_band") is None
+    elif verified < 5:
+        assert sal.get("is_indicative") is True
+        assert sal.get("confidence") == "Low"
+    else:
+        assert sal.get("is_indicative") is False
+
+    if assumed > 0:
+        summary_low = brief.get("summary", "").lower()
+        assert (
+            "assumed" in summary_low
+            or "could not be independently verified" in summary_low
+            or "indicative" in summary_low
+        )
+
+    ms_insights = [i for i in brief.get("insights", []) if i.get("category") == "market_size"]
+    if ms_insights:
+        expected_n = stats["counts"].get("sampled_unique_postings", stats["counts"]["unique"])
+        assert ms_insights[0]["n_postings"] == expected_n
+
+    assert brief["hiring_outlook"]["reason"] == stats["outlook"]["reason"]
+
+
 
 
 
