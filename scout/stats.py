@@ -10,6 +10,8 @@ from scout.config import (
     CONF_MED_AGREEMENT,
     CONF_MED_N,
     LOW_EVIDENCE_N,
+    SKILL_MIN_POSTINGS,
+    SKILL_MIN_SHARE,
 )
 from scout.normalize import (
     age_days,
@@ -61,14 +63,17 @@ def compute_outlook(
     total_available: int | None = None,
     low_evidence: bool = False,
     insufficient_skill_data: bool = False,
-) -> dict[str, str]:
+) -> dict[str, Any]:
     """Score market hiring difficulty (0-6) into Favourable / Competitive / Hard to fill."""
     if relevant < 10:
-        skill_suffix = " (insufficient skill data)." if insufficient_skill_data else "."
+        noun = "posting" if relevant == 1 else "postings"
         return {
             "label": "Competitive",
             "confidence": "Low",
-            "reason": f"Low evidence (n={relevant}): data is too thin to score employer demand reliably{skill_suffix}",
+            "reason": f"Low evidence ({relevant} relevant {noun}), too thin to score demand reliably.",
+            "score": None,
+            "breakdown": None,
+            "insufficient_skill_data": insufficient_skill_data,
         }
 
     # Score volume strictly from examined relevant postings, not unverified Adzuna search-match totals.
@@ -90,36 +95,68 @@ def compute_outlook(
     outlook_conf: Literal["High", "Medium", "Low"] = (
         "Low" if (low_evidence or insufficient_skill_data or relevant < 15) else "Medium"
     )
-    skill_str = "skill_stack=0/2 (insufficient skill data)" if insufficient_skill_data else f"skill_stack={skill_stack}/2"
-    proxy_note = "employer-demand proxy, no candidate-supply data"
-    if low_evidence:
-        if label == "Hard to fill":
-            label = "Competitive"
-            reason = (
-                f"Capped due to low evidence (n={relevant}); raw score {total}/6 ({proxy_note}; "
-                f"volume={volume}/2, {skill_str}, seniority={seniority}/2)."
-            )
-        else:
-            reason = (
-                f"Score {total}/6 — low evidence (n={relevant}) ({proxy_note}; "
-                f"volume={volume}/2, {skill_str}, seniority={seniority}/2)."
-            )
-    else:
-        reason = (
-            f"Score {total}/6 ({proxy_note}; volume={volume}/2, "
-            f"{skill_str}, seniority={seniority}/2)."
+    sen_pct = round(senior_lead_share * 100)
+    skill_phrase = (
+        "limited skill data"
+        if insufficient_skill_data
+        else (
+            "no skills in >35% of ads"
+            if skills_over_35_pct == 0
+            else f"{skills_over_35_pct} skill{'s' if skills_over_35_pct != 1 else ''} in over a third of ads"
         )
-    return {"label": label, "confidence": outlook_conf, "reason": reason}
+    )
+    sen_phrase = f"{sen_pct}% senior-level roles"
+
+    capped = False
+    if low_evidence and label == "Hard to fill":
+        label = "Competitive"
+        capped = True
+
+    if capped:
+        reason = f"Thin evidence ({relevant} relevant postings; {skill_phrase}, {sen_phrase}), capped at Competitive."
+    elif low_evidence:
+        reason = f"Thin evidence ({relevant} relevant postings; {skill_phrase}, {sen_phrase}), treat as directional."
+    elif label == "Favourable":
+        reason = f"Light demand: {relevant} relevant postings, {skill_phrase}, {sen_phrase}."
+    elif label == "Competitive":
+        reason = f"Moderate demand: {relevant} relevant postings, {skill_phrase}, {sen_phrase}."
+    else:
+        reason = f"Strong demand: {relevant} relevant postings, {skill_phrase}, {sen_phrase}."
+
+    return {
+        "label": label,
+        "confidence": outlook_conf,
+        "reason": reason[:160],
+        "score": total,
+        "breakdown": {"volume": volume, "skill_stack": skill_stack, "seniority": seniority},
+        "insufficient_skill_data": insufficient_skill_data,
+    }
 
 
 def outlook_caption(outlook: dict[str, Any] | str) -> str:
     """Return the shared plain-language outlook caption matching the 3-factor scoring formula."""
-    reason = outlook.get("reason", "") if isinstance(outlook, dict) else str(outlook or "")
-    base = (
-        "Demand-pressure proxy from posting volume, skill-stack breadth and seniority mix. "
-        "No candidate-supply data was used."
-    )
-    if "insufficient skill data" in reason.lower():
+    if isinstance(outlook, dict):
+        reason = str(outlook.get("reason", ""))
+        if "insufficient_skill_data" in outlook:
+            insuff = bool(outlook["insufficient_skill_data"])
+        else:
+            low_r = reason.lower()
+            insuff = "insufficient skill data" in low_r or "limited skill data" in low_r
+        score = outlook.get("score")
+        bd = outlook.get("breakdown")
+        score_prefix = (
+            f"Score {score}/6 (volume {bd['volume']}/2, skills {bd['skill_stack']}/2, seniority {bd['seniority']}/2). "
+            if score is not None and isinstance(bd, dict)
+            else ""
+        )
+    else:
+        reason = str(outlook or "")
+        low_r = reason.lower()
+        insuff = "insufficient skill data" in low_r or "limited skill data" in low_r
+        score_prefix = ""
+
+    base = f"{score_prefix}Demand-pressure proxy; no candidate-supply data was used."
+    if insuff:
         return (
             f"{base} The skill component was not scored (insufficient skill data) "
             "and contributes 0 points, which can understate difficulty."
@@ -599,7 +636,19 @@ def compute_stats(
             "id": "skills",
             "n_postings": n_rel,
             "agreement": skill_coverage,
-            "confidence": "Low" if insufficient_skill_data else confidence_for(n_rel, skill_coverage),
+            "confidence": (
+                "Low"
+                if (
+                    insufficient_skill_data
+                    or not any(
+                        int(s.get("count", 0)) >= SKILL_MIN_POSTINGS
+                        and n_rel > 0
+                        and (int(s.get("count", 0)) / n_rel) >= SKILL_MIN_SHARE
+                        for s in top_skills
+                    )
+                )
+                else confidence_for(n_rel, skill_coverage)
+            ),
             "data": {
                 "top_skills": formatted_top_skills,
                 "pct_mentioning_skills": round(skill_coverage * 100),
@@ -658,7 +707,7 @@ def compute_stats(
         insufficient_skill_data=insufficient_skill_data,
     )
     if widened_to_country:
-        outlook["reason"] = f"{outlook['reason']} Figures are {scope_label}."
+        outlook["reason"] = f"{outlook['reason'].rstrip('.')} (country-wide {country.upper()})."[:160]
 
     return {
         "counts": {

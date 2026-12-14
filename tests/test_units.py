@@ -198,7 +198,9 @@ def test_market_size_fact_and_outlook_volume() -> None:
     ms_fact = next(f for f in st["facts"] if f["id"] == "market_size")
     assert ms_fact["data"]["total_available"] == 250
     assert "250" in ms_fact["default_text"]
-    assert "volume=0/2" in st["outlook"]["reason"]
+    assert st["outlook"]["breakdown"]["volume"] == 0
+    assert len(st["outlook"]["reason"]) <= 160
+    assert "score " not in st["outlook"]["reason"].lower()
 
     postings_120 = [
         {"id": str(i), "title": "Data Analyst", "company": f"Co{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
@@ -206,7 +208,8 @@ def test_market_size_fact_and_outlook_volume() -> None:
     ]
     exts_120 = [{"id": str(i), "relevant": True, "skills": [], "seniority": "mid", "work_mode": "remote"} for i in range(120)]
     st_120 = compute_stats(postings_120, exts_120, title_variants=["Data Analyst"], total_available=250)
-    assert "volume=2/2" in st_120["outlook"]["reason"]
+    assert st_120["outlook"]["breakdown"]["volume"] == 2
+    assert len(st_120["outlook"]["reason"]) <= 160
 
 
 def test_relevance_requires_both_llm_and_title_relevant() -> None:
@@ -282,13 +285,13 @@ def test_skill_alias_merges_and_batch_prompt() -> None:
     assert canon_skill("apache kafka") == "Kafka"
     assert canon_skill("GenAI") == "Generative AI"
 
-    # When one posting lists all three variants, it still counts only once
+    # When one posting lists alias variants of a concrete tool, it still counts only once
     st = compute_stats(
         [{"id": "1", "title": "Data Analyst", "company": "A", "created": "2026-12-10T00:00:00Z", "country": "us"}],
-        [{"id": "1", "relevant": True, "skills": ["Data Analysis", "Data Analytics", "Analytics"]}],
+        [{"id": "1", "relevant": True, "skills": ["Power BI", "power bi desktop", "Data Analytics"]}],
         title_variants=["Data Analyst"],
     )
-    assert st["skills"][0]["skill"] == "Data Analytics"
+    assert st["skills"][0]["skill"] == "Power BI"
     assert st["skills"][0]["count"] == 1
     assert "certifications" in BATCH_SYSTEM.lower()
     assert "concrete tools" in BATCH_SYSTEM.lower()
@@ -313,12 +316,13 @@ def test_outlook_estimated_relevant_market_and_low_evidence_cap() -> None:
     ]
     exts = [{"id": str(i), "relevant": i < 15, "skills": [], "seniority": "senior", "work_mode": "remote"} for i in range(30)]
     st = compute_stats(posts, exts, title_variants=["Data Analyst"], total_available=100)
-    assert "volume=0/2" in st["outlook"]["reason"]
+    assert st["outlook"]["breakdown"]["volume"] == 0
 
-    # Low evidence (n=35 < 50) caps Hard to fill -> Competitive with "low evidence (n=35)"
+    # Low evidence (n=35 < 50) caps Hard to fill -> Competitive with thin evidence note
     capped = compute_outlook(35, 0.9, 6, 0.8, total_available=500, low_evidence=True)
     assert capped["label"] == "Competitive"
-    assert "low evidence (n=35)" in capped["reason"].lower()
+    assert "thin evidence" in capped["reason"].lower()
+    assert "capped" in capped["reason"].lower()
 
 
 def test_gig_and_ai_trainer_postings_excluded() -> None:
@@ -380,16 +384,16 @@ def test_wording_singular_whole_pct_and_plain_evidence_headings() -> None:
 
 
 def test_outlook_prints_capped_only_when_downgraded() -> None:
-    """'Capped' appears only when Hard to fill is downgraded; otherwise 'low evidence (n=...)'."""
+    """'Capped' appears only when Hard to fill is downgraded; otherwise 'thin evidence'."""
     not_downgraded = compute_outlook(20, 0.5, 3, 0.3, total_available=50, low_evidence=True)
     assert not_downgraded["label"] == "Competitive"
     assert "capped" not in not_downgraded["reason"].lower()
-    assert "low evidence (n=20)" in not_downgraded["reason"].lower()
+    assert "thin evidence" in not_downgraded["reason"].lower()
 
     downgraded = compute_outlook(35, 0.9, 6, 0.8, total_available=500, low_evidence=True)
     assert downgraded["label"] == "Competitive"
     assert "capped" in downgraded["reason"].lower()
-    assert "low evidence (n=35)" in downgraded["reason"].lower()
+    assert "thin evidence" in downgraded["reason"].lower()
 
 
 def test_skill_stack_uses_skill_bearing_postings_denominator() -> None:
@@ -404,7 +408,7 @@ def test_skill_stack_uses_skill_bearing_postings_denominator() -> None:
         for i in range(30)
     ]
     st = compute_stats(posts, exts, title_variants=["Data Analyst"], total_available=50)
-    assert "skill_stack=1/2" in st["outlook"]["reason"]
+    assert st["outlook"]["breakdown"]["skill_stack"] == 1
 
 
 def test_compensation_fact_omits_median_below_5_disclosures() -> None:
@@ -456,7 +460,7 @@ def test_low_evidence_n_constant_controls_outlook() -> None:
     ]
     exts_40 = [{"id": str(i), "relevant": True, "skills": [], "seniority": "mid"} for i in range(40)]
     st_40 = compute_stats(posts_40, exts_40, title_variants=["Data Analyst"], total_available=50)
-    assert "low evidence (n=40)" in st_40["outlook"]["reason"].lower()
+    assert "thin evidence" in st_40["outlook"]["reason"].lower()
 
     posts_50 = [
         {"id": str(i), "title": "Data Analyst", "company": f"C{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
@@ -464,7 +468,7 @@ def test_low_evidence_n_constant_controls_outlook() -> None:
     ]
     exts_50 = [{"id": str(i), "relevant": True, "skills": [], "seniority": "mid"} for i in range(50)]
     st_50 = compute_stats(posts_50, exts_50, title_variants=["Data Analyst"], total_available=50)
-    assert "low evidence" not in st_50["outlook"]["reason"].lower()
+    assert "thin evidence" not in st_50["outlook"]["reason"].lower()
 
 
 def test_skill_stack_insufficient_skill_data_below_10() -> None:
@@ -478,7 +482,8 @@ def test_skill_stack_insufficient_skill_data_below_10() -> None:
         for i in range(30)
     ]
     st = compute_stats(posts, exts, title_variants=["Data Analyst"], total_available=50)
-    assert "skill_stack=0/2 (insufficient skill data)" in st["outlook"]["reason"]
+    assert st["outlook"]["breakdown"]["skill_stack"] == 0
+    assert st["outlook"]["insufficient_skill_data"] is True
 
 
 def test_compensation_text_says_too_few_postings_disclosed_pay() -> None:
@@ -565,7 +570,7 @@ def test_market_size_wording_lowered_confidence_and_outlook() -> None:
     ]
     exts_v = [{"id": str(i), "relevant": i < 10, "skills": []} for i in range(60)]
     st_v = compute_stats(posts_v, exts_v, title_variants=["Data Analyst"], total_available=120)
-    assert "volume=0/2" in st_v["outlook"]["reason"]
+    assert st_v["outlook"]["breakdown"]["volume"] == 0
 
     brief = MarketBrief(
         role="Data Analyst",
@@ -675,8 +680,11 @@ def test_recency_labelled_newest_sampled_capped_medium_and_outlook_excludes_fres
     assert "among the newest" in rec["default_text"].lower()
     assert "sampled" in rec["default_text"].lower()
     assert rec["confidence"] == "Medium"
+    from scout.stats import outlook_caption
+
     assert "freshness" not in st["outlook"]["reason"].lower()
-    assert "/6" in st["outlook"]["reason"]
+    assert st["outlook"]["score"] is not None
+    assert "/6" in outlook_caption(st["outlook"])
 
 
 def test_market_size_shown_as_unverified_context_without_confidence_tag() -> None:
@@ -716,15 +724,20 @@ def test_market_size_shown_as_unverified_context_without_confidence_tag() -> Non
 
 
 def test_insufficient_skill_data_note_appears_on_every_applicable_outlook() -> None:
-    """Every outlook reason includes 'insufficient skill data' when <10 postings have skills, including n<10."""
+    """Every outlook dict and caption flags insufficient skill data when <10 postings have skills, including n<10."""
+    from scout.stats import outlook_caption
+
     thin_n = compute_outlook(5, 0.5, 0, 0.2, total_available=20, low_evidence=True, insufficient_skill_data=True)
-    assert "insufficient skill data" in thin_n["reason"].lower()
+    assert thin_n["insufficient_skill_data"] is True
+    assert "insufficient skill data" in outlook_caption(thin_n).lower()
 
     med_n = compute_outlook(20, 0.5, 0, 0.2, total_available=50, low_evidence=True, insufficient_skill_data=True)
-    assert "insufficient skill data" in med_n["reason"].lower()
+    assert med_n["insufficient_skill_data"] is True
+    assert "insufficient skill data" in outlook_caption(med_n).lower()
 
     high_n = compute_outlook(60, 0.5, 0, 0.2, total_available=200, low_evidence=False, insufficient_skill_data=True)
-    assert "insufficient skill data" in high_n["reason"].lower()
+    assert high_n["insufficient_skill_data"] is True
+    assert "insufficient skill data" in outlook_caption(high_n).lower()
 
 
 def test_readme_documents_sampling_and_skill_snippet_limitations() -> None:
@@ -1096,7 +1109,7 @@ def test_no_unsupported_supply_claims_in_code_or_briefs() -> None:
     ):
         msg = plain_outlook_summary(label, "Score 2/6")
         assert expected in msg
-        assert "Demand-pressure proxy from posting volume, skill-stack breadth and seniority mix. No candidate-supply data was used." in msg
+        assert "Demand-pressure proxy; no candidate-supply data was used." in msg
         for phrase in forbidden:
             assert phrase not in msg.lower()
 
@@ -1113,7 +1126,7 @@ def test_no_unsupported_supply_claims_in_code_or_briefs() -> None:
             "run_notes": {},
         }
     )
-    assert "Demand-pressure proxy from posting volume, skill-stack breadth and seniority mix. No candidate-supply data was used." in md
+    assert "Demand-pressure proxy; no candidate-supply data was used." in md
     for phrase in forbidden:
         assert phrase not in md.lower()
 
@@ -1946,8 +1959,10 @@ def test_directional_skill_recommendations_and_outlook_proxy() -> None:
         {"id": str(i), "relevant": True, "skills": ["Oracle", "Python"] if i < 8 else [], "seniority": "mid"}
         for i in range(60)
     ]
+    from scout.stats import outlook_caption
+
     st = compute_stats(posts, exts, title_variants=["Software Engineer"], total_available=150)
-    assert "employer-demand proxy" in st["outlook"]["reason"].lower()
+    assert "demand-pressure proxy" in outlook_caption(st["outlook"]).lower()
     assert st["outlook"]["confidence"] in ("Low", "Medium")
 
     brief = write_brief(
@@ -2563,7 +2578,8 @@ def test_python_compensation_caveats_and_market_size_sampled_counts() -> None:
     # 0 verified + 2 assumed, 137 sampled, 478 matches -> no median claim
     st_a, br_a, md_a = _mk(0, 2, 137, 478)
     assert next(f for f in st_a["facts"] if f["id"] == "market_size")["n_postings"] == 137
-    assert "Too few postings disclosed pay (2)" in br_a["summary"]
+    assert "Only 2 postings disclosed pay" in br_a["summary"]
+    assert "too few for a reliable salary figure" in br_a["summary"]
     assert "170,000" not in br_a["summary"]
     assert "170,000" not in md_a
 
@@ -2645,11 +2661,11 @@ def test_outlook_formula_sensitivity_and_shared_caption() -> None:
 
     insuff = compute_outlook(50, 1.0, 0, 0.10, total_available=120, insufficient_skill_data=True)
     cap_insuff = outlook_caption(insuff)
-    assert "posting volume, skill-stack breadth and seniority mix" in cap_insuff
-    assert "No candidate-supply data was used" in cap_insuff
+    assert "Score 1/6 (volume 1/2, skills 0/2, seniority 0/2)." in cap_insuff
+    assert "Demand-pressure proxy; no candidate-supply data was used." in cap_insuff
     assert "contributes 0 points, which can understate difficulty" in cap_insuff
 
-    ui_text = plain_outlook_summary(insuff["label"], insuff["reason"])
+    ui_text = plain_outlook_summary(insuff["label"], insuff)
     md = render_markdown(
         MarketBrief(
             role="Data Analyst",
@@ -2663,7 +2679,8 @@ def test_outlook_formula_sensitivity_and_shared_caption() -> None:
         )
     )
     assert cap_insuff in ui_text
-    assert cap_insuff in md
+    assert "Demand-pressure proxy; no candidate-supply data was used." in md
+    assert "contributes 0 points, which can understate difficulty" in md
 
 
 @pytest.mark.parametrize(
@@ -2923,6 +2940,255 @@ def test_readme_has_ci_badge_and_eval_scorecard() -> None:
     readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
     assert "Jagadeesh58/talent-market-scout/actions/workflows/ci.yml" in readme
     assert "EVAL_SCORECARD.md" in readme
+
+
+def test_summary_leads_with_demand_and_dedupes_pay_sentence(monkeypatch) -> None:
+    """Summary leads with demand/employers on fallback and does not append a duplicate pay sentence."""
+    from scout import nodes as nodes_mod
+    from scout.schemas import BriefNarrative, InsightText
+
+    posts = [
+        {
+            "id": str(i),
+            "title": "Data Analyst",
+            "company": "Acme" if i < 15 else "Beta",
+            "created": "2026-12-10T00:00:00Z",
+            "country": "us",
+            "salary_min": 100000,
+            "salary_max": 120000,
+            "salary_period": "year",
+        }
+        for i in range(30)
+    ]
+    exts = [{"id": str(i), "relevant": True, "skills": ["SQL"]} for i in range(30)]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"], total_available=400)
+
+    # 1. LLM already mentions pay -> comp_sentence is not appended a second time
+    class _PayInSummaryChain:
+        def invoke(self, *a, **kw):
+            return BriefNarrative(
+                summary="30 relevant Data Analyst postings were sampled, led by Acme. Median salary is 110,000 USD.",
+                suggested_title="Data Analyst",
+                insights=[InsightText(id=str(f["id"]), text=str(f["default_text"])) for f in st["facts"]],
+            )
+
+    monkeypatch.setattr(nodes_mod, "structured_chain", lambda schema, demo=False: _PayInSummaryChain())
+    out1 = nodes_mod.write_brief(
+        {
+            "request": {"role": "Data Analyst", "location": "Austin", "country": "us"},
+            "raw_request": {"role": "Data Analyst", "location": "Austin"},
+            "stats": st,
+            "postings": posts,
+            "use_mock_jobs": True,
+        }
+    )
+    assert out1["brief"]["summary"].lower().count("median") == 1
+
+    # 2. LLM failure -> template_summary leads with demand + top employers (not Adzuna match count)
+    class _FailChain:
+        def invoke(self, *a, **kw):
+            raise RuntimeError("boom")
+
+    monkeypatch.setattr(nodes_mod, "structured_chain", lambda schema, demo=False: _FailChain())
+    out2 = nodes_mod.write_brief(
+        {
+            "request": {"role": "Data Analyst", "location": "Austin", "country": "us"},
+            "raw_request": {"role": "Data Analyst", "location": "Austin"},
+            "stats": st,
+            "postings": posts,
+            "use_mock_jobs": True,
+        }
+    )
+    s2 = out2["brief"]["summary"]
+    assert s2.startswith("30 relevant Data Analyst postings")
+    assert "Acme" in s2
+    assert s2.lower().count("median") == 1
+
+
+def test_summary_suppressed_pay_sentence_count_and_search_match_guard(monkeypatch) -> None:
+    """Suppressed-pay summary stays <= 3 sentences and misattached search-match clauses fall back to template."""
+    import re
+    from scout import nodes as nodes_mod
+    from scout.schemas import BriefNarrative, InsightText
+
+    posts = [
+        {
+            "id": str(i),
+            "title": "Data Analyst",
+            "company": "Acme",
+            "created": "2026-12-10T00:00:00Z",
+            "country": "us",
+            "salary_min": 110000 if i < 2 else None,
+            "salary_max": 110000 if i < 2 else None,
+        }
+        for i in range(25)
+    ]
+    exts = [{"id": str(i), "relevant": True, "skills": []} for i in range(25)]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"], total_available=203)
+
+    class _MisattachedChain:
+        def invoke(self, *a, **kw):
+            return BriefNarrative(
+                summary=(
+                    "25 relevant Data Analyst postings were sampled, led by Acme. "
+                    "Skill evidence is thin, with only 0 postings mentioning skills, reflecting about 203 search matches on Adzuna."
+                ),
+                suggested_title="Data Analyst",
+                insights=[InsightText(id=str(f["id"]), text=str(f["default_text"])) for f in st["facts"]],
+            )
+
+    monkeypatch.setattr(nodes_mod, "structured_chain", lambda schema, demo=False: _MisattachedChain())
+    out = nodes_mod.write_brief(
+        {
+            "request": {"role": "Data Analyst", "location": "Bangalore", "country": "in"},
+            "raw_request": {"role": "Data Analyst", "location": "Bangalore"},
+            "stats": st,
+            "postings": posts,
+            "use_mock_jobs": True,
+        }
+    )
+    summary = out["brief"]["summary"]
+    sentences = [s for s in re.split(r"(?<=[.!?])\s+", summary.strip()) if s]
+    assert len(sentences) <= 3
+    assert summary.lower().count("pay") == 1
+    assert any("search-match clause misattached" in n for n in out["run_notes"])
+
+
+def test_generic_analytics_excluded_and_skills_confidence_unified() -> None:
+    """Data Analytics/Data Analysis are excluded for all roles; directional skills cap skills confidence at Low."""
+    from scout.nodes import write_brief
+    from scout.render import render_markdown
+    from scout.schemas import HiringRequest
+
+    posts = [
+        {"id": str(i), "title": "Software Engineer", "company": f"Co{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
+        for i in range(60)
+    ]
+    # 25 postings mention "Data Analytics" / "Data Analysis" (should be excluded!), only 6 mention "SQL" (10% < 15% -> directional)
+    exts = [
+        {
+            "id": str(i),
+            "relevant": True,
+            "skills": (["Data Analytics", "Data Analysis"] if i < 25 else []) + (["SQL"] if i < 6 else []),
+        }
+        for i in range(60)
+    ]
+    for role in ("Software Engineer", "Data Analyst"):
+        st = compute_stats(
+            [{**p, "title": role} for p in posts],
+            exts,
+            title_variants=[role],
+            role=role,
+        )
+        skill_names = [s["skill"] for s in st["skills"]]
+        assert "Data Analytics" not in skill_names
+        assert "Data Analysis" not in skill_names
+        assert "SQL" in skill_names
+
+    st_se = compute_stats(posts, exts, title_variants=["Software Engineer"], role="Software Engineer")
+    skills_fact = next(f for f in st_se["facts"] if f["id"] == "skills")
+    assert skills_fact["confidence"] == "Low"
+    brief = write_brief(
+        {
+            "request": HiringRequest(role="Software Engineer", location="Texas", country="us").model_dump(),
+            "raw_request": {"role": "Software Engineer", "location": "Texas"},
+            "stats": st_se,
+            "postings": posts,
+            "use_mock_jobs": True,
+        }
+    )["brief"]
+    md = render_markdown(brief)
+    skills_ins = next(i for i in brief["insights"] if i["id"] == "skills")
+    assert skills_ins["confidence"] == "Low"
+    assert "(directional evidence, Low confidence)" in md
+
+
+def test_pay_word_dedupe_uses_whole_words_only(monkeypatch) -> None:
+    """Employer names like PayPal/Paychex do not suppress the pay sentence; real pay wording does."""
+    from scout import nodes as nodes_mod
+    from scout.schemas import BriefNarrative, InsightText
+
+    posts = [
+        {
+            "id": str(i),
+            "title": "Data Analyst",
+            "company": "PayPal",
+            "created": "2026-12-10T00:00:00Z",
+            "country": "us",
+            "salary_min": 100000 if i < 2 else None,
+            "salary_max": 100000 if i < 2 else None,
+        }
+        for i in range(30)
+    ]
+    exts = [{"id": str(i), "relevant": True, "skills": ["SQL"]} for i in range(30)]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"], total_available=50)
+
+    class _PayPalChain:
+        def invoke(self, *a, **kw):
+            return BriefNarrative(
+                summary="30 relevant Data Analyst postings were sampled. PayPal and Deloitte lead hiring.",
+                suggested_title="Data Analyst",
+                insights=[InsightText(id=str(f["id"]), text=str(f["default_text"])) for f in st["facts"]],
+            )
+
+    monkeypatch.setattr(nodes_mod, "structured_chain", lambda schema, demo=False: _PayPalChain())
+    out1 = nodes_mod.write_brief(
+        {
+            "request": {"role": "Data Analyst", "location": "Austin", "country": "us"},
+            "raw_request": {"role": "Data Analyst", "location": "Austin"},
+            "stats": st,
+            "postings": posts,
+            "use_mock_jobs": True,
+        }
+    )
+    assert "Only 2 postings disclosed pay" in out1["brief"]["summary"]
+
+    class _AlreadyPayChain:
+        def invoke(self, *a, **kw):
+            return BriefNarrative(
+                summary="30 relevant Data Analyst postings were sampled. Only 2 postings disclosed pay.",
+                suggested_title="Data Analyst",
+                insights=[InsightText(id=str(f["id"]), text=str(f["default_text"])) for f in st["facts"]],
+            )
+
+    monkeypatch.setattr(nodes_mod, "structured_chain", lambda schema, demo=False: _AlreadyPayChain())
+    out2 = nodes_mod.write_brief(
+        {
+            "request": {"role": "Data Analyst", "location": "Austin", "country": "us"},
+            "raw_request": {"role": "Data Analyst", "location": "Austin"},
+            "stats": st,
+            "postings": posts,
+            "use_mock_jobs": True,
+        }
+    )
+    assert out2["brief"]["summary"].lower().count("disclosed pay") == 1
+
+
+def test_format_role_heading_preserves_acronyms() -> None:
+    """format_role_heading capitalizes lowercase words without mangling QA, DevOps, iOS, .NET, C++, SQL."""
+    from scout.normalize import format_role_heading
+    from scout.render import render_markdown
+    from scout.schemas import HiringOutlook, MarketBrief, Recommendations, RunNotes
+
+    assert format_role_heading("Software engineer") == "Software Engineer"
+    assert format_role_heading("QA engineer") == "QA Engineer"
+    assert format_role_heading("DevOps engineer") == "DevOps Engineer"
+    assert format_role_heading("iOS developer") == "iOS Developer"
+    assert format_role_heading(".NET / C++ / SQL developer") == ".NET / C++ / SQL Developer"
+
+    md = render_markdown(
+        MarketBrief(
+            role="Software engineer",
+            location="Texas",
+            country="us",
+            summary="Summary.",
+            insights=[],
+            recommendations=Recommendations(suggested_title="Software engineer", top_skills=[]),
+            hiring_outlook=HiringOutlook(label="Competitive", reason="Moderate demand."),
+            run_notes=RunNotes(),
+        )
+    )
+    assert "# Talent Market Brief: Software Engineer — Texas (US)" in md
 
 
 

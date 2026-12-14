@@ -36,6 +36,7 @@ from scout.config import RUN_TTL_MINUTES  # noqa: E402
 from scout.graph import build_graph  # noqa: E402
 from scout.housekeeping import delete_thread_safe, purge_expired, touch_thread  # noqa: E402
 from scout.memory import load_prefs  # noqa: E402
+from scout.normalize import format_role_heading  # noqa: E402
 from scout.render import _EVIDENCE_LABELS  # noqa: E402
 from scout.runner import advance, initial_state, new_config  # noqa: E402
 from scout.ui_helpers import (  # noqa: E402
@@ -49,6 +50,7 @@ from scout.ui_helpers import (  # noqa: E402
     safe_link,
     skills_chart_frame,
 )
+from scout.stats import outlook_caption  # noqa: E402
 
 ICON_PATH = Path(__file__).parent / "static" / "icon.png"
 
@@ -362,7 +364,9 @@ def main() -> None:
 
         header_l, header_r = st.columns([4, 1])
         with header_l:
-            st.subheader(f"{brief.get('role', 'Target Role')} — {brief.get('location', '')} ({str(brief.get('country', '')).upper()})")
+            st.subheader(
+                f"{format_role_heading(brief.get('role', 'Target Role'))} — {brief.get('location', '')} ({str(brief.get('country', '')).upper()})"
+            )
         with header_r:
             if st.button("New request", key="new_request_button", use_container_width=True):
                 _reset_session()
@@ -397,11 +401,14 @@ def main() -> None:
             border=True,
         )
         outlook = brief.get("hiring_outlook", {})
+        stats_outlook = stats.get("outlook") if isinstance(stats, dict) else None
+        outlook_for_caption = stats_outlook if isinstance(stats_outlook, dict) else outlook
         m3.metric("Hiring Outlook", outlook.get("label", "Competitive"), border=True)
         m4.metric("Pay Confidence", pay_conf_display, border=True)
-        st.write(plain_outlook_summary(outlook.get("label", "Competitive"), outlook.get("reason", "")))
+        st.write(plain_outlook_summary(outlook.get("label", "Competitive"), outlook_for_caption))
         with st.expander("How we calculated this"):
             st.caption(outlook.get("reason", ""))
+            st.caption(outlook_caption(outlook_for_caption))
 
         tab_overview, tab_evidence, tab_notes = st.tabs(
             ["Overview & Recommendations", "Evidence Links", "Run Notes & Export"]
@@ -454,11 +461,12 @@ def main() -> None:
                         st.info("Recommended salary band suppressed (fewer than 5 postings disclosed pay).")
                     rec_skills = rec.get("top_skills", [])
                     dir_skills = rec.get("directional_skills", [])
+                    skills_conf = next((i.get("confidence") for i in insights if i.get("id") == "skills"), None) or "Low"
                     if rec_skills:
                         st.write(f"**Top Skills to Lead With:** {', '.join(rec_skills)}")
                     elif dir_skills:
                         st.info(
-                            f"Recommended Skills to Consider (directional evidence, Low confidence): {', '.join(dir_skills)}"
+                            f"Recommended Skills to Consider (directional evidence, {skills_conf} confidence): {', '.join(dir_skills)}"
                         )
                     else:
                         st.info("Top Skills to Lead With: Not enough skill evidence.")

@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from scout.normalize import format_role_heading
 from scout.schemas import MarketBrief
 from scout.stats import outlook_caption
 
@@ -45,7 +46,7 @@ def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
     )
 
     lines: list[str] = [
-        f"# Talent Market Brief: {role} — {location} ({country})",
+        f"# Talent Market Brief: {format_role_heading(role)} — {location} ({country})",
         source_banner,
     ]
     if data.get("widened_to_country"):
@@ -93,11 +94,12 @@ def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
         lines.append("- **Salary Band**: Suppressed (fewer than 5 postings disclosed pay)")
     top_skills = rec.get("top_skills", [])
     directional_skills = rec.get("directional_skills", [])
+    skills_conf = next((ins.get("confidence") for ins in all_insights if ins.get("id") == "skills"), None) or "Low"
     if top_skills:
         lines.append(f"- **Top Skills to Lead With**: {', '.join(top_skills)}")
     elif directional_skills:
         lines.append(
-            f"- **Recommended Skills to Consider (directional evidence, Low confidence)**: {', '.join(directional_skills)}"
+            f"- **Recommended Skills to Consider (directional evidence, {skills_conf} confidence)**: {', '.join(directional_skills)}"
         )
     else:
         lines.append("- **Top Skills to Lead With**: Not enough skill evidence")

@@ -989,6 +989,8 @@ GENERIC_SKILL_TERMS: frozenset[str] = frozenset({
     "problem solving",
     "analytics",
     "analysis",
+    "data analytics",
+    "data analysis",
     "management",
     "leadership",
     "full stack",
@@ -1014,6 +1016,18 @@ def is_generic_or_role_skill(skill: str, role: str = "") -> bool:
     if norm in GENERIC_SKILL_TERMS:
         return True
     return bool(role and is_role_term(norm, role))
+
+
+def format_role_heading(role: str) -> str:
+    """Title-case lowercase words in a role heading while preserving acronyms/tokens like QA, DevOps, iOS, .NET."""
+    tokens = str(role or "").split()
+    out: list[str] = []
+    for tok in tokens:
+        if tok.islower() and tok[0].isalpha():
+            out.append(tok[0].upper() + tok[1:])
+        else:
+            out.append(tok)
+    return " ".join(out)
 
 
 def scan_skills(text: str) -> list[str]:
