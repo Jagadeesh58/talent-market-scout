@@ -2,31 +2,31 @@
   "role": "Data Analyst",
   "location": "Bangalore",
   "country": "in",
-  "summary": "The market for Data Analyst in Bangalore features about 202 search matches on Adzuna from our sampling. Out of 122 unique listings analyzed, 31 were relevant to the role. Note that data availability is thin with low pay disclosure. 2 postings disclosed a salary figure, but their annual period could not be independently verified. Too few postings disclosed pay (2) for a reliable salary figure.",
+  "summary": "For the Data Analyst role in Bangalore (about 203 search matches on Adzuna), we observed 35 relevant postings out of 122 unique listings sampled, with BlackRock, Amazon, and Eurofins GSC IT DC leading hiring demand. Skill evidence is thin, with only 7 postings mentioning extractable skills. Only 2 postings disclosed pay (unverified period), too few for a reliable salary figure.",
   "insights": [
     {
       "id": "market_size",
-      "text": "Adzuna reports about 202 search matches (unverified); 122 unique listings were sampled, of which 31 were relevant.",
+      "text": "Adzuna reports about 203 search matches (unverified); 122 unique listings were sampled, of which 35 were relevant.",
       "confidence": "Low",
       "n_postings": 122
     },
     {
       "id": "demand",
-      "text": "31 postings of 122 unique listings (25%) were relevant to the role.",
+      "text": "35 postings of 122 unique listings (29%) were relevant to the role.",
       "confidence": "Low",
       "n_postings": 122
     },
     {
       "id": "recency",
-      "text": "Among the newest 31 listings sampled, median age is 5.9 days and 100% were posted in the last 14 days.",
+      "text": "Among the newest 35 listings sampled, median age is 5.7 days and 100% were posted in the last 14 days.",
       "confidence": "Medium",
-      "n_postings": 31
+      "n_postings": 35
     },
     {
       "id": "employers",
-      "text": "Top hiring employers include Amazon, Eurofins GSC IT DC, Target.",
+      "text": "Top hiring employers include BlackRock, Amazon, Eurofins GSC IT DC.",
       "confidence": "Medium",
-      "n_postings": 31
+      "n_postings": 35
     },
     {
       "id": "compensation",
@@ -36,9 +36,9 @@
     },
     {
       "id": "skills",
-      "text": "Most-requested skills (26% of postings mention >=1 tool): SQL (4 of 31 postings), Python (3 of 31 postings), Apache Spark (3 of 31 postings), SAS (1 of 31 postings), PL/SQL (1 of 31 postings). Thin skill evidence: only 8 postings mentioned extractable skills.",
+      "text": "Most-requested skills (20% of postings mention \u22651 tool): SQL (4 of 35 postings), Apache Spark (3 of 35 postings), Python (3 of 35 postings), PL/SQL (1 of 35 postings), SAS (1 of 35 postings). Thin skill evidence: only 7 postings mentioned extractable skills.",
       "confidence": "Low",
-      "n_postings": 31
+      "n_postings": 35
     }
   ],
   "recommendations": {
@@ -46,36 +46,35 @@
     "salary_band": null,
     "top_skills": [],
     "directional_skills": [
-      "SQL (4/31)",
-      "Python (3/31)",
-      "Apache Spark (3/31)"
+      "SQL (4/35)",
+      "Apache Spark (3/35)",
+      "Python (3/35)"
     ]
   },
   "hiring_outlook": {
     "label": "Competitive",
-    "reason": "Score 3/6 \u2014 low evidence (n=31) (employer-demand proxy, no candidate-supply data; volume=1/2, skill_stack=0/2 (insufficient skill data), seniority=2/2)."
+    "reason": "Thin evidence (35 relevant postings; limited skill data, 81% senior-level roles), treat as directional."
   },
   "run_notes": {
     "questions_asked": [],
     "answers_given": [],
-    "postings_fetched": 161,
+    "postings_fetched": 162,
     "postings_analysed": 122,
-    "total_available": 202,
+    "total_available": 203,
     "retries_used": 0,
     "assumptions": [
-      "Location is Bangalore, India.",
-      "Role is Data Analyst with no specific seniority or salary currency required."
+      "Assumed location country is India (in) based on Bangalore."
     ],
     "logs": [
       "intake: clear=True",
       "plan_search: 4 variants, target=100",
-      "39 duplicates collapsed; largest: Cisco, Data Engineer (4)",
-      "fetch_postings: pages used=[1, 2, 1, 1, 1], pages_used=[1, 2, 1, 1, 1], fetched=161, unique=122, deduped=39, title_relevant=46, api_failed=False",
+      "40 duplicates collapsed; largest: Cisco, Data Engineer (4)",
+      "fetch_postings: pages used=[1, 2, 1, 1, 1], pages_used=[1, 2, 1, 1, 1], fetched=162, unique=122, deduped=40, title_relevant=46, api_failed=False",
       "prepare_analysis: prepared 122 postings for batch analysis",
-      "analyse_batch 1/3: ok=50, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=10, skills_rejected=0",
-      "analyse_batch 2/3: ok=50, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=12, skills_rejected=2",
-      "analyse_batch 3/3: ok=22, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=6, skills_rejected=0",
-      "compute_stats: relevant=31, disclosed_pay=2, outlook=Competitive"
+      "analyse_batch 1/3: ok=50, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=12, skills_rejected=0",
+      "analyse_batch 2/3: ok=50, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=15, skills_rejected=1",
+      "analyse_batch 3/3: ok=22, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=7, skills_rejected=0",
+      "compute_stats: relevant=35, disclosed_pay=2, outlook=Competitive"
     ]
   },
   "evidence": {
@@ -122,22 +121,22 @@
     ],
     "employers": [
       {
+        "id": "5999171090",
+        "title": "Analyst, Data Management",
+        "company": "BlackRock",
+        "url": "https://www.adzuna.in/details/5999171090?utm_medium=api"
+      },
+      {
+        "id": "5996267978",
+        "title": "Analyst, Data Management",
+        "company": "BlackRock",
+        "url": "https://www.adzuna.in/details/5996267978?utm_medium=api"
+      },
+      {
         "id": "5990725336",
         "title": "Business Analyst II, Account Integrity",
         "company": "Amazon",
         "url": "https://www.adzuna.in/details/5990725336?utm_medium=api"
-      },
-      {
-        "id": "5990725079",
-        "title": "Business Analyst, Global Solutions & Risk Compliance (GSRC)",
-        "company": "Amazon",
-        "url": "https://www.adzuna.in/details/5990725079?utm_medium=api"
-      },
-      {
-        "id": "5988869388",
-        "title": "BI/Data Analyst - Power Platform",
-        "company": "Eurofins GSC IT DC",
-        "url": "https://www.adzuna.in/details/5988869388?utm_medium=api"
       }
     ],
     "compensation": [
@@ -176,7 +175,7 @@
     ]
   },
   "data_source": "live",
-  "fetched_at": "2026-12-14 09:21 UTC",
+  "fetched_at": "2026-12-14 15:56 UTC",
   "widened_to_country": false,
   "quality_flags": [
     "skills_rejected",
@@ -186,11 +185,11 @@
   "provenance": {
     "schema_version": "1.0",
     "app_version": "1.1.0",
-    "git_commit": "f6ec516",
+    "git_commit": "5fa4e13",
     "llm_provider": "google_genai",
     "llm_model": "gemini-3.5-flash-lite",
     "fallback_llm_model": "gemini-3.8-flash",
-    "prompt_version": "23b023ae",
+    "prompt_version": "907cad1c",
     "thresholds": {
       "confidence": {
         "high_n": 50,
@@ -236,11 +235,11 @@
       "country": "in",
       "max_days_old": 30,
       "target_postings": 100,
-      "rationale": "Bangalore is a major tech hub with high hiring volume for Data Analysts, and a 30-day window captures active, relevant listings across these common job title variations."
+      "rationale": "Bangalore is a major tech hub with high hiring volume for Data Analysts. Using common job title variations ensures a comprehensive capture of relevant postings within a 30-day window."
     },
     "country": "in",
     "pages_fetched": 5,
-    "fetched_at": "2026-12-14 09:21 UTC",
+    "fetched_at": "2026-12-14 15:56 UTC",
     "data_source": "live"
   }
 }

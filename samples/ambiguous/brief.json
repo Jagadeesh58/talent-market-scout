@@ -1,70 +1,74 @@
 {
-  "role": "Software Engineer",
+  "role": "Software engineer",
   "location": "Texas",
   "country": "us",
-  "summary": "The talent market for Software Engineer in Texas features about 4,045 search matches on Adzuna based on 151 unique listings sampled. Out of these, 56 postings were found to be relevant to the role. An indicative annual estimate is available from 32 salary disclosures, but only 1 has an independently established annual period; the remaining 31 rely on an annual-period assumption.",
+  "summary": "Out of 136 unique listings sampled (about 3,961 search matches on Adzuna), 91 postings are relevant for Software engineer in Texas, with Deloitte, Pinnacle Technical Resources, Accenture, Maximus, and Oracle leading hiring. The top requested skills include Appian, Java, Python, Oracle, and Machine Learning. An indicative annual estimate is available from 24 salary disclosures, but only 1 has an independently established annual period; the remaining 23 rely on an annual-period assumption.",
   "insights": [
     {
       "id": "market_size",
-      "text": "Adzuna reports about 4,045 search matches (unverified); 151 unique listings were sampled, of which 56 were relevant.",
-      "confidence": "Low",
-      "n_postings": 151
+      "text": "Adzuna reports about 3,961 search matches (unverified); 136 unique listings were sampled, of which 91 were relevant.",
+      "confidence": "Medium",
+      "n_postings": 136
     },
     {
       "id": "demand",
-      "text": "56 postings of 151 unique listings (37%) were relevant to the role.",
-      "confidence": "Low",
-      "n_postings": 151
+      "text": "91 postings of 136 unique listings (67%) were relevant to the role.",
+      "confidence": "Medium",
+      "n_postings": 136
     },
     {
       "id": "recency",
-      "text": "Among the newest 56 listings sampled, median age is 0.9 days and 100% were posted in the last 14 days.",
+      "text": "Among the newest 91 listings sampled, median age is 1.2 days and 100% were posted in the last 14 days.",
       "confidence": "Medium",
-      "n_postings": 56
+      "n_postings": 91
     },
     {
       "id": "employers",
-      "text": "Top hiring employers include Pinnacle Technical Resources, Maximus, Capital One, SynergisticIT, and JPMorgan Chase Bank, N.A.",
+      "text": "Top hiring employers include Deloitte, Pinnacle Technical Resources, Accenture, Maximus, Oracle.",
       "confidence": "High",
-      "n_postings": 56
+      "n_postings": 91
     },
     {
       "id": "compensation",
-      "text": "Disclosed pay (57% of postings) has a median of 140,000 USD (middle 50%: 109,000-152,000 USD). Indicative only \u2014 assumes annual compensation where the source did not establish a pay period. (1 verified, 31 assumed annual without explicit period text.)",
+      "text": "Disclosed pay (26% of postings) has a median of 140,000 USD (middle 50%: 109,000-163,000 USD). Indicative only \u2014 assumes annual compensation where the source did not establish a pay period. (1 verified, 23 assumed annual without explicit period text.)",
       "confidence": "Low",
-      "n_postings": 32
+      "n_postings": 24
     },
     {
       "id": "skills",
-      "text": "Most-requested skills (61% of postings mention \u22651 tool): Java (9 of 56 postings), SQL (8 of 56 postings), .NET (8 of 56 postings), Python (8 of 56 postings), AWS (8 of 56 postings).",
-      "confidence": "Medium",
-      "n_postings": 56
+      "text": "Most-requested skills (52% of postings mention \u22651 tool): Appian (12 of 91 postings), Java (11 of 91 postings), Python (8 of 91 postings), Oracle (5 of 91 postings), Machine Learning (5 of 91 postings).",
+      "confidence": "Low",
+      "n_postings": 91
     }
   ],
   "recommendations": {
-    "suggested_title": "Software Engineer",
+    "suggested_title": "Software engineer",
     "salary_band": {
       "currency": "USD",
       "period": "annual",
       "p25": 109000.0,
       "median": 140000.0,
-      "p75": 152000.0,
+      "p75": 163000.0,
       "min_val": 90000.0,
-      "max_val": 198000.0,
-      "disclosed_count": 32,
-      "disclosure_rate": 0.571,
+      "max_val": 197000.0,
+      "disclosed_count": 24,
+      "disclosure_rate": 0.264,
       "verified_count": 1,
-      "assumed_annual_count": 31,
+      "assumed_annual_count": 23,
       "is_indicative": true
     },
-    "top_skills": [
-      "Java"
-    ],
-    "directional_skills": []
+    "top_skills": [],
+    "directional_skills": [
+      "Appian (12/91)",
+      "Java (11/91)",
+      "Python (8/91)",
+      "Oracle (5/91)",
+      "Machine Learning (5/91)"
+    ]
   },
   "hiring_outlook": {
     "label": "Competitive",
-    "reason": "Score 3/6 (employer-demand proxy, no candidate-supply data; volume=1/2, skill_stack=0/2, seniority=2/2)."
+    "reason": "Moderate demand: 91 relevant postings, no skills in >35% of ads, 75% senior-level roles."
   },
   "run_notes": {
     "questions_asked": [
@@ -73,25 +77,24 @@
     "answers_given": [
       "Software engineer"
     ],
-    "postings_fetched": 200,
-    "postings_analysed": 151,
-    "total_available": 4045,
+    "postings_fetched": 150,
+    "postings_analysed": 136,
+    "total_available": 3961,
     "retries_used": 0,
     "assumptions": [
-      "Software engineering role specified via Q&A"
+      "Assumed no specific seniority or currency preference as they are optional."
     ],
     "logs": [
       "intake: broad role detected; asking fixed clarifying question",
       "clarify round 1: clear=True",
       "plan_search: 4 variants, target=100",
-      "49 duplicates collapsed; largest: Sysco, Associate Manager, Identity Lifecycle Management (4)",
-      "fetch_postings: pages used=[1, 2, 1, 1], pages_used=[1, 2, 1, 1], fetched=200, unique=151, deduped=49, title_relevant=60, api_failed=False",
-      "prepare_analysis: prepared 151 postings for batch analysis",
-      "analyse_batch 1/4: ok=50, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=5, skills_rejected=0",
-      "analyse_batch 2/4: ok=50, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=2, skills_rejected=2",
-      "analyse_batch 3/4: ok=50, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=4, skills_rejected=0",
-      "analyse_batch 4/4: ok=1, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=0, skills_rejected=0",
-      "compute_stats: relevant=56, disclosed_pay=32, outlook=Competitive",
+      "14 duplicates collapsed; largest: McKesson, Clinical Pharmacist - Sales (2)",
+      "fetch_postings: pages used=[1, 1, 2], pages_used=[1, 1, 2], fetched=150, unique=136, deduped=14, title_relevant=92, api_failed=False",
+      "prepare_analysis: prepared 136 postings for batch analysis",
+      "analyse_batch 1/3: ok=50, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=9, skills_rejected=1",
+      "analyse_batch 2/3: ok=50, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=15, skills_rejected=0",
+      "analyse_batch 3/3: ok=36, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=6, skills_rejected=0",
+      "compute_stats: relevant=91, disclosed_pay=24, outlook=Competitive",
       "write_brief: number guard replaced 'skills' insight with default_text"
     ]
   },
@@ -99,62 +102,62 @@
     "market_size": [],
     "demand": [
       {
-        "id": "6003006375",
-        "title": "Software Engineer III - Python/Java/Django",
-        "company": "JPMorgan Chase Bank, N.A.",
-        "url": "https://www.adzuna.com/details/6003006375?utm_medium=api"
+        "id": "6003622089",
+        "title": "Software Engineer, Layer1",
+        "company": "Arista Networks",
+        "url": "https://www.adzuna.com/details/6003622089?utm_medium=api"
       },
       {
-        "id": "6003006326",
-        "title": "Lead Software Engineer - Python/Django",
-        "company": "JPMorgan Chase Bank, N.A.",
-        "url": "https://www.adzuna.com/details/6003006326?utm_medium=api"
+        "id": "6003322343",
+        "title": "Junior Software Engineer (Microservices)/Junior Machine Learning Engineer \u2013 Remote",
+        "company": "SynergisticIT",
+        "url": "https://www.adzuna.com/details/6003322343?utm_medium=api"
       },
       {
-        "id": "6002994407",
-        "title": "Full-stack Platform Engineer (Typescript React)",
-        "company": "Peterson Technology Partners",
-        "url": "https://www.adzuna.com/details/6002994407?utm_medium=api"
+        "id": "6003322144",
+        "title": "Junior Data Warehouse Developer/Junior Software Engineer \u2013 Remote",
+        "company": "SynergisticIT",
+        "url": "https://www.adzuna.com/details/6003322144?utm_medium=api"
       }
     ],
     "recency": [
       {
-        "id": "6003097843",
-        "title": "Contract Senior .NET Software Developer",
-        "company": "Simplex",
-        "url": "https://www.adzuna.com/land/ad/6003097843?se=UlBo3Z_38RGj6o5JssM-ew&utm_medium=api&v=58FBD72A867B03102ACE4DDD4F5E154265CAA180"
+        "id": "6003623984",
+        "title": "Senior Software Engineer, Core Infrastructure",
+        "company": "Oracle Corporation",
+        "url": "https://www.adzuna.com/details/6003623984?utm_medium=api"
       },
       {
-        "id": "6003009992",
-        "title": "Lead Software Engineer - Java - Equities",
-        "company": "JPMorgan Chase Bank, N.A.",
-        "url": "https://www.adzuna.com/details/6003009992?utm_medium=api"
+        "id": "6003623152",
+        "title": "Staff Software Engineer, Cloud Spanner Enterprise Team",
+        "company": "Google",
+        "url": "https://www.adzuna.com/details/6003623152?utm_medium=api"
       },
       {
-        "id": "6003009101",
-        "title": "Associate Engineer, Software Engineering",
-        "company": "Maximus",
-        "url": "https://www.adzuna.com/details/6003009101?utm_medium=api"
+        "id": "6003622666",
+        "title": "Senior Software Engineer, Enterprise Systems",
+        "company": "Realtor.com",
+        "url": "https://www.adzuna.com/details/6003622666?utm_medium=api"
       }
     ],
     "employers": [
+      {
+        "id": "6003622372",
+        "title": "Full Stack Forward Deployed Engineer Manager/Sr Manager",
+        "company": "Accenture",
+        "url": "https://www.adzuna.com/details/6003622372?utm_medium=api"
+      },
+      {
+        "id": "6003322207",
+        "title": "Senior Java Software Engineer \u2013 Kafka, MongoDB, Kubernetes & Azure",
+        "company": "Pinnacle Technical Resources",
+        "url": "https://www.adzuna.com/details/6003322207?utm_medium=api"
+      },
       {
         "id": "6002990213",
         "title": "Full Stack Software Engineer \u2013 Python, React & AWS",
         "company": "Pinnacle Technical Resources",
         "url": "https://www.adzuna.com/details/6002990213?utm_medium=api"
-      },
-      {
-        "id": "6002990143",
-        "title": "Senior Full Stack Software Engineer \u2013 Java/Spring Boot & Angular/React",
-        "company": "Pinnacle Technical Resources",
-        "url": "https://www.adzuna.com/details/6002990143?utm_medium=api"
-      },
-      {
-        "id": "6002988255",
-        "title": "Full Stack Developer - Intermediate",
-        "company": "Pinnacle Technical Resources",
-        "url": "https://www.adzuna.com/details/6002988255?utm_medium=api"
       }
     ],
     "compensation": [
@@ -179,27 +182,27 @@
     ],
     "skills": [
       {
-        "id": "6003322343",
-        "title": "Junior Software Engineer (Microservices)/Junior Machine Learning Engineer \u2013 Remote",
-        "company": "SynergisticIT",
-        "url": "https://www.adzuna.com/details/6003322343?utm_medium=api"
+        "id": "6003624252",
+        "title": "Senior Software Engineer, Cloud Payments",
+        "company": "MongoDB",
+        "url": "https://www.adzuna.com/details/6003624252?utm_medium=api"
       },
       {
-        "id": "6003322207",
-        "title": "Senior Java Software Engineer \u2013 Kafka, MongoDB, Kubernetes & Azure",
-        "company": "Pinnacle Technical Resources",
-        "url": "https://www.adzuna.com/details/6003322207?utm_medium=api"
+        "id": "6003623697",
+        "title": "Principal Application Software Engineer",
+        "company": "Oracle Corporation",
+        "url": "https://www.adzuna.com/details/6003623697?utm_medium=api"
       },
       {
-        "id": "6003322144",
-        "title": "Junior Data Warehouse Developer/Junior Software Engineer \u2013 Remote",
-        "company": "SynergisticIT",
-        "url": "https://www.adzuna.com/details/6003322144?utm_medium=api"
+        "id": "6003623661",
+        "title": "Senior Software Engineer, Java | Patching",
+        "company": "NinjaOne",
+        "url": "https://www.adzuna.com/details/6003623661?utm_medium=api"
       }
     ]
   },
   "data_source": "live",
-  "fetched_at": "2026-12-14 09:22 UTC",
+  "fetched_at": "2026-12-14 15:57 UTC",
   "widened_to_country": false,
   "quality_flags": [
     "skills_rejected"
@@ -207,11 +210,11 @@
   "provenance": {
     "schema_version": "1.0",
     "app_version": "1.1.0",
-    "git_commit": "f6ec516",
+    "git_commit": "5fa4e13",
     "llm_provider": "google_genai",
     "llm_model": "gemini-3.5-flash-lite",
     "fallback_llm_model": "gemini-3.8-flash",
-    "prompt_version": "23b023ae",
+    "prompt_version": "907cad1c",
     "thresholds": {
       "confidence": {
         "high_n": 50,
@@ -239,7 +242,7 @@
       "fx_table": "static"
     },
     "normalized_request": {
-      "role": "Software Engineer",
+      "role": "Software engineer",
       "location": "Texas",
       "country": "us",
       "seniority": "",
@@ -257,11 +260,11 @@
       "country": "us",
       "max_days_old": 30,
       "target_postings": 100,
-      "rationale": "Using common software engineering title variants captures a broad spectrum of relevant postings across Texas within a standard 30-day freshness window."
+      "rationale": "These common variations capture a broad range of generalist software engineering listings across Texas within a standard 30-day window to ensure sufficient market volume."
     },
     "country": "us",
-    "pages_fetched": 4,
-    "fetched_at": "2026-12-14 09:22 UTC",
+    "pages_fetched": 3,
+    "fetched_at": "2026-12-14 15:57 UTC",
     "data_source": "live"
   }
 }
