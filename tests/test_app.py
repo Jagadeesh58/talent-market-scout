@@ -312,6 +312,31 @@ def test_app_shows_quality_flags_banner_when_degraded_and_hides_when_clean() -> 
         for c in at_clean.caption
     )
 
+
+def test_app_accessibility_contrast_and_font_config() -> None:
+    """Theme contrast meets WCAG AA (>=4.5:1), baseFontSize is configured, and AppTest starts cleanly."""
+    import tomllib
+    from pathlib import Path
+
+    cfg = tomllib.loads((Path(__file__).resolve().parent.parent / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
+    theme = cfg["theme"]
+    assert theme["baseFontSize"] >= 16
+
+    def _lum(hex_color: str) -> float:
+        h = hex_color.lstrip("#")
+        rgb = [int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4)]
+        lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+    l_text = _lum(theme["textColor"])
+    l_bg = _lum(theme["backgroundColor"])
+    contrast = (max(l_text, l_bg) + 0.05) / (min(l_text, l_bg) + 0.05)
+    assert contrast >= 4.5
+
+    at = AppTest.from_file(APP_PATH, default_timeout=60).run()
+    assert not at.exception
+    assert any("Talent Market Scout" in t.value for t in at.title)
+
     # Smalltown run -> search_broadened & thin_data -> visible warning banner
     at_deg = AppTest.from_file(APP_PATH, default_timeout=60).run()
     at_deg.checkbox(key="demo_toggle").set_value(True).run()

@@ -14,3 +14,4 @@ backgroundColor = "#FAF9F6"
 secondaryBackgroundColor = "#F1F5F9"
 textColor = "#1E293B"
 font = "sans serif"
+baseFontSize = 17
