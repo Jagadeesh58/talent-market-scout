@@ -135,6 +135,12 @@ See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step instructions to deploy to 
 - **Background jobs**: Move multi-page fetching and batch extraction to an async worker queue with progress streaming.
 - **Monitoring**: Add structured telemetry, latency/cost tracking, and alerting for Adzuna/Gemini error spikes.
 
+## Data Handling and Privacy
+- **What is stored**: Only in the server's RAM — run state per `thread_id` (`MemorySaver`), currency preference per `user_id` (`InMemoryStore`), and rate-limiter / concurrency-gate counters (`RunLimiter`, `LiveRunGate`). Data is retained only until `RUN_TTL_MINUTES` (`60` minutes), clicking **New request**, or a server restart. There is no database; the Streamlit UI writes no files to disk, while the CLI writes JSON/Markdown outputs to the local `output/` folder.
+- **What is logged**: Structured JSON lines written to `stderr` (`scout/obs.py`) containing `run_id`, node timings, and aggregate counts. API keys, user free text beyond role and location, and raw job postings are never logged.
+- **What leaves the system**: Search terms (`what`, `where`, `country`, `max_days_old`) are sent to the Adzuna API; normalized request fields, clarifying answers, and posting titles, companies, and description snippets are sent to the configured LLM provider (review your provider's terms for free-tier data usage).
+- **Identity & caching**: The sidebar `Your name or ID` (`user_id`) is a convenience label, not authentication. Adzuna attribution is included in every brief and UI footer, and job postings are never cached beyond a single run.
+
 ---
 Job data source: The Adzuna API (https://www.adzuna.com)
 Icon: original artwork created for this project.
