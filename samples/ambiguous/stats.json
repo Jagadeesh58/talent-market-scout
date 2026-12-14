@@ -1,66 +1,66 @@
 {
   "counts": {
-    "raw_fetched": 150,
-    "unique": 136,
-    "relevant": 91,
-    "total_available": 3961,
-    "reported_search_matches": 3961,
-    "sampled_unique_postings": 136,
-    "relevant_postings": 91
+    "raw_fetched": 200,
+    "unique": 171,
+    "relevant": 59,
+    "total_available": 3954,
+    "reported_search_matches": 3954,
+    "sampled_unique_postings": 171,
+    "relevant_postings": 59
   },
   "recency": {
-    "median_age_days": 1.2,
+    "median_age_days": 0.8,
     "within_7d_share": 1.0,
     "within_14d_share": 1.0,
     "within_30d_share": 1.0
   },
   "top_employers": [
     {
-      "name": "Deloitte",
-      "count": 23,
-      "share": 0.253
+      "name": "Pinnacle Technical Resources",
+      "count": 9,
+      "share": 0.153
     },
     {
-      "name": "Pinnacle Technical Resources",
+      "name": "Maximus",
       "count": 8,
-      "share": 0.088
+      "share": 0.136
+    },
+    {
+      "name": "Capital One",
+      "count": 5,
+      "share": 0.085
     },
     {
       "name": "Accenture",
       "count": 4,
-      "share": 0.044
+      "share": 0.068
     },
     {
-      "name": "Maximus",
-      "count": 4,
-      "share": 0.044
-    },
-    {
-      "name": "Oracle",
-      "count": 4,
-      "share": 0.044
+      "name": "SynergisticIT",
+      "count": 3,
+      "share": 0.051
     }
   ],
   "top_titles": [
     {
-      "title": "Appian Architect - Software Engineer",
-      "count": 6
-    },
-    {
-      "title": "Agentic Delivery Software Engineer III",
-      "count": 6
-    },
-    {
-      "title": "Lead Appian Software Engineer",
-      "count": 6
-    },
-    {
-      "title": "Mobile Developer - Manager - Project, Lead Software Engineer II",
+      "title": "Senior Full Stack Software Engineer",
       "count": 5
     },
     {
       "title": "Associate Engineer, Software Engineering",
       "count": 4
+    },
+    {
+      "title": "Software Engineer Full Stack / Backend I (Full Time) - United States",
+      "count": 3
+    },
+    {
+      "title": "Google Edge Full Stack Engineer \u2013 Data AI",
+      "count": 2
+    },
+    {
+      "title": "Senior Director, Full-stack Engineer (Remote-Eligible) - Global Payment Network",
+      "count": 2
     }
   ],
   "salary": {
@@ -68,19 +68,19 @@
     "period": "annual",
     "p25": 109000.0,
     "median": 140000.0,
-    "p75": 163000.0,
+    "p75": 146000.0,
     "min_val": 90000.0,
-    "max_val": 197000.0,
-    "raw_with_salary": 91,
+    "max_val": 198000.0,
+    "raw_with_salary": 59,
     "missing_salary": 0,
-    "disclosed_count": 24,
-    "disclosure_rate": 0.264,
-    "predicted_excluded": 66,
+    "disclosed_count": 30,
+    "disclosure_rate": 0.508,
+    "predicted_excluded": 29,
     "unknown_period_excluded": 0,
     "ambiguous_period_excluded": 0,
     "stipend_excluded": 0,
     "non_base_only_excluded": 0,
-    "ambiguous_compensation_excluded": 1,
+    "ambiguous_compensation_excluded": 0,
     "part_time_hourly_excluded": 0,
     "implausible_dropped": 0,
     "outliers_dropped": 0,
@@ -88,28 +88,16 @@
     "daily_converted": 0,
     "weekly_converted": 0,
     "monthly_converted": 0,
-    "annual_count": 24,
+    "annual_count": 30,
     "verified_count": 1,
-    "assumed_annual_count": 23,
+    "assumed_annual_count": 29,
     "is_indicative": true
   },
   "skills": [
     {
-      "skill": "Appian",
-      "count": 12,
-      "share": 0.132,
-      "posting_ids": [
-        "6002709251",
-        "6002709254",
-        "6002709247",
-        "6002709252",
-        "6002709250"
-      ]
-    },
-    {
       "skill": "Java",
-      "count": 11,
-      "share": 0.121,
+      "count": 9,
+      "share": 0.153,
       "posting_ids": [
         "6003623661",
         "6003322207",
@@ -119,171 +107,194 @@
       ]
     },
     {
-      "skill": "Python",
+      "skill": "SQL",
       "count": 8,
-      "share": 0.088,
+      "share": 0.136,
+      "posting_ids": [
+        "6003322144",
+        "6002987290",
+        "6002289368",
+        "6000451682",
+        "6000451685"
+      ]
+    },
+    {
+      "skill": "Python",
+      "count": 7,
+      "share": 0.119,
       "posting_ids": [
         "6003006375",
         "6003006326",
         "6002990213",
-        "6002984682",
-        "6002975956"
+        "6002987290",
+        "6002984682"
       ]
     },
     {
-      "skill": "Oracle",
-      "count": 5,
-      "share": 0.055,
+      "skill": "AWS",
+      "count": 7,
+      "share": 0.119,
       "posting_ids": [
-        "6003623697",
-        "6002718685",
-        "6002718616",
-        "6002718582",
-        "6002443309"
+        "6002990213",
+        "6002984682",
+        "6002706354",
+        "6000451682",
+        "6000451685"
       ]
     },
     {
-      "skill": "Machine Learning",
+      "skill": ".NET",
+      "count": 7,
+      "share": 0.119,
+      "posting_ids": [
+        "6002983702",
+        "6002259707",
+        "6000583274",
+        "6000451682",
+        "6000451685"
+      ]
+    },
+    {
+      "skill": "TypeScript",
+      "count": 6,
+      "share": 0.102,
+      "posting_ids": [
+        "6002994407",
+        "6001330260",
+        "6000451682",
+        "6000451685",
+        "6000451679"
+      ]
+    },
+    {
+      "skill": "React",
       "count": 5,
-      "share": 0.055,
+      "share": 0.085,
+      "posting_ids": [
+        "6002994407",
+        "6002990213",
+        "6002990143",
+        "6001443450",
+        "6000301951"
+      ]
+    },
+    {
+      "skill": "Google Cloud",
+      "count": 4,
+      "share": 0.068,
+      "posting_ids": [
+        "6003623183",
+        "6003623200",
+        "6003622144",
+        "6002984421"
+      ]
+    },
+    {
+      "skill": "SQL Server",
+      "count": 4,
+      "share": 0.068,
+      "posting_ids": [
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678"
+      ]
+    },
+    {
+      "skill": "C#",
+      "count": 4,
+      "share": 0.068,
+      "posting_ids": [
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678"
+      ]
+    },
+    {
+      "skill": "Vue.js",
+      "count": 4,
+      "share": 0.068,
+      "posting_ids": [
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678"
+      ]
+    },
+    {
+      "skill": "REST APIs",
+      "count": 4,
+      "share": 0.068,
+      "posting_ids": [
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678"
+      ]
+    },
+    {
+      "skill": "Microservices",
+      "count": 3,
+      "share": 0.051,
       "posting_ids": [
         "6003322343",
-        "6002983005",
-        "6002974055",
-        "6002631770",
-        "6002176116"
-      ]
-    },
-    {
-      "skill": "Agile",
-      "count": 5,
-      "share": 0.055,
-      "posting_ids": [
-        "6003009992",
-        "6003006375",
-        "6003006326",
-        "6002285799",
-        "6002205543"
-      ]
-    },
-    {
-      "skill": "Angular",
-      "count": 4,
-      "share": 0.044,
-      "posting_ids": [
-        "6002990143",
-        "6002705421",
-        "6002705419",
-        "6002705420"
+        "6000583274",
+        "6000301951"
       ]
     },
     {
       "skill": "Azure",
       "count": 3,
-      "share": 0.033,
+      "share": 0.051,
       "posting_ids": [
         "6003322207",
         "6002985144",
-        "6002983005"
+        "6000583274"
       ]
     },
     {
       "skill": "Spring Boot",
       "count": 3,
-      "share": 0.033,
+      "share": 0.051,
       "posting_ids": [
         "6003322144",
         "6002990143",
-        "6002982882"
-      ]
-    },
-    {
-      "skill": "Django",
-      "count": 3,
-      "share": 0.033,
-      "posting_ids": [
-        "6003006375",
-        "6003006326",
-        "6002285799"
-      ]
-    },
-    {
-      "skill": "AWS",
-      "count": 3,
-      "share": 0.033,
-      "posting_ids": [
-        "6002990213",
-        "6002984682",
-        "6002982882"
-      ]
-    },
-    {
-      "skill": "LLMs",
-      "count": 3,
-      "share": 0.033,
-      "posting_ids": [
-        "6002983005",
-        "6002443972",
-        "6002176116"
-      ]
-    },
-    {
-      "skill": "MongoDB",
-      "count": 2,
-      "share": 0.022,
-      "posting_ids": [
-        "6003624252",
-        "6003322207"
-      ]
-    },
-    {
-      "skill": "Kubernetes",
-      "count": 2,
-      "share": 0.022,
-      "posting_ids": [
-        "6003322207",
-        "6002289368"
-      ]
-    },
-    {
-      "skill": "SQL",
-      "count": 2,
-      "share": 0.022,
-      "posting_ids": [
-        "6003322144",
-        "6002289368"
+        "6000301951"
       ]
     }
   ],
-  "posts_with_skills": 47,
-  "skill_coverage": 0.516,
+  "posts_with_skills": 33,
+  "skill_coverage": 0.559,
   "skill_diagnostics": {
-    "llm_skills_received": 91,
-    "accepted": 90,
-    "rejected": 1,
-    "rejected_skills": [
-      "PMP"
-    ],
-    "deterministic_found": 43,
+    "llm_skills_received": 125,
+    "accepted": 125,
+    "rejected": 0,
+    "rejected_skills": [],
+    "deterministic_found": 42,
     "duplicates_removed": 0,
-    "keyword_supplement_count": 30,
-    "empty_extraction_count": 44,
+    "keyword_supplement_count": 21,
+    "empty_extraction_count": 26,
     "extraction_sources": {
-      "both": 23,
-      "empty": 31,
-      "fallback": 22,
-      "llm": 15
+      "both": 26,
+      "empty": 26,
+      "fallback": 5,
+      "llm": 2
     }
   },
   "traceability": {
     "relevant_posting_ids": [
       "6003624252",
       "6003623984",
+      "6003623913",
       "6003623697",
       "6003623661",
       "6003623152",
+      "6003623183",
+      "6003623200",
       "6003622666",
       "6003622372",
+      "6003622144",
       "6003622089",
       "6003322343",
       "6003322207",
@@ -295,79 +306,43 @@
       "6003009101",
       "6003006375",
       "6003006326",
-      "6003005976",
-      "6003005635",
+      "6002994407",
       "6002990213",
       "6002990143",
+      "6002988255",
+      "6002987290",
       "6002985144",
       "6002984682",
       "6002984633",
       "6002984421",
-      "6002983005",
-      "6002982882",
-      "6002977040",
-      "6002975956",
-      "6002974055",
-      "6002960732",
-      "6002718685",
-      "6002718616",
-      "6002718582",
-      "6002718407",
-      "6002715069",
-      "6002715066",
-      "6002709251",
-      "6002709265",
-      "6002709254",
-      "6002709247",
-      "6002709253",
-      "6002709256",
-      "6002709252",
-      "6002709260",
-      "6002709246",
-      "6002709257",
-      "6002709250",
-      "6002709262",
-      "6002709046",
-      "6002709045",
-      "6002709027",
-      "6002709028",
-      "6002709048",
-      "6002708720",
-      "6002708723",
-      "6002708717",
-      "6002708715",
-      "6002708718",
-      "6002708719",
-      "6002707984",
-      "6002706013",
-      "6002705421",
-      "6002705419",
-      "6002705420",
-      "6002651190",
-      "6002647437",
-      "6002631770",
-      "6002542882",
-      "6002494672",
-      "6002444080",
-      "6002443972",
-      "6002443878",
-      "6002443495",
-      "6002443309",
-      "6002424601",
-      "6002350218",
-      "6002336821",
+      "6002983702",
+      "6002706354",
       "6002289368",
-      "6002288794",
       "6002286172",
-      "6002285799",
-      "6002285511",
-      "6002260683",
       "6002259707",
-      "6002253282",
-      "6002217878",
-      "6002207740",
-      "6002205543",
-      "6002176116"
+      "6002176116",
+      "6001443450",
+      "6001431962",
+      "6001429735",
+      "6001330260",
+      "6001208631",
+      "6000921102",
+      "6000583274",
+      "6000451682",
+      "6000451685",
+      "6000451679",
+      "6000451678",
+      "6000301951",
+      "5999906042",
+      "5999906028",
+      "5999906055",
+      "5999904174",
+      "5999904180",
+      "5999903991",
+      "5999669441",
+      "5999538581",
+      "5999404495",
+      "5999247249"
     ],
     "salary_posting_ids": {
       "verified": [
@@ -378,25 +353,31 @@
         "6003009110",
         "6003009112",
         "6003009101",
+        "6002987290",
         "6002984421",
         "6003322343",
         "6003322144",
         "6002990143",
-        "6002494672",
+        "6000583274",
+        "6002983702",
         "6003322207",
+        "6002988255",
         "6002984633",
-        "6002631770",
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678",
         "6002990213",
         "6002985144",
-        "6002253282",
-        "6002974055",
+        "5999538581",
+        "5999247249",
+        "5999404495",
         "6002984682",
-        "6002285511",
-        "6002350218",
-        "6002651190",
-        "6002647437",
-        "6002207740",
-        "6002176116"
+        "6001208631",
+        "5999669441",
+        "6000921102",
+        "6002176116",
+        "6001330260"
       ]
     },
     "skills": {
@@ -406,10 +387,7 @@
       ],
       "Oracle": [
         "6003623697",
-        "6002718685",
-        "6002718616",
-        "6002718582",
-        "6002443309"
+        "6000301951"
       ],
       "Java": [
         "6003623661",
@@ -418,36 +396,45 @@
         "6003009992",
         "6003006375",
         "6002990143",
-        "6002982882",
-        "6002705421",
-        "6002705419",
-        "6002705420",
-        "6002285799"
+        "6002706354",
+        "6001429735",
+        "6000301951"
+      ],
+      "Google Cloud": [
+        "6003623183",
+        "6003623200",
+        "6003622144",
+        "6002984421"
+      ],
+      "Microservices": [
+        "6003322343",
+        "6000583274",
+        "6000301951"
       ],
       "Machine Learning": [
         "6003322343",
-        "6002983005",
-        "6002974055",
-        "6002631770",
         "6002176116"
       ],
-      "Microservices": [
-        "6003322343"
+      "Azure": [
+        "6003322207",
+        "6002985144",
+        "6000583274"
+      ],
+      "Kafka": [
+        "6003322207",
+        "6001443450"
       ],
       "Kubernetes": [
         "6003322207",
         "6002289368"
       ],
-      "Azure": [
-        "6003322207",
-        "6002985144",
-        "6002983005"
-      ],
-      "Kafka": [
-        "6003322207"
-      ],
       "REST": [
         "6003322144"
+      ],
+      "Spring Boot": [
+        "6003322144",
+        "6002990143",
+        "6000301951"
       ],
       "Data Warehousing": [
         "6003322144"
@@ -455,115 +442,134 @@
       "Git": [
         "6003322144"
       ],
-      "Spring Boot": [
-        "6003322144",
-        "6002990143",
-        "6002982882"
-      ],
       "SQL": [
         "6003322144",
-        "6002289368"
+        "6002987290",
+        "6002289368",
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678",
+        "6000301951"
       ],
       "Agile": [
         "6003009992",
         "6003006375",
-        "6003006326",
-        "6002285799",
-        "6002205543"
-      ],
-      "Django": [
-        "6003006375",
-        "6003006326",
-        "6002285799"
+        "6003006326"
       ],
       "Python": [
         "6003006375",
         "6003006326",
         "6002990213",
+        "6002987290",
         "6002984682",
-        "6002975956",
-        "6002336821",
-        "6002285799",
-        "6002176116"
+        "6002176116",
+        "6001330260"
       ],
-      "Tridium Niagara": [
-        "6003005976",
-        "6003005635"
+      "Django": [
+        "6003006375",
+        "6003006326"
+      ],
+      "TypeScript": [
+        "6002994407",
+        "6001330260",
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678"
       ],
       "React": [
+        "6002994407",
         "6002990213",
-        "6002990143"
+        "6002990143",
+        "6001443450",
+        "6000301951"
       ],
       "AWS": [
         "6002990213",
         "6002984682",
-        "6002982882"
+        "6002706354",
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678"
       ],
       "Angular": [
-        "6002990143",
-        "6002705421",
-        "6002705419",
-        "6002705420"
+        "6002990143"
+      ],
+      "Apache Spark": [
+        "6002987290"
       ],
       "Dynamics 365": [
         "6002985144"
       ],
-      "Siebel": [
-        "6002985144"
-      ],
       "Azure Functions": [
-        "6002985144"
+        "6002985144",
+        "6000583274"
       ],
       "AWS Bedrock": [
         "6002984682"
       ],
-      "Ab Initio": [
-        "6002984421"
-      ],
-      "Google Cloud": [
-        "6002984421"
-      ],
-      "Databricks": [
-        "6002983005"
-      ],
-      "LLMs": [
-        "6002983005",
-        "6002443972",
-        "6002176116"
-      ],
-      "Spring": [
-        "6002982882"
-      ],
-      "C++": [
-        "6002975956",
-        "6002974055"
-      ],
-      "Linux": [
-        "6002974055"
-      ],
-      "Appian": [
-        "6002709251",
-        "6002709254",
-        "6002709247",
-        "6002709252",
-        "6002709250",
-        "6002709262",
-        "6002708720",
-        "6002708723",
-        "6002708717",
-        "6002708715",
-        "6002708718",
-        "6002708719"
-      ],
       ".NET": [
-        "6002336821",
-        "6002259707"
+        "6002983702",
+        "6002259707",
+        "6000583274",
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678"
+      ],
+      "Go": [
+        "6002706354"
       ],
       "Trino": [
         "6002289368"
       ],
       "Apache Iceberg": [
         "6002289368"
+      ],
+      "LLMs": [
+        "6002176116",
+        "6001330260"
+      ],
+      "Node.js": [
+        "6001443450"
+      ],
+      "PostgreSQL": [
+        "6001443450"
+      ],
+      "Next.js": [
+        "6001330260"
+      ],
+      "Web APIs": [
+        "6000583274"
+      ],
+      "Azure Cosmos DB": [
+        "6000583274"
+      ],
+      "SQL Server": [
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678"
+      ],
+      "C#": [
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678"
+      ],
+      "Vue.js": [
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678"
+      ],
+      "REST APIs": [
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678"
       ]
     },
     "employers": {
@@ -572,8 +578,10 @@
       ],
       "Oracle Corporation": [
         "6003623984",
-        "6003623697",
-        "6002443309"
+        "6003623697"
+      ],
+      "Illinois Tool Works": [
+        "6003623913"
       ],
       "NinjaOne": [
         "6003623661"
@@ -581,31 +589,33 @@
       "Google": [
         "6003623152"
       ],
+      "Accenture": [
+        "6003623183",
+        "6003623200",
+        "6003622372",
+        "6003622144"
+      ],
       "Realtor.com": [
         "6003622666"
-      ],
-      "Accenture": [
-        "6003622372",
-        "6002705421",
-        "6002705419",
-        "6002705420"
       ],
       "Arista Networks": [
         "6003622089"
       ],
       "SynergisticIT": [
         "6003322343",
-        "6003322144"
+        "6003322144",
+        "6002987290"
       ],
       "Pinnacle Technical Resources": [
         "6003322207",
         "6002990213",
         "6002990143",
+        "6002988255",
         "6002985144",
         "6002984682",
         "6002984633",
         "6002984421",
-        "6002982882"
+        "6002983702"
       ],
       "JPMorgan Chase Bank, N.A.": [
         "6003009992",
@@ -616,286 +626,223 @@
         "6003009081",
         "6003009110",
         "6003009112",
-        "6003009101"
+        "6003009101",
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678"
       ],
-      "Schneider Electric": [
-        "6003005976",
-        "6003005635"
+      "Peterson Technology Partners": [
+        "6002994407"
       ],
-      "Genesis10": [
-        "6002983005"
-      ],
-      "BC Forward": [
-        "6002977040"
-      ],
-      "Drevol": [
-        "6002975956"
-      ],
-      "Russ Hadick & Associates": [
-        "6002974055"
-      ],
-      "CACI International, Inc.": [
-        "6002960732"
-      ],
-      "Oracle": [
-        "6002718685",
-        "6002718616",
-        "6002718582",
-        "6002718407"
-      ],
-      "Keurig Dr Pepper": [
-        "6002715069",
-        "6002715066"
-      ],
-      "Deloitte": [
-        "6002709251",
-        "6002709265",
-        "6002709254",
-        "6002709247",
-        "6002709253",
-        "6002709256",
-        "6002709252",
-        "6002709260",
-        "6002709246",
-        "6002709257",
-        "6002709250",
-        "6002709262",
-        "6002709046",
-        "6002709045",
-        "6002709027",
-        "6002709028",
-        "6002709048",
-        "6002708720",
-        "6002708723",
-        "6002708717",
-        "6002708715",
-        "6002708718",
-        "6002708719"
-      ],
-      "CrowdStrike": [
-        "6002707984"
-      ],
-      "CACI International": [
-        "6002706013"
-      ],
-      "Cisco": [
-        "6002651190"
-      ],
-      "Rocket Lab": [
-        "6002647437"
-      ],
-      "CVS Health": [
-        "6002631770"
-      ],
-      "Fortive": [
-        "6002542882"
-      ],
-      "CACI": [
-        "6002494672"
-      ],
-      "Lockheed Martin": [
-        "6002444080",
-        "6002443495"
-      ],
-      "AT&T": [
-        "6002443972"
-      ],
-      "Abacus Technology Corporation": [
-        "6002443878"
-      ],
-      "MLB": [
-        "6002424601"
-      ],
-      "Amazon": [
-        "6002350218"
-      ],
-      "FCCU Career": [
-        "6002336821"
+      "Capital One": [
+        "6002706354",
+        "6000921102",
+        "5999904174",
+        "5999904180",
+        "5999903991"
       ],
       "Cloudera": [
         "6002289368"
       ],
-      "Apple": [
-        "6002288794",
-        "6002260683"
-      ],
       "INFINITE CHOICE": [
         "6002286172"
-      ],
-      "JPMorganChase": [
-        "6002285799",
-        "6002205543"
-      ],
-      "Neuralink": [
-        "6002285511"
       ],
       "Jobot": [
         "6002259707"
       ],
-      "FINRA": [
-        "6002253282"
-      ],
-      "Trellix": [
-        "6002217878"
-      ],
-      "Caterpillar": [
-        "6002207740"
-      ],
       "GD Information Technology": [
         "6002176116"
+      ],
+      "Humana": [
+        "6001443450"
+      ],
+      "Charles Schwab": [
+        "6001431962"
+      ],
+      "Capgemini": [
+        "6001429735"
+      ],
+      "Zipporin": [
+        "6001330260"
+      ],
+      "Verizon": [
+        "6001208631"
+      ],
+      "VDart Inc": [
+        "6000583274"
+      ],
+      "QUANTUM TECHNOLOGIES LLC": [
+        "6000301951"
+      ],
+      "Cisco": [
+        "5999906042",
+        "5999906028",
+        "5999906055"
+      ],
+      "Bestow": [
+        "5999669441"
+      ],
+      "Vizient": [
+        "5999538581"
+      ],
+      "GoodLeap": [
+        "5999404495"
+      ],
+      "Visa": [
+        "5999247249"
       ]
     }
   },
   "work_mode_shares": {
-    "remote": 0.538,
-    "hybrid": 0.308,
-    "onsite": 0.154
+    "remote": 0.696,
+    "hybrid": 0.304
   },
   "seniority_shares": {
-    "senior": 0.553,
-    "lead": 0.197,
-    "junior": 0.118,
-    "mid": 0.105,
-    "executive": 0.026
+    "senior": 0.62,
+    "lead": 0.08,
+    "junior": 0.2,
+    "mid": 0.06,
+    "executive": 0.04
   },
   "facts": [
     {
       "id": "market_size",
-      "n_postings": 136,
-      "agreement": 0.669,
-      "confidence": "Medium",
+      "n_postings": 171,
+      "agreement": 0.345,
+      "confidence": "Low",
       "data": {
-        "reported_search_matches": 3961,
-        "sampled_unique_postings": 136,
-        "relevant_postings": 91,
-        "total_available": 3961,
-        "sampled": 136,
+        "reported_search_matches": 3954,
+        "sampled_unique_postings": 171,
+        "relevant_postings": 59,
+        "total_available": 3954,
+        "sampled": 171,
         "widened_to_country": false
       },
-      "default_text": "Adzuna reports about 3,961 search matches (unverified); 136 unique listings were sampled, of which 91 were relevant."
+      "default_text": "Adzuna reports about 3,954 search matches (unverified); 171 unique listings were sampled, of which 59 were relevant."
     },
     {
       "id": "demand",
-      "n_postings": 136,
-      "agreement": 0.669,
-      "confidence": "Medium",
+      "n_postings": 171,
+      "agreement": 0.345,
+      "confidence": "Low",
       "data": {
-        "raw_fetched": 150,
-        "unique": 136,
-        "relevant": 91
+        "raw_fetched": 200,
+        "unique": 171,
+        "relevant": 59
       },
-      "default_text": "91 postings of 136 unique listings (67%) were relevant to the role."
+      "default_text": "59 postings of 171 unique listings (35%) were relevant to the role."
     },
     {
       "id": "recency",
-      "n_postings": 91,
+      "n_postings": 59,
       "agreement": 1.0,
       "confidence": "Medium",
       "data": {
-        "median_age_days": 1.2,
+        "median_age_days": 0.8,
         "within_7d_pct": 100,
         "within_14d_pct": 100
       },
-      "default_text": "Among the newest 91 listings sampled, median age is 1.2 days and 100% were posted in the last 14 days."
+      "default_text": "Among the newest 59 listings sampled, median age is 0.8 days and 100% were posted in the last 14 days."
     },
     {
       "id": "employers",
-      "n_postings": 91,
+      "n_postings": 59,
       "agreement": 1.0,
       "confidence": "High",
       "data": {
         "top_employers": [
           {
-            "name": "Deloitte",
-            "count": 23,
-            "share": 0.253
+            "name": "Pinnacle Technical Resources",
+            "count": 9,
+            "share": 0.153
           },
           {
-            "name": "Pinnacle Technical Resources",
+            "name": "Maximus",
             "count": 8,
-            "share": 0.088
+            "share": 0.136
+          },
+          {
+            "name": "Capital One",
+            "count": 5,
+            "share": 0.085
           },
           {
             "name": "Accenture",
             "count": 4,
-            "share": 0.044
+            "share": 0.068
           },
           {
-            "name": "Maximus",
-            "count": 4,
-            "share": 0.044
-          },
-          {
-            "name": "Oracle",
-            "count": 4,
-            "share": 0.044
+            "name": "SynergisticIT",
+            "count": 3,
+            "share": 0.051
           }
         ]
       },
-      "default_text": "Top hiring employers include Deloitte, Pinnacle Technical Resources, Accenture."
+      "default_text": "Top hiring employers include Pinnacle Technical Resources, Maximus, Capital One."
     },
     {
       "id": "compensation",
-      "n_postings": 24,
-      "agreement": 0.807,
+      "n_postings": 30,
+      "agreement": 0.868,
       "confidence": "Low",
       "data": {
         "currency": "USD",
         "p25": 109000,
         "median": 140000,
-        "p75": 163000,
-        "disclosed_count": 24,
+        "p75": 146000,
+        "disclosed_count": 30,
         "verified_count": 1,
-        "disclosure_pct": 26,
-        "assumed_annual_count": 23,
+        "disclosure_pct": 51,
+        "assumed_annual_count": 29,
         "unknown_period_excluded": 0,
         "stipend_excluded": 0
       },
-      "default_text": "Disclosed pay (26% of postings) has a median of 140,000 USD (middle 50%: 109,000-163,000 USD). Indicative only \u2014 assumes annual compensation where the source did not establish a pay period. (1 verified, 23 assumed annual without explicit period text.)"
+      "default_text": "Disclosed pay (51% of postings) has a median of 140,000 USD (middle 50%: 109,000-146,000 USD). Indicative only \u2014 assumes annual compensation where the source did not establish a pay period. (1 verified, 29 assumed annual without explicit period text.)"
     },
     {
       "id": "skills",
-      "n_postings": 91,
-      "agreement": 0.516,
-      "confidence": "Low",
+      "n_postings": 59,
+      "agreement": 0.559,
+      "confidence": "Medium",
       "data": {
         "top_skills": [
-          "Appian (12 of 91 postings)",
-          "Java (11 of 91 postings)",
-          "Python (8 of 91 postings)",
-          "Oracle (5 of 91 postings)",
-          "Machine Learning (5 of 91 postings)"
+          "Java (9 of 59 postings)",
+          "SQL (8 of 59 postings)",
+          "Python (7 of 59 postings)",
+          "AWS (7 of 59 postings)",
+          ".NET (7 of 59 postings)"
         ],
-        "pct_mentioning_skills": 52,
-        "posts_with_skills": 47,
-        "llm_extraction_count": 38,
-        "deterministic_fallback_count": 9,
-        "empty_extraction_count": 44,
+        "pct_mentioning_skills": 56,
+        "posts_with_skills": 33,
+        "llm_extraction_count": 28,
+        "deterministic_fallback_count": 5,
+        "empty_extraction_count": 26,
         "thin_skill_evidence": false
       },
-      "default_text": "Most-requested skills (52% of postings mention \u22651 tool): Appian (12 of 91 postings), Java (11 of 91 postings), Python (8 of 91 postings), Oracle (5 of 91 postings), Machine Learning (5 of 91 postings)."
+      "default_text": "Most-requested skills (56% of postings mention \u22651 tool): Java (9 of 59 postings), SQL (8 of 59 postings), Python (7 of 59 postings), AWS (7 of 59 postings), .NET (7 of 59 postings)."
     }
   ],
   "evidence": {
     "market_size": [],
     "demand": [
       {
-        "id": "6003622089",
-        "title": "Software Engineer, Layer1",
-        "company": "Arista Networks",
-        "url": "https://www.adzuna.com/details/6003622089?utm_medium=api"
+        "id": "6003623183",
+        "title": "Google Edge Full Stack Engineer \u2013 Data AI",
+        "company": "Accenture",
+        "url": "https://www.adzuna.com/details/6003623183?utm_medium=api"
       },
       {
-        "id": "6003322343",
-        "title": "Junior Software Engineer (Microservices)/Junior Machine Learning Engineer \u2013 Remote",
-        "company": "SynergisticIT",
-        "url": "https://www.adzuna.com/details/6003322343?utm_medium=api"
+        "id": "6003623200",
+        "title": "Google Edge Full Stack Engineer \u2013 Data AI",
+        "company": "Accenture",
+        "url": "https://www.adzuna.com/details/6003623200?utm_medium=api"
       },
       {
-        "id": "6003322144",
-        "title": "Junior Data Warehouse Developer/Junior Software Engineer \u2013 Remote",
-        "company": "SynergisticIT",
-        "url": "https://www.adzuna.com/details/6003322144?utm_medium=api"
+        "id": "6003622666",
+        "title": "Senior Software Engineer, Enterprise Systems",
+        "company": "Realtor.com",
+        "url": "https://www.adzuna.com/details/6003622666?utm_medium=api"
       }
     ],
     "recency": [
@@ -906,30 +853,30 @@
         "url": "https://www.adzuna.com/details/6003623984?utm_medium=api"
       },
       {
+        "id": "6003623913",
+        "title": "Software Developer-Equipment",
+        "company": "Illinois Tool Works",
+        "url": "https://www.adzuna.com/details/6003623913?utm_medium=api"
+      },
+      {
         "id": "6003623152",
         "title": "Staff Software Engineer, Cloud Spanner Enterprise Team",
         "company": "Google",
         "url": "https://www.adzuna.com/details/6003623152?utm_medium=api"
-      },
-      {
-        "id": "6003622666",
-        "title": "Senior Software Engineer, Enterprise Systems",
-        "company": "Realtor.com",
-        "url": "https://www.adzuna.com/details/6003622666?utm_medium=api"
       }
     ],
     "employers": [
-      {
-        "id": "6003622372",
-        "title": "Full Stack Forward Deployed Engineer Manager/Sr Manager",
-        "company": "Accenture",
-        "url": "https://www.adzuna.com/details/6003622372?utm_medium=api"
-      },
       {
         "id": "6003322207",
         "title": "Senior Java Software Engineer \u2013 Kafka, MongoDB, Kubernetes & Azure",
         "company": "Pinnacle Technical Resources",
         "url": "https://www.adzuna.com/details/6003322207?utm_medium=api"
+      },
+      {
+        "id": "6003009101",
+        "title": "Associate Engineer, Software Engineering",
+        "company": "Maximus",
+        "url": "https://www.adzuna.com/details/6003009101?utm_medium=api"
       },
       {
         "id": "6002990213",
@@ -982,7 +929,7 @@
   "outlook": {
     "label": "Competitive",
     "confidence": "Medium",
-    "reason": "Moderate demand: 91 relevant postings, no skills in >35% of ads, 75% senior-level roles.",
+    "reason": "Moderate demand: 59 relevant postings, no skills in >35% of ads, 70% senior-level roles.",
     "score": 3,
     "breakdown": {
       "volume": 1,
@@ -992,12 +939,12 @@
     "insufficient_skill_data": false
   },
   "data_source": "live",
-  "fetched_at": "2026-12-14 15:57 UTC",
+  "fetched_at": "2026-12-14 16:22 UTC",
   "widened_to_country": false,
   "provenance": {
     "schema_version": "1.0",
     "app_version": "1.1.0",
-    "git_commit": "5fa4e13",
+    "git_commit": "2c0071d",
     "llm_provider": "google_genai",
     "llm_model": "gemini-3.5-flash-lite",
     "fallback_llm_model": "gemini-3.8-flash",
@@ -1047,37 +994,35 @@
       "country": "us",
       "max_days_old": 30,
       "target_postings": 100,
-      "rationale": "These common variations capture a broad range of generalist software engineering listings across Texas within a standard 30-day window to ensure sufficient market volume."
+      "rationale": "Using common software engineering title variants captures a broad range of relevant postings across Texas within a standard 30-day freshness window."
     },
     "country": "us",
-    "pages_fetched": 3,
-    "fetched_at": "2026-12-14 15:57 UTC",
+    "pages_fetched": 4,
+    "fetched_at": "2026-12-14 16:22 UTC",
     "data_source": "live"
   },
-  "quality_flags": [
-    "skills_rejected"
-  ],
+  "quality_flags": [],
   "run_metrics": {
-    "run_id": "465220ea-3982-4121-8b06-bc1425693c26",
-    "total_seconds": 76.542,
+    "run_id": "1fb205e3-de44-4bae-863a-262a27d76b06",
+    "total_seconds": 82.365,
     "per_node_seconds": {
-      "intake": 0.013,
-      "clarify": 4.898,
-      "plan_search": 3.281,
-      "fetch_postings": 14.11,
-      "prepare_analysis": 0.005,
-      "analyse_batch": 40.38,
-      "compute_stats": 0.16,
-      "write_brief": 13.601
+      "intake": 0.29,
+      "clarify": 4.698,
+      "plan_search": 5.71,
+      "fetch_postings": 18.117,
+      "prepare_analysis": 0.004,
+      "analyse_batch": 49.811,
+      "compute_stats": 0.131,
+      "write_brief": 3.196
     },
-    "llm_calls": 9,
+    "llm_calls": 11,
     "llm_errors": 0,
     "fallbacks": 0,
     "tokens": {
-      "input": 23650,
-      "output": 8700,
-      "total": 32350
+      "input": 29808,
+      "output": 11065,
+      "total": 40873
     },
-    "adzuna_calls": 3
+    "adzuna_calls": 4
   }
 }

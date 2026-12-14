@@ -1,57 +1,57 @@
 {
   "counts": {
-    "raw_fetched": 162,
-    "unique": 122,
-    "relevant": 35,
-    "total_available": 203,
-    "reported_search_matches": 203,
-    "sampled_unique_postings": 122,
-    "relevant_postings": 35
+    "raw_fetched": 150,
+    "unique": 132,
+    "relevant": 38,
+    "total_available": 486,
+    "reported_search_matches": 486,
+    "sampled_unique_postings": 132,
+    "relevant_postings": 38
   },
   "recency": {
-    "median_age_days": 5.7,
-    "within_7d_share": 0.657,
+    "median_age_days": 3.8,
+    "within_7d_share": 0.842,
     "within_14d_share": 1.0,
     "within_30d_share": 1.0
   },
   "top_employers": [
     {
-      "name": "BlackRock",
-      "count": 2,
-      "share": 0.057
-    },
-    {
       "name": "Amazon",
-      "count": 2,
-      "share": 0.057
+      "count": 4,
+      "share": 0.105
     },
     {
-      "name": "Eurofins GSC IT DC",
+      "name": "Schneider Electric",
       "count": 2,
-      "share": 0.057
-    },
-    {
-      "name": "Target",
-      "count": 1,
-      "share": 0.029
+      "share": 0.053
     },
     {
       "name": "Cisco",
+      "count": 2,
+      "share": 0.053
+    },
+    {
+      "name": "Paytm",
+      "count": 2,
+      "share": 0.053
+    },
+    {
+      "name": "HSBC",
       "count": 1,
-      "share": 0.029
+      "share": 0.026
     }
   ],
   "top_titles": [
     {
       "title": "Data Analyst",
-      "count": 6
-    },
-    {
-      "title": "Senior Data Analyst",
       "count": 5
     },
     {
-      "title": "Analyst, Data Management",
+      "title": "Senior Data Analyst",
+      "count": 4
+    },
+    {
+      "title": "Business Analyst Support, IES Titan",
       "count": 2
     },
     {
@@ -59,7 +59,7 @@
       "count": 2
     },
     {
-      "title": "Senior Analyst/Associate - Data Analyst",
+      "title": "Technical Business Analyst - User Experience / Interface",
       "count": 1
     }
   ],
@@ -72,9 +72,9 @@
     "min_val": null,
     "max_val": null,
     "raw_with_salary": 2,
-    "missing_salary": 33,
+    "missing_salary": 36,
     "disclosed_count": 2,
-    "disclosure_rate": 0.057,
+    "disclosure_rate": 0.053,
     "predicted_excluded": 0,
     "unknown_period_excluded": 0,
     "ambiguous_period_excluded": 0,
@@ -97,7 +97,7 @@
     {
       "skill": "SQL",
       "count": 4,
-      "share": 0.114,
+      "share": 0.105,
       "posting_ids": [
         "6000805227",
         "5998119869",
@@ -106,19 +106,9 @@
       ]
     },
     {
-      "skill": "Apache Spark",
-      "count": 3,
-      "share": 0.086,
-      "posting_ids": [
-        "6000805227",
-        "5998119869",
-        "5989549926"
-      ]
-    },
-    {
       "skill": "Python",
       "count": 3,
-      "share": 0.086,
+      "share": 0.079,
       "posting_ids": [
         "6000805227",
         "5998119869",
@@ -126,17 +116,42 @@
       ]
     },
     {
-      "skill": "PL/SQL",
-      "count": 1,
-      "share": 0.029,
+      "skill": "Apache Spark",
+      "count": 2,
+      "share": 0.053,
       "posting_ids": [
-        "6000805227"
+        "6000805227",
+        "5998119869"
+      ]
+    },
+    {
+      "skill": "Oracle",
+      "count": 1,
+      "share": 0.026,
+      "posting_ids": [
+        "6003340119"
+      ]
+    },
+    {
+      "skill": "Agile",
+      "count": 1,
+      "share": 0.026,
+      "posting_ids": [
+        "6003160433"
       ]
     },
     {
       "skill": "SAS",
       "count": 1,
-      "share": 0.029,
+      "share": 0.026,
+      "posting_ids": [
+        "6000805227"
+      ]
+    },
+    {
+      "skill": "PL/SQL",
+      "count": 1,
+      "share": 0.026,
       "posting_ids": [
         "6000805227"
       ]
@@ -144,7 +159,7 @@
     {
       "skill": "AWS",
       "count": 1,
-      "share": 0.029,
+      "share": 0.026,
       "posting_ids": [
         "5998119869"
       ]
@@ -152,7 +167,7 @@
     {
       "skill": "Power BI",
       "count": 1,
-      "share": 0.029,
+      "share": 0.026,
       "posting_ids": [
         "5996767200"
       ]
@@ -160,7 +175,7 @@
     {
       "skill": "Salesforce",
       "count": 1,
-      "share": 0.029,
+      "share": 0.026,
       "posting_ids": [
         "5996255177"
       ]
@@ -168,7 +183,7 @@
     {
       "skill": "ETL",
       "count": 1,
-      "share": 0.029,
+      "share": 0.026,
       "posting_ids": [
         "5993596793"
       ]
@@ -176,7 +191,7 @@
     {
       "skill": "ELT",
       "count": 1,
-      "share": 0.029,
+      "share": 0.026,
       "posting_ids": [
         "5993596793"
       ]
@@ -184,48 +199,57 @@
     {
       "skill": "ERP Cloud",
       "count": 1,
-      "share": 0.029,
+      "share": 0.026,
       "posting_ids": [
         "5990727962"
       ]
     }
   ],
-  "posts_with_skills": 7,
-  "skill_coverage": 0.2,
+  "posts_with_skills": 8,
+  "skill_coverage": 0.211,
   "skill_diagnostics": {
-    "llm_skills_received": 55,
-    "accepted": 54,
+    "llm_skills_received": 76,
+    "accepted": 75,
     "rejected": 1,
     "rejected_skills": [
-      "Power Automate"
+      "PMP"
     ],
-    "deterministic_found": 70,
+    "deterministic_found": 60,
     "duplicates_removed": 0,
-    "keyword_supplement_count": 34,
-    "empty_extraction_count": 28,
+    "keyword_supplement_count": 28,
+    "empty_extraction_count": 30,
     "extraction_sources": {
-      "fallback": 10,
-      "empty": 19,
+      "empty": 24,
+      "fallback": 8,
       "both": 5,
       "llm": 1
     }
   },
   "traceability": {
     "relevant_posting_ids": [
+      "6003340248",
+      "6003340119",
+      "6003338825",
+      "6003160433",
+      "6002496034",
+      "6002221261",
       "6002220974",
       "6002218969",
+      "6002218535",
+      "6002207421",
+      "6001462765",
+      "6001458545",
+      "6001455052",
       "6001429083",
       "6000814523",
       "6000805333",
       "6000805227",
       "6000804540",
-      "5999171090",
       "5998119869",
       "5997996462",
       "5997830362",
       "5996926719",
       "5996767200",
-      "5996267978",
       "5996255177",
       "5996252513",
       "5995666089",
@@ -240,13 +264,7 @@
       "5990725336",
       "5990725079",
       "5990723811",
-      "5989815714",
-      "5989807319",
-      "5989549926",
-      "5989225523",
-      "5988869388",
-      "5988869393",
-      "5987239980"
+      "5989815714"
     ],
     "salary_posting_ids": {
       "verified": [],
@@ -256,18 +274,20 @@
       ]
     },
     "skills": {
-      "Apache Spark": [
-        "6000805227",
-        "5998119869",
-        "5989549926"
+      "Oracle": [
+        "6003340119"
+      ],
+      "Agile": [
+        "6003160433"
       ],
       "Python": [
         "6000805227",
         "5998119869",
         "5993596793"
       ],
-      "PL/SQL": [
-        "6000805227"
+      "Apache Spark": [
+        "6000805227",
+        "5998119869"
       ],
       "SAS": [
         "6000805227"
@@ -277,6 +297,9 @@
         "5998119869",
         "5996767200",
         "5993596793"
+      ],
+      "PL/SQL": [
+        "6000805227"
       ],
       "AWS": [
         "5998119869"
@@ -298,11 +321,44 @@
       ]
     },
     "employers": {
+      "HSBC": [
+        "6003340248"
+      ],
+      "Oracle": [
+        "6003340119"
+      ],
+      "Amazon": [
+        "6003338825",
+        "6002218535",
+        "5990725336",
+        "5990725079"
+      ],
+      "Schneider Electric": [
+        "6003160433",
+        "5996926719"
+      ],
+      "ASSPL - Karnataka": [
+        "6002496034"
+      ],
+      "Zimmer Biomet": [
+        "6002221261"
+      ],
       "Target": [
         "6002220974"
       ],
       "Cisco": [
-        "6002218969"
+        "6002218969",
+        "6001455052"
+      ],
+      "Magna International, Inc": [
+        "6002207421"
+      ],
+      "Natwest Group": [
+        "6001462765"
+      ],
+      "Paytm": [
+        "6001458545",
+        "5991319463"
       ],
       "Future Standard": [
         "6001429083"
@@ -319,10 +375,6 @@
       "Insight Global": [
         "6000804540"
       ],
-      "BlackRock": [
-        "5999171090",
-        "5996267978"
-      ],
       "Azira": [
         "5998119869"
       ],
@@ -331,9 +383,6 @@
       ],
       "Apna": [
         "5997830362"
-      ],
-      "Schneider Electric": [
-        "5996926719"
       ],
       "Smiths Detection": [
         "5996767200"
@@ -365,123 +414,101 @@
       "Euromonitor": [
         "5993356835"
       ],
-      "Paytm": [
-        "5991319463"
-      ],
       "NetApp": [
         "5990727962"
-      ],
-      "Amazon": [
-        "5990725336",
-        "5990725079"
       ],
       "Epsilon": [
         "5990723811"
       ],
       "Johnson & Johnson": [
         "5989815714"
-      ],
-      "Resmed": [
-        "5989807319"
-      ],
-      "Lokal App": [
-        "5989549926"
-      ],
-      "ThermoFisher Scientific": [
-        "5989225523"
-      ],
-      "Eurofins GSC IT DC": [
-        "5988869388",
-        "5988869393"
-      ],
-      "ascendion": [
-        "5987239980"
       ]
     }
   },
   "work_mode_shares": {
-    "onsite": 1.0
+    "hybrid": 1.0
   },
   "seniority_shares": {
-    "senior": 0.75,
-    "mid": 0.188,
-    "lead": 0.062
+    "junior": 0.118,
+    "senior": 0.647,
+    "executive": 0.059,
+    "mid": 0.176
   },
   "facts": [
     {
       "id": "market_size",
-      "n_postings": 122,
-      "agreement": 0.287,
+      "n_postings": 132,
+      "agreement": 0.288,
       "confidence": "Low",
       "data": {
-        "reported_search_matches": 203,
-        "sampled_unique_postings": 122,
-        "relevant_postings": 35,
-        "total_available": 203,
-        "sampled": 122,
+        "reported_search_matches": 486,
+        "sampled_unique_postings": 132,
+        "relevant_postings": 38,
+        "total_available": 486,
+        "sampled": 132,
         "widened_to_country": false
       },
-      "default_text": "Adzuna reports about 203 search matches (unverified); 122 unique listings were sampled, of which 35 were relevant."
+      "default_text": "Adzuna reports about 486 search matches (unverified); 132 unique listings were sampled, of which 38 were relevant."
     },
     {
       "id": "demand",
-      "n_postings": 122,
-      "agreement": 0.287,
+      "n_postings": 132,
+      "agreement": 0.288,
       "confidence": "Low",
       "data": {
-        "raw_fetched": 162,
-        "unique": 122,
-        "relevant": 35
+        "raw_fetched": 150,
+        "unique": 132,
+        "relevant": 38
       },
-      "default_text": "35 postings of 122 unique listings (29%) were relevant to the role."
+      "default_text": "38 postings of 132 unique listings (29%) were relevant to the role."
     },
     {
       "id": "recency",
-      "n_postings": 35,
+      "n_postings": 38,
       "agreement": 1.0,
       "confidence": "Medium",
       "data": {
-        "median_age_days": 5.7,
-        "within_7d_pct": 66,
+        "median_age_days": 3.8,
+        "within_7d_pct": 84,
         "within_14d_pct": 100
       },
-      "default_text": "Among the newest 35 listings sampled, median age is 5.7 days and 100% were posted in the last 14 days."
+      "default_text": "Among the newest 38 listings sampled, median age is 3.8 days and 100% were posted in the last 14 days."
     },
     {
       "id": "employers",
-      "n_postings": 35,
+      "n_postings": 38,
       "agreement": 1.0,
       "confidence": "Medium",
       "data": {
         "top_employers": [
           {
-            "name": "BlackRock",
-            "count": 2,
-            "share": 0.057
-          },
-          {
             "name": "Amazon",
-            "count": 2,
-            "share": 0.057
+            "count": 4,
+            "share": 0.105
           },
           {
-            "name": "Eurofins GSC IT DC",
+            "name": "Schneider Electric",
             "count": 2,
-            "share": 0.057
-          },
-          {
-            "name": "Target",
-            "count": 1,
-            "share": 0.029
+            "share": 0.053
           },
           {
             "name": "Cisco",
+            "count": 2,
+            "share": 0.053
+          },
+          {
+            "name": "Paytm",
+            "count": 2,
+            "share": 0.053
+          },
+          {
+            "name": "HSBC",
             "count": 1,
-            "share": 0.029
+            "share": 0.026
           }
         ]
       },
-      "default_text": "Top hiring employers include BlackRock, Amazon, Eurofins GSC IT DC."
+      "default_text": "Top hiring employers include Amazon, Schneider Electric, Cisco."
     },
     {
       "id": "compensation",
@@ -495,7 +522,7 @@
         "p75": null,
         "disclosed_count": 2,
         "verified_count": 0,
-        "disclosure_pct": 6,
+        "disclosure_pct": 5,
         "assumed_annual_count": 2,
         "unknown_period_excluded": 0,
         "stipend_excluded": 0
@@ -504,50 +531,36 @@
     },
     {
       "id": "skills",
-      "n_postings": 35,
-      "agreement": 0.2,
+      "n_postings": 38,
+      "agreement": 0.211,
       "confidence": "Low",
       "data": {
         "top_skills": [
-          "SQL (4 of 35 postings)",
-          "Apache Spark (3 of 35 postings)",
-          "Python (3 of 35 postings)",
-          "PL/SQL (1 of 35 postings)",
-          "SAS (1 of 35 postings)"
+          "SQL (4 of 38 postings)",
+          "Python (3 of 38 postings)",
+          "Apache Spark (2 of 38 postings)",
+          "Oracle (1 of 38 postings)",
+          "Agile (1 of 38 postings)"
         ],
-        "pct_mentioning_skills": 20,
-        "posts_with_skills": 7,
+        "pct_mentioning_skills": 21,
+        "posts_with_skills": 8,
         "llm_extraction_count": 6,
-        "deterministic_fallback_count": 1,
-        "empty_extraction_count": 28,
+        "deterministic_fallback_count": 2,
+        "empty_extraction_count": 30,
         "thin_skill_evidence": true
       },
-      "default_text": "Most-requested skills (20% of postings mention \u22651 tool): SQL (4 of 35 postings), Apache Spark (3 of 35 postings), Python (3 of 35 postings), PL/SQL (1 of 35 postings), SAS (1 of 35 postings). Thin skill evidence: only 7 postings mentioned extractable skills."
+      "default_text": "Most-requested skills (21% of postings mention \u22651 tool): SQL (4 of 38 postings), Python (3 of 38 postings), Apache Spark (2 of 38 postings), Oracle (1 of 38 postings), Agile (1 of 38 postings). Thin skill evidence: only 8 postings mentioned extractable skills."
     }
   ],
   "evidence": {
     "market_size": [],
     "demand": [
       {
-        "id": "6000814523",
-        "title": "Sr. Data Analyst",
-        "company": "Stanley Black and Decker",
-        "url": "https://www.adzuna.in/details/6000814523?utm_medium=api"
+        "id": "6002221261",
+        "title": "Senior IT Business Analyst",
+        "company": "Zimmer Biomet",
+        "url": "https://www.adzuna.in/details/6002221261?utm_medium=api"
       },
-      {
-        "id": "6000805333",
-        "title": "Clinical Data Analyst II",
-        "company": "Labcorp",
-        "url": "https://www.adzuna.in/details/6000805333?utm_medium=api"
-      },
-      {
-        "id": "6000804540",
-        "title": "Data Analyst",
-        "company": "Insight Global",
-        "url": "https://www.adzuna.in/details/6000804540?utm_medium=api"
-      }
-    ],
-    "recency": [
       {
         "id": "6002220974",
         "title": "Data Analyst",
@@ -555,36 +568,50 @@
         "url": "https://www.adzuna.in/details/6002220974?utm_medium=api"
       },
       {
+        "id": "6002207421",
+        "title": "Analyst Planview Platform Data & Reporting",
+        "company": "Magna International, Inc",
+        "url": "https://www.adzuna.in/details/6002207421?utm_medium=api"
+      }
+    ],
+    "recency": [
+      {
+        "id": "6003340248",
+        "title": "Technical Business Analyst - User Experience / Interface",
+        "company": "HSBC",
+        "url": "https://www.adzuna.in/details/6003340248?utm_medium=api"
+      },
+      {
+        "id": "6003338825",
+        "title": "Business Analyst Support, IES Titan",
+        "company": "Amazon",
+        "url": "https://www.adzuna.in/details/6003338825?utm_medium=api"
+      },
+      {
+        "id": "6002496034",
+        "title": "Business Analyst Support, IES Titan",
+        "company": "ASSPL - Karnataka",
+        "url": "https://www.adzuna.in/details/6002496034?utm_medium=api"
+      }
+    ],
+    "employers": [
+      {
         "id": "6002218969",
         "title": "Data Analyst",
         "company": "Cisco",
         "url": "https://www.adzuna.in/details/6002218969?utm_medium=api"
       },
       {
-        "id": "6001429083",
-        "title": "Senior Analyst/Associate - Data Analyst",
-        "company": "Future Standard",
-        "url": "https://www.adzuna.in/details/6001429083?utm_medium=api"
-      }
-    ],
-    "employers": [
-      {
-        "id": "5999171090",
-        "title": "Analyst, Data Management",
-        "company": "BlackRock",
-        "url": "https://www.adzuna.in/details/5999171090?utm_medium=api"
-      },
-      {
-        "id": "5996267978",
-        "title": "Analyst, Data Management",
-        "company": "BlackRock",
-        "url": "https://www.adzuna.in/details/5996267978?utm_medium=api"
-      },
-      {
-        "id": "5990725336",
-        "title": "Business Analyst II, Account Integrity",
+        "id": "6002218535",
+        "title": "Business Analyst Support, ROW AOP",
         "company": "Amazon",
-        "url": "https://www.adzuna.in/details/5990725336?utm_medium=api"
+        "url": "https://www.adzuna.in/details/6002218535?utm_medium=api"
+      },
+      {
+        "id": "6001455052",
+        "title": "Business Analyst",
+        "company": "Cisco",
+        "url": "https://www.adzuna.in/details/6001455052?utm_medium=api"
       }
     ],
     "compensation": [
@@ -603,29 +630,29 @@
     ],
     "skills": [
       {
+        "id": "6003340119",
+        "title": "Business Analyst 1-Ops",
+        "company": "Oracle",
+        "url": "https://www.adzuna.in/details/6003340119?utm_medium=api"
+      },
+      {
+        "id": "6003160433",
+        "title": "Senior, Business Analyst",
+        "company": "Schneider Electric",
+        "url": "https://www.adzuna.in/details/6003160433?utm_medium=api"
+      },
+      {
         "id": "6000805227",
         "title": "Data Analyst",
         "company": "Kyndryl",
         "url": "https://www.adzuna.in/details/6000805227?utm_medium=api"
-      },
-      {
-        "id": "5998119869",
-        "title": "GIS Analyst - Data Solutions",
-        "company": "Azira",
-        "url": "https://www.adzuna.in/details/5998119869?utm_medium=api"
-      },
-      {
-        "id": "5996767200",
-        "title": "Senior Data Analyst",
-        "company": "Smiths Detection",
-        "url": "https://www.adzuna.in/details/5996767200?utm_medium=api"
       }
     ]
   },
   "outlook": {
     "label": "Competitive",
     "confidence": "Low",
-    "reason": "Thin evidence (35 relevant postings; limited skill data, 81% senior-level roles), treat as directional.",
+    "reason": "Thin evidence (38 relevant postings; limited skill data, 65% senior-level roles), treat as directional.",
     "score": 3,
     "breakdown": {
       "volume": 1,
@@ -635,12 +662,12 @@
     "insufficient_skill_data": true
   },
   "data_source": "live",
-  "fetched_at": "2026-12-14 15:56 UTC",
+  "fetched_at": "2026-12-14 16:20 UTC",
   "widened_to_country": false,
   "provenance": {
     "schema_version": "1.0",
     "app_version": "1.1.0",
-    "git_commit": "5fa4e13",
+    "git_commit": "2c0071d",
     "llm_provider": "google_genai",
     "llm_model": "gemini-3.5-flash-lite",
     "fallback_llm_model": "gemini-3.8-flash",
@@ -682,19 +709,19 @@
     "search_plan": {
       "title_variants": [
         "Data Analyst",
-        "Business Data Analyst",
-        "Junior Data Analyst",
-        "Data Analytics Specialist"
+        "Business Analyst",
+        "Data Analytics Specialist",
+        "Junior Data Analyst"
       ],
       "location": "Bangalore",
       "country": "in",
       "max_days_old": 30,
       "target_postings": 100,
-      "rationale": "Bangalore is a major tech hub with high hiring volume for Data Analysts. Using common job title variations ensures a comprehensive capture of relevant postings within a 30-day window."
+      "rationale": "Bangalore has a high volume of data-related roles, and these title variants capture both core data analyst positions and closely related analytical functions within the 30-day freshness window."
     },
     "country": "in",
-    "pages_fetched": 5,
-    "fetched_at": "2026-12-14 15:56 UTC",
+    "pages_fetched": 3,
+    "fetched_at": "2026-12-14 16:20 UTC",
     "data_source": "live"
   },
   "quality_flags": [
@@ -703,25 +730,25 @@
     "low_skill_coverage"
   ],
   "run_metrics": {
-    "run_id": "2f36e25b-6c2c-49e4-a7c7-452f23482801",
-    "total_seconds": 88.687,
+    "run_id": "49920293-7dbf-4e10-be6d-caba3b15e1f4",
+    "total_seconds": 81.746,
     "per_node_seconds": {
-      "intake": 12.594,
-      "plan_search": 4.181,
-      "fetch_postings": 33.666,
+      "intake": 20.742,
+      "plan_search": 2.9,
+      "fetch_postings": 17.602,
       "prepare_analysis": 0.003,
-      "analyse_batch": 32.48,
-      "compute_stats": 0.123,
-      "write_brief": 5.498
+      "analyse_batch": 26.717,
+      "compute_stats": 0.121,
+      "write_brief": 13.563
     },
-    "llm_calls": 11,
+    "llm_calls": 9,
     "llm_errors": 0,
     "fallbacks": 0,
     "tokens": {
-      "input": 23178,
-      "output": 8031,
-      "total": 31209
+      "input": 22919,
+      "output": 8537,
+      "total": 31456
     },
-    "adzuna_calls": 5
+    "adzuna_calls": 3
   }
 }
