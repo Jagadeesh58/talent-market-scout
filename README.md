@@ -4,7 +4,7 @@
 
 An AI-powered recruiting intelligence agent built with **LangGraph** and **LangChain**.
 
-**Live demo:** Not deployed yet (see [docs/DEPLOY.md](docs/DEPLOY.md) for Streamlit Community Cloud setup).
+**Live demo:** [https://talentmarketscoutjobs.streamlit.app](https://talentmarketscoutjobs.streamlit.app)
 
 ## 1. Project Overview
 
@@ -86,7 +86,7 @@ Copy `.env.example` to `.env` (or `.streamlit/secrets.toml.example` to `.streaml
 | `GOOGLE_API_KEY` | Live mode | Google AI Studio Gemini API key |
 | `ADZUNA_APP_ID` | Live mode | Adzuna Developer Application ID |
 | `ADZUNA_APP_KEY` | Live mode | Adzuna Developer Application Key |
-| `APP_PASSCODE` | Hosted live mode | Passcode required to unlock Live mode when hosted publicly |
+| `APP_PASSCODE` | Optional | Optional passcode to restrict Live mode when hosted publicly (`RunLimiter` still caps daily live runs) |
 | `LLM_MODEL` | Optional | Primary Gemini model (default: `gemini-3.5-flash-lite`) |
 | `FALLBACK_LLM_MODEL` | Optional | Fallback Gemini model (default: `gemini-3.8-flash`) |
 
@@ -116,7 +116,7 @@ Ambiguous request with clarification + plan approval (`Engineer, Texas`):
 ```
 
 ### Deployment
-Step-by-step instructions for **Streamlit Community Cloud** are in [docs/DEPLOY.md](docs/DEPLOY.md). No public demo URL is deployed yet.
+Live deployment: [https://talentmarketscoutjobs.streamlit.app](https://talentmarketscoutjobs.streamlit.app). Step-by-step instructions for **Streamlit Community Cloud** are in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## 8. Tests and Evaluation
 

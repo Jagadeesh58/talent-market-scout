@@ -42,7 +42,6 @@ from scout.ui_helpers import (  # noqa: E402
     NODE_LABELS,
     format_money,
     format_quality_flags,
-    is_local_run,
     missing_live_keys,
     pause_kind,
     plain_outlook_summary,
@@ -237,14 +236,8 @@ def main() -> None:
             st.error(f"Live mode disabled. Missing keys: {', '.join(missing_keys)}")
             if not demo_mode:
                 live_blocked = True
-        elif not demo_mode:
-            if expected_passcode:
-                given_passcode = st.text_input("Access passcode", type="password", key="passcode")
-            elif is_local_run():
-                st.warning("Live search has no passcode set on this local session.")
-            else:
-                st.error("Live search is disabled on this hosted app until an access passcode is set. Please use Demo mode.")
-                live_blocked = True
+        elif not demo_mode and expected_passcode:
+            given_passcode = st.text_input("Access passcode", type="password", key="passcode")
 
         st.divider()
         st.subheader("Saved preferences")

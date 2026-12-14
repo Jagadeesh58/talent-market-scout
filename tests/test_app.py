@@ -273,8 +273,8 @@ def test_app_saved_currency_shows_in_sidebar() -> None:
     assert "USD" in sidebar_info
 
 
-def test_app_hosted_without_passcode_blocks_live_while_local_allows(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Hosted environments without APP_PASSCODE block live mode (demo only); local runs still allow live."""
+def test_app_hosted_without_passcode_allows_live(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Hosted and local environments allow live mode without APP_PASSCODE (protected by RunLimiter)."""
     from scout.ui_helpers import is_local_run
 
     monkeypatch.setenv("GOOGLE_API_KEY", "test-key")
@@ -288,12 +288,12 @@ def test_app_hosted_without_passcode_blocks_live_while_local_allows(monkeypatch:
     assert at_local.checkbox(key="demo_toggle").value is False
     assert at_local.button(key="start_button").disabled is False
 
-    # Hosted run (e.g. Render / Railway / Fly / HF Spaces / Streamlit Cloud) without passcode blocks live
+    # Hosted run (e.g. Render / Railway / Fly / HF Spaces / Streamlit Cloud) without passcode also allows live
     for env_var in ("RENDER", "RAILWAY_ENVIRONMENT", "FLY_APP_NAME", "SPACE_ID", "IS_STREAMLIT_CLOUD"):
         monkeypatch.setenv(env_var, "1")
         assert is_local_run() is False
         at_hosted = AppTest.from_file(APP_PATH, default_timeout=60).run()
-        assert at_hosted.button(key="start_button").disabled is True
+        assert at_hosted.button(key="start_button").disabled is False
         monkeypatch.delenv(env_var, raising=False)
 
 

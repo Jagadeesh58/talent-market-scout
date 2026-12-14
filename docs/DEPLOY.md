@@ -21,8 +21,8 @@ git push origin main
 5. In the **Secrets** box inside Advanced settings (or App settings -> Secrets after creation), paste the contents of `.streamlit/secrets.toml.example` and replace the placeholder values with your real keys and a strong `APP_PASSCODE`.
 6. Click **Deploy**.
 
-## 3. Live vs. Demo Mode & Passcode Protection
-- **Live mode (default when keys are set)**: Uses real Adzuna postings and Gemini (`LIVE: Adzuna job postings, fetched <UTC time>`). On the deployed app, **Live mode requires `APP_PASSCODE`** so public visitors cannot spend your API quota.
+## 3. Live vs. Demo Mode & Rate Limits
+- **Live mode (default when keys are set)**: Uses real Adzuna postings and Gemini (`LIVE: Adzuna job postings, fetched <UTC time>`). Protected by `RunLimiter` (`MAX_LIVE_RUNS_PER_DAY=20`, `LIVE_COOLDOWN_SECONDS=60`); you can optionally set `APP_PASSCODE` in Secrets if you want to require a passcode.
 - **Demo mode**: Uses deterministic synthetic postings (`DEMO: synthetic data, not real jobs`) with zero API calls; automatically selected if keys are missing, and always available without a passcode.
 
 ## 4. Monitoring, Sleeping Apps & Redeploys
@@ -30,7 +30,7 @@ git push origin main
 - **Sleeping apps**: Free Community Cloud apps go to sleep after inactivity and show a *"This app has gone to sleep"* page; click **Yes, get this app back up!** to wake it (~30 seconds).
 - **Automatic redeploys**: Every `git push` to `main` automatically rebuilds and redeploys the app.
 - **Updating secrets**: Go to **Manage app -> Settings -> Secrets**, edit the TOML, and click **Save** (the app restarts with the new secrets).
-- **Setting `APP_PASSCODE`**: Always set `APP_PASSCODE` in Secrets before sharing the public URL so strangers cannot spend your live Gemini/Adzuna quota (visitors without the passcode can still use **Demo mode**).
+- **Optional `APP_PASSCODE`**: Leave `APP_PASSCODE` unset to allow open Live mode (bounded by `RunLimiter`), or set `APP_PASSCODE` in Secrets to require a passcode for Live mode.
 
 ## 5. Testing Your Public Link
 1. Open the deployed URL in an **Incognito / Private browser window** and run a **Demo mode** request (`Engineer, Texas`) to verify both pauses work.
