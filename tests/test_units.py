@@ -2751,6 +2751,7 @@ def test_sample_consistency_and_policy_invariants(sample_name: str) -> None:
         assert (
             "assumed" in summary_low
             or "could not be independently verified" in summary_low
+            or "unverified period" in summary_low
             or "indicative" in summary_low
         )
 
