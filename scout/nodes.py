@@ -30,6 +30,7 @@ from scout.normalize import (
     dedupe,
     dedupe_with_report,
     default_currency_for_country,
+    format_role_heading,
     guess_seniority,
     guess_country,
     guess_work_mode,
@@ -1069,6 +1070,7 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
     """Generate the structured MarketBrief (with number guard) and Markdown rendering."""
     req = state.get("request", {})
     role = str(req.get("role", "Target Role")).strip() or "Target Role"
+    display_role = format_role_heading(role)
     location = str(req.get("location", "")).strip()
     country = str(req.get("country", "us")).strip().lower() or "us"
     stats = state.get("stats", {})
@@ -1124,10 +1126,14 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
     requested_seniority = str(req.get("seniority", "")).strip()
     if requested_seniority:
         top_title_list = [t["title"] for t in stats.get("top_titles", []) if t.get("title")]
-        seniority_title = role if requested_seniority.lower() in role.lower() else f"{requested_seniority.title()} {role}"
+        seniority_title = (
+            display_role
+            if requested_seniority.lower() in display_role.lower()
+            else f"{requested_seniority.title()} {display_role}"
+        )
         candidate_titles = [seniority_title] + [t for t in top_title_list if t != seniority_title]
     else:
-        candidate_titles = [role]
+        candidate_titles = [display_role]
     outlook_raw = stats.get("outlook", {"label": "Competitive", "reason": "Insufficient data."})
     hiring_outlook = HiringOutlook(label=outlook_raw["label"], reason=outlook_raw["reason"])
 
@@ -1140,7 +1146,7 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
             )
         else:
             summary = (
-                f"No usable postings were found for {role} in {location or country.upper()}. "
+                f"No usable postings were found for {display_role} in {location or country.upper()}. "
                 f"Check API connectivity or broaden the role title and location before launching the campaign."
             )
         insights = [
@@ -1152,7 +1158,7 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
             )
             for f in facts
         ]
-        suggested_title = role
+        suggested_title = display_role
         notes_log.append("write_brief: 0 relevant postings; produced honest empty-data brief without LLM call")
     else:
         allowed_nums = set(_extract_numbers(json.dumps(facts)))
@@ -1162,7 +1168,7 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
         emp_clause = f", led by {', '.join(top_emps)}" if top_emps else ""
         match_clause = f" (about {total_avail:,} search matches on Adzuna)" if total_avail > 0 else ""
         template_summary = (
-            f"{relevant_count} relevant {role} postings were found out of {n_unique_cnt:,} unique listings sampled "
+            f"{relevant_count} relevant {display_role} postings were found out of {n_unique_cnt:,} unique listings sampled "
             f"in {location or country.upper()}{emp_clause}, indicating a {hiring_outlook.label.lower()} hiring market{match_clause}."
         )
         narrative_by_id: dict[str, str] = {}
@@ -1196,7 +1202,7 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
                     HumanMessage(
                         content=json.dumps(
                             {
-                                "role": role,
+                                "role": display_role,
                                 "location": location or country.upper(),
                                 "candidate_titles": candidate_titles,
                                 "facts": llm_facts,
@@ -1333,7 +1339,7 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
         summary=summary,
         insights=insights,
         recommendations=Recommendations(
-            suggested_title=suggested_title,
+            suggested_title=format_role_heading(suggested_title),
             salary_band=salary_band,
             top_skills=top_skills,
             directional_skills=directional_skills,

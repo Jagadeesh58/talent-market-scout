@@ -1018,12 +1018,24 @@ def is_generic_or_role_skill(skill: str, role: str = "") -> bool:
     return bool(role and is_role_term(norm, role))
 
 
+_CANON_ROLE_TOKENS: dict[str, str] = {
+    "devops": "DevOps",
+    "ios": "iOS",
+    "macos": "macOS",
+    "nodejs": "Node.js",
+    "graphql": "GraphQL",
+}
+
+
 def format_role_heading(role: str) -> str:
     """Title-case lowercase words in a role heading while preserving acronyms/tokens like QA, DevOps, iOS, .NET."""
     tokens = str(role or "").split()
     out: list[str] = []
     for tok in tokens:
-        if tok.islower() and tok[0].isalpha():
+        low = tok.lower()
+        if low in _CANON_ROLE_TOKENS:
+            out.append(_CANON_ROLE_TOKENS[low])
+        elif tok.islower() and tok[0].isalpha():
             out.append(tok[0].upper() + tok[1:])
         else:
             out.append(tok)

@@ -76,7 +76,7 @@ def render_markdown(brief: MarketBrief | dict[str, Any]) -> str:
     rec = data.get("recommendations", {})
     sal = rec.get("salary_band")
     lines.extend(["", "## Recommendations"])
-    lines.append(f"- **Suggested Job Title**: {rec.get('suggested_title', role)}")
+    lines.append(f"- **Suggested Job Title**: {format_role_heading(rec.get('suggested_title', role))}")
     if isinstance(sal, dict) and sal.get("median") is not None:
         cur = sal.get("currency", "USD")
         assumed_cnt = int(sal.get("assumed_annual_count", 0))

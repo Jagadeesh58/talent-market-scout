@@ -3166,15 +3166,18 @@ def test_pay_word_dedupe_uses_whole_words_only(monkeypatch) -> None:
 
 
 def test_format_role_heading_preserves_acronyms() -> None:
-    """format_role_heading capitalizes lowercase words without mangling QA, DevOps, iOS, .NET, C++, SQL."""
+    """format_role_heading title-cases lowercase words while preserving QA, DevOps, iOS, .NET, C++, SQL."""
+    from scout.nodes import write_brief
     from scout.normalize import format_role_heading
     from scout.render import render_markdown
-    from scout.schemas import HiringOutlook, MarketBrief, Recommendations, RunNotes
+    from scout.schemas import HiringOutlook, HiringRequest, MarketBrief, Recommendations, RunNotes
 
-    assert format_role_heading("Software engineer") == "Software Engineer"
-    assert format_role_heading("QA engineer") == "QA Engineer"
-    assert format_role_heading("DevOps engineer") == "DevOps Engineer"
-    assert format_role_heading("iOS developer") == "iOS Developer"
+    assert format_role_heading("software engineer") == "Software Engineer"
+    assert format_role_heading("devops engineer") == "DevOps Engineer"
+    assert format_role_heading("QA analyst") == "QA Analyst"
+    assert format_role_heading(".NET developer") == ".NET Developer"
+    assert format_role_heading("Senior Data Analyst") == "Senior Data Analyst"
+    assert format_role_heading("iOS Developer") == "iOS Developer"
     assert format_role_heading(".NET / C++ / SQL developer") == ".NET / C++ / SQL Developer"
 
     md = render_markdown(
@@ -3190,6 +3193,25 @@ def test_format_role_heading_preserves_acronyms() -> None:
         )
     )
     assert "# Talent Market Brief: Software Engineer — Texas (US)" in md
+
+    posts = [
+        {"id": str(i), "title": "Software Engineer", "company": "Acme", "created": "2026-12-10T00:00:00Z", "country": "us"}
+        for i in range(30)
+    ]
+    exts = [{"id": str(i), "relevant": True, "skills": ["Python"]} for i in range(30)]
+    st = compute_stats(posts, exts, title_variants=["software engineer"], role="software engineer", total_available=100)
+    br = write_brief(
+        {
+            "request": HiringRequest(role="software engineer", location="Texas", country="us").model_dump(),
+            "raw_request": {"role": "software engineer", "location": "Texas"},
+            "stats": st,
+            "postings": posts,
+            "use_mock_jobs": True,
+        }
+    )["brief"]
+    assert br["recommendations"]["suggested_title"] == "Software Engineer"
+    assert "Software Engineer" in br["summary"]
+    assert "Software engineer" not in br["summary"]
 
 
 
