@@ -1,13 +1,21 @@
 """Verify Gemini API key and model name with a one-word prompt (run later with real keys)."""
 
+import argparse
 import os
+import sys
+from pathlib import Path
 
-from scout import config
-from scout.llm import get_llm
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scout import config  # noqa: E402
+from scout.llm import get_llm  # noqa: E402
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     """Ask the configured LLM for one word and print the response."""
+    argparse.ArgumentParser(description="Verify Gemini API key and configured model name.").parse_args(argv)
     api_key = os.getenv("GOOGLE_API_KEY", "").strip()
     if not api_key or "your_" in api_key:
         print("Missing real GOOGLE_API_KEY in .env.")

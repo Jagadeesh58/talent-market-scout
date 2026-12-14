@@ -1,5 +1,6 @@
 """CLI runner for the offline golden-case evaluation harness."""
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -12,8 +13,10 @@ from evals.cases import GOLDEN_CASES, run_case  # noqa: E402
 from evals.invariants import check_brief_invariants  # noqa: E402
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     """Run all golden cases, print a scorecard table, write JSON, and return exit code."""
+    if argv is not None:
+        argparse.ArgumentParser(description="Run the offline golden-case evaluation suite.").parse_args(argv)
     out_dir = ROOT / "output" / "evals"
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -40,4 +43,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))

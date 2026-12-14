@@ -107,7 +107,19 @@ See [docs/DEPLOY.md](docs/DEPLOY.md) for step-by-step instructions to deploy to 
 - `app.py` — Streamlit web UI entry point
 - `scout/` — Core LangGraph agent, schemas, normalizers, stats, guards, memory, secrets, observability (`obs.py`), TTL housekeeping (`housekeeping.py`), UI helpers, CLI
 - `evals/` — Golden evaluation cases (`cases.py`) and brief invariants (`invariants.py`)
-- `scripts/` — `run_evals.py`, `check_adzuna.py`, `check_llm.py`, `verify_live.py`
+- `scripts/` — `doctor.py`, `make_samples.py`, `verify_live.py`, `check_adzuna.py`, `check_llm.py`, `run_evals.py`
+
+### Scripts Reference
+Every script runs either directly (`python scripts/<name>.py`) or as a module (`python -m scripts.<name>`):
+
+| Script | Purpose | Windows (PowerShell) | Mac / Linux |
+|---|---|---|---|
+| `doctor.py` | Offline check of Python, packages, env var names, models, and thresholds | `.venv\Scripts\python.exe scripts/doctor.py` | `.venv/bin/python scripts/doctor.py` |
+| `run_evals.py` | Offline golden evaluation suite (11 cases + 11 invariants) | `.venv\Scripts\python.exe scripts/run_evals.py` | `.venv/bin/python scripts/run_evals.py` |
+| `check_adzuna.py` | Live smoke test for Adzuna API credentials | `.venv\Scripts\python.exe scripts/check_adzuna.py` | `.venv/bin/python scripts/check_adzuna.py` |
+| `check_llm.py` | Live smoke test for Gemini API key and model | `.venv\Scripts\python.exe scripts/check_llm.py` | `.venv/bin/python scripts/check_llm.py` |
+| `make_samples.py` | Gated live generator for `samples/clear` & `samples/ambiguous` | `.venv\Scripts\python.exe scripts/make_samples.py` | `.venv/bin/python scripts/make_samples.py` |
+| `verify_live.py` | Live verification (`--cases` runs the 8 quality-pass cases) | `.venv\Scripts\python.exe scripts/verify_live.py --cases` | `.venv/bin/python scripts/verify_live.py --cases` |
 - `tests/` — Offline unit, tool, regression, plan-pause, memory, guard, `AppTest` UI, and eval tests
 - `.streamlit/` — `config.toml` and `secrets.toml.example`
 - `docs/` — `DEPLOY.md`, `VERIFY_LIVE.md`, `QUALITY_PASS.md`

@@ -1,12 +1,20 @@
 """Verify Adzuna API credentials with a single lightweight request (run later with real keys)."""
 
+import argparse
+import sys
+from pathlib import Path
 
-from scout import config
-from scout.tools import JobsAPIError, adzuna_search
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scout import config  # noqa: E402
+from scout.tools import JobsAPIError, adzuna_search  # noqa: E402
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     """Run one Adzuna search and print status, count, and 3 sample titles."""
+    argparse.ArgumentParser(description="Verify Adzuna API credentials with one lightweight request.").parse_args(argv)
     app_id = config.ADZUNA_APP_ID.strip()
     app_key = config.ADZUNA_APP_KEY.strip()
     if not app_id or not app_key or "your_" in app_id or "your_" in app_key:

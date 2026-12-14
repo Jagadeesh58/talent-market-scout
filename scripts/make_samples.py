@@ -11,8 +11,12 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from scout import config
-from scout.cli import main as cli_main
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scout import config  # noqa: E402
+from scout.cli import main as cli_main  # noqa: E402
 
 SAMPLE_ARTIFACTS = ("brief.json", "brief.md", "stats.json", "questions.json")
 

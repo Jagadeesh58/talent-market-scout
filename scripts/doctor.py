@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import argparse
 import importlib.metadata
 import os
 import platform
 import sys
+from pathlib import Path
 from typing import Iterable
 
-from scout import __version__, config
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scout import __version__, config  # noqa: E402
 
 CORE_PACKAGES = ("langgraph", "langchain", "langchain-core", "pydantic", "streamlit")
 ENV_VAR_NAMES = (
@@ -86,7 +92,8 @@ def run_doctor(
 
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point for doctor script."""
-    _ = argv
+    parser = argparse.ArgumentParser(description="Check Python packages, env var names, models, and thresholds offline.")
+    parser.parse_args(argv)
     return run_doctor(live=True)
 
 

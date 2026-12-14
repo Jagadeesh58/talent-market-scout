@@ -2655,6 +2655,35 @@ def test_outlook_formula_sensitivity_and_shared_caption() -> None:
     assert cap_insuff in md
 
 
+@pytest.mark.parametrize(
+    "script_name",
+    ["doctor", "make_samples", "verify_live", "check_adzuna", "check_llm", "run_evals"],
+)
+def test_all_scripts_help_direct_and_module(script_name: str) -> None:
+    """Every script runs cleanly with --help both directly and via -m scripts.<name>."""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    r_direct = subprocess.run(
+        [sys.executable, f"scripts/{script_name}.py", "--help"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    assert r_direct.returncode == 0, r_direct.stderr
+    r_mod = subprocess.run(
+        [sys.executable, "-m", f"scripts.{script_name}", "--help"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    assert r_mod.returncode == 0, r_mod.stderr
+
+
 
 
 
