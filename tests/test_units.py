@@ -2561,6 +2561,61 @@ def test_python_compensation_caveats_and_market_size_sampled_counts() -> None:
     assert "Based on 5 verified annual salary disclosures, the median compensation is 150,000 USD" in br_c["summary"]
 
 
+def test_skill_verification_against_posting_text_and_diagnostics(monkeypatch) -> None:
+    """analyse_batch verifies LLM skills against posting text, rejects hallucinations, and records diagnostics."""
+    from scout import nodes
+    from scout.normalize import skill_supported
+    from scout.schemas import BatchExtraction, PostingExtraction
+
+    assert skill_supported("Python", "Python developer") is True
+    assert skill_supported("PostgreSQL", "Experience with Postgres") is True
+    assert skill_supported("AWS", "Deployed on Amazon Web Services") is True
+    assert skill_supported("Kubernetes", "Orchestration with K8s") is True
+    assert skill_supported("C++", "Systems programming in C++") is True
+    assert skill_supported("TensorFlow", "Python and SQL required") is False
+    assert skill_supported("React", "We need a reactive engineer") is False
+
+    class _HallucinatingLLM:
+        def invoke(self, _msgs):
+            return BatchExtraction(
+                items=[
+                    PostingExtraction(id="p1", relevant=True, skills=["Python", "Python", "TensorFlow", "React"]),
+                    PostingExtraction(id="p2", relevant=True, skills=[]),
+                ]
+            )
+
+    monkeypatch.setattr(nodes, "structured_chain", lambda schema, demo=False: _HallucinatingLLM())
+    batch = [
+        {"id": "p1", "title": "Data Analyst", "location": "Austin", "description": "Must know Python and Postgres."},
+        {"id": "p2", "title": "Data Analyst", "location": "Austin", "description": "Strong SQL required."},
+    ]
+    out = nodes.analyse_batch({"batch": batch, "role": "Data Analyst", "title_variants": ["Data Analyst"], "batch_no": 1, "n_batches": 1, "demo": True})
+    assert "skills_rejected" in out["quality_flags"]
+    r1, r2 = out["batch_results"]
+    assert "Python" in r1["skills"] and "PostgreSQL" in r1["skills"]
+    assert "TensorFlow" not in r1["skills"] and "React" not in r1["skills"]
+    assert r1["llm_skills_received"] == 4
+    assert r1["llm_skills_accepted"] == 1
+    assert r1["llm_skills_rejected"] == 2
+    assert r1["duplicates_removed"] == 1
+    assert r2["skills"] == ["SQL"]
+    assert r2["extraction_source"] == "fallback"
+
+    # Duplicate posting IDs do not inflate skill counts; count equals unique IDs
+    dup_posts = [batch[0], dict(batch[0]), batch[1]]
+    st = compute_stats(dup_posts, out["batch_results"], title_variants=["Data Analyst"], role="Data Analyst")
+    assert st["skill_diagnostics"]["rejected"] == 2
+    assert set(st["skill_diagnostics"]["rejected_skills"]) == {"TensorFlow", "React"}
+    for sk in st["skills"]:
+        assert sk["count"] == len(st["traceability"]["skills"][sk["skill"]])
+
+    # Regression: 10 postings with empty extraction -> empty_extraction_count == 10
+    p10 = [{"id": str(i), "title": "Data Analyst", "company": "C", "created": "2026-12-10T00:00:00Z", "country": "us"} for i in range(10)]
+    e10 = [{"id": str(i), "relevant": True, "skills": []} for i in range(10)]
+    st10 = compute_stats(p10, e10, title_variants=["Data Analyst"], role="Data Analyst")
+    assert st10["skill_diagnostics"]["empty_extraction_count"] == 10
+
+
 
 
 

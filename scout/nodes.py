@@ -38,6 +38,7 @@ from scout.normalize import (
     is_unsupported_country,
     resolve_country_answer,
     scan_skills,
+    skill_supported,
     strip_seniority,
     title_relevant,
 )
@@ -881,37 +882,72 @@ def analyse_batch(input: BatchInput) -> dict:
 
     filled_fallback = 0
     supplemented_fallback = 0
+    total_rejected = 0
     results: list[dict[str, Any]] = []
     for p in batch:
         pid = str(p.get("id", ""))
         title = str(p.get("title", ""))
         desc = str(p.get("description", ""))
-        kw_skills = scan_skills(f"{title} {desc}")
+        posting_text = f"{title} {desc}"
+        kw_skills = scan_skills(posting_text)
         if pid in extracted_by_id:
             item = dict(extracted_by_id[pid])
-            llm_skills = [canon_skill(str(s)) for s in item.get("skills", []) if canon_skill(str(s))]
-            merged_skills: list[str] = []
-            seen_sk: set[str] = set()
-            for sk in [*llm_skills, *kw_skills]:
+            raw_llm = [str(s) for s in item.get("skills", []) if str(s).strip()]
+            llm_received = len(raw_llm)
+            accepted_llm: list[str] = []
+            seen_llm: set[str] = set()
+            duplicates_removed = 0
+            rejected_names: list[str] = []
+            for raw_sk in raw_llm:
+                canon_sk = canon_skill(raw_sk)
+                if not canon_sk:
+                    continue
+                if not skill_supported(raw_sk, posting_text):
+                    rejected_names.append(canon_sk)
+                    continue
+                if canon_sk in seen_llm:
+                    duplicates_removed += 1
+                    continue
+                seen_llm.add(canon_sk)
+                accepted_llm.append(canon_sk)
+            total_rejected += len(rejected_names)
+
+            merged_skills: list[str] = list(accepted_llm)
+            seen_sk: set[str] = set(accepted_llm)
+            det_added = 0
+            for sk in kw_skills:
                 if sk and sk not in seen_sk:
                     seen_sk.add(sk)
                     merged_skills.append(sk)
-            if not llm_skills and kw_skills:
+                    det_added += 1
+            if not accepted_llm and kw_skills:
                 supplemented_fallback += 1
                 src = "fallback"
-            elif llm_skills and kw_skills:
+            elif accepted_llm and kw_skills:
                 src = "both"
-            elif llm_skills:
+            elif accepted_llm:
                 src = "llm"
             else:
                 src = "empty"
             item["skills"] = merged_skills
             item["extraction_source"] = src
+            item["llm_skills_received"] = llm_received
+            item["llm_skills_accepted"] = len(accepted_llm)
+            item["llm_skills_rejected"] = len(rejected_names)
+            item["rejected_skill_names"] = rejected_names[:10]
+            item["deterministic_found"] = det_added
+            item["duplicates_removed"] = duplicates_removed
             results.append(item)
         else:
             filled_fallback += 1
             fb = _fallback_extraction(p, variants)
             fb["extraction_source"] = "fallback" if fb.get("skills") else "empty"
+            fb["llm_skills_received"] = 0
+            fb["llm_skills_accepted"] = 0
+            fb["llm_skills_rejected"] = 0
+            fb["rejected_skill_names"] = []
+            fb["deterministic_found"] = len(fb.get("skills", []))
+            fb["duplicates_removed"] = 0
             results.append(fb)
 
     note = (
@@ -919,13 +955,15 @@ def analyse_batch(input: BatchInput) -> dict:
         if used_fallback
         else f"analyse_batch {input['batch_no']}/{input['n_batches']}: ok={len(extracted_by_id)}, "
         f"dropped_hallucinated={dropped_hallucinated}, filled_fallback={filled_fallback}, "
-        f"supplemented_fallback={supplemented_fallback}"
+        f"supplemented_fallback={supplemented_fallback}, skills_rejected={total_rejected}"
     )
     batch_flags: list[str] = []
     if used_fallback:
         batch_flags.append("llm_failure_batch")
     if used_fallback or filled_fallback > 0 or supplemented_fallback > 0:
         batch_flags.append("keyword_fallback_used")
+    if total_rejected > 0:
+        batch_flags.append("skills_rejected")
     return {"batch_results": results, "run_notes": [note], "quality_flags": batch_flags}
 
 

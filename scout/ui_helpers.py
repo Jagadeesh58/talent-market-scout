@@ -156,6 +156,7 @@ QUALITY_FLAG_MESSAGES: dict[str, str] = {
     "thin_data": "Fewer than 30 relevant postings were available; findings are directional.",
     "pay_data_sparse": "Fewer than 5 postings had verifiable pay, so the salary band was suppressed.",
     "low_skill_coverage": "Too few postings mentioned extractable skills; skill insights are thin.",
+    "skills_rejected": "Some model-extracted skills were not found in the posting text and were excluded.",
     "fetch_budget_exceeded": "Fetching hit the time budget, so only postings collected so far were analysed.",
 }
 

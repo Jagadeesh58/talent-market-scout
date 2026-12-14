@@ -302,26 +302,50 @@ def compute_stats(
     else:
         p25 = med_sal = p75 = min_sal = max_sal = None
 
-    # Skills (counted ONCE per posting, canonicalized)
+    # Skills (counted ONCE per unique posting ID, canonicalized)
     skill_counts: Counter[str] = Counter()
     skill_posting_ids: dict[str, list[str]] = {}
     posts_with_skills = 0
     llm_extraction_count = 0
     deterministic_fallback_count = 0
     empty_extraction_count = 0
+    llm_skills_received = 0
+    llm_skills_accepted = 0
+    llm_skills_rejected = 0
+    deterministic_found = 0
+    duplicates_removed = 0
+    rejected_skill_names: list[str] = []
+    seen_rejected_names: set[str] = set()
+    extraction_sources: Counter[str] = Counter()
     skill_posts_sample: list[dict[str, Any]] = []
+    seen_skill_pids: set[str] = set()
 
     effective_role = role
     for p in relevant_posts:
         pid = str(p.get("id", ""))
+        if pid in seen_skill_pids:
+            continue
+        if pid:
+            seen_skill_pids.add(pid)
         ext = ext_by_id.get(pid, {})
+        llm_skills_received += int(ext.get("llm_skills_received", 0))
+        llm_skills_accepted += int(ext.get("llm_skills_accepted", 0))
+        llm_skills_rejected += int(ext.get("llm_skills_rejected", 0))
+        deterministic_found += int(ext.get("deterministic_found", 0))
+        duplicates_removed += int(ext.get("duplicates_removed", 0))
+        for rname in ext.get("rejected_skill_names", []):
+            r_str = str(rname).strip()
+            if r_str and r_str not in seen_rejected_names and len(rejected_skill_names) < 10:
+                seen_rejected_names.add(r_str)
+                rejected_skill_names.append(r_str)
         raw_skills = ext.get("skills", [])
         canon_set = {
             canon_skill(s)
             for s in raw_skills
             if canon_skill(s) and not is_generic_or_role_skill(canon_skill(s), effective_role)
         }
-        src = str(ext.get("extraction_source", ""))
+        src = str(ext.get("extraction_source", "")) or "empty"
+        extraction_sources[src] += 1
         if canon_set:
             posts_with_skills += 1
             skill_posts_sample.append(p)
@@ -332,8 +356,10 @@ def compute_stats(
         else:
             empty_extraction_count += 1
         for sk in canon_set:
-            skill_counts[sk] += 1
-            skill_posting_ids.setdefault(sk, []).append(pid)
+            ids_for_sk = skill_posting_ids.setdefault(sk, [])
+            if pid not in ids_for_sk:
+                ids_for_sk.append(pid)
+                skill_counts[sk] += 1
 
     skill_coverage = round(posts_with_skills / n_rel, 3) if n_rel else 0.0
     top_skills = [
@@ -641,6 +667,16 @@ def compute_stats(
         "skills": top_skills,
         "posts_with_skills": posts_with_skills,
         "skill_coverage": skill_coverage,
+        "skill_diagnostics": {
+            "llm_skills_received": llm_skills_received,
+            "accepted": llm_skills_accepted,
+            "rejected": llm_skills_rejected,
+            "rejected_skills": rejected_skill_names[:10],
+            "deterministic_found": deterministic_found,
+            "duplicates_removed": duplicates_removed,
+            "empty_extraction_count": empty_extraction_count,
+            "extraction_sources": dict(extraction_sources),
+        },
         "traceability": {
             "relevant_posting_ids": [str(p.get("id", "")) for p in relevant_posts],
             "salary_posting_ids": {

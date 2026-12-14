@@ -316,6 +316,8 @@ ALIASES: dict[str, str] = {
     "rest api": "REST APIs",
     "rest apis": "REST APIs",
     "restful": "REST APIs",
+    "restful api": "REST APIs",
+    "restful apis": "REST APIs",
     "microservices": "Microservices",
     "agile": "Agile",
     "scrum": "Scrum",
@@ -945,6 +947,40 @@ def canon_skill(skill: str) -> str:
     if not cleaned:
         return ""
     return ALIASES.get(cleaned.lower(), cleaned)
+
+
+_CANON_TO_ALIASES: dict[str, set[str]] = {}
+for _k, _v in ALIASES.items():
+    _CANON_TO_ALIASES.setdefault(_v, set()).add(_k)
+
+
+def skill_supported(skill: str, text: str) -> bool:
+    """Return True if `skill` (canonical name or known alias) appears in `text` at token boundaries."""
+    cleaned = _WS_RE.sub(" ", str(skill or "").strip())
+    if not cleaned or not text:
+        return False
+    canon = canon_skill(cleaned)
+    norm_text = _WS_RE.sub(" ", str(text))
+    low_text = norm_text.lower()
+
+    candidates: set[str] = {cleaned.lower(), canon.lower()}
+    if canon in _CANON_TO_ALIASES:
+        candidates.update(_CANON_TO_ALIASES[canon])
+
+    for phrase in candidates:
+        if not phrase:
+            continue
+        if len(phrase) <= 2 and phrase.isalpha():
+            # Short 1-2 letter abbreviations (R, Go, C) require exact token match; single-letter requires uppercase.
+            pat = rf"(?<![A-Za-z0-9_]){re.escape(phrase.upper() if len(phrase) == 1 else phrase)}(?![A-Za-z0-9_])"
+            target = norm_text if len(phrase) == 1 else low_text
+            if re.search(pat, target):
+                return True
+            continue
+        pat = rf"(?<![A-Za-z0-9_]){re.escape(phrase)}(?![A-Za-z0-9_])"
+        if re.search(pat, low_text):
+            return True
+    return False
 
 
 GENERIC_SKILL_TERMS: frozenset[str] = frozenset({
