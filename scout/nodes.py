@@ -139,9 +139,6 @@ def fan_out(state: AgentState) -> list[Send] | str:
     ]
 
 
-# --- Stub nodes (replaced by real implementations in Phases 5-8) ---
-
-
 def _parse_answers(resume_value: Any, questions: list[str]) -> list[str]:
     """Normalize human resume payload (list, dict, or str) into answers aligned with questions."""
     if isinstance(resume_value, list):
@@ -1221,7 +1218,15 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
         ass_cnt = int(sal_data.get("assumed_annual_count", 0))
         sal_cur = str(sal_data.get("currency", default_currency_for_country(country)))
         if disclosed_count < 5:
-            comp_sentence = f"Too few postings disclosed pay ({disclosed_count}) for a reliable salary figure."
+            if ver_cnt == 0 and ass_cnt > 0:
+                pron = "its" if ass_cnt == 1 else "their"
+                noun = "posting" if ass_cnt == 1 else "postings"
+                comp_sentence = (
+                    f"{ass_cnt} {noun} disclosed a salary figure, but {pron} annual period could not be "
+                    f"independently verified. Too few postings disclosed pay ({disclosed_count}) for a reliable salary figure."
+                )
+            else:
+                comp_sentence = f"Too few postings disclosed pay ({disclosed_count}) for a reliable salary figure."
         elif ver_cnt < 5:
             verb = "has" if ver_cnt == 1 else "have"
             comp_sentence = (
@@ -1234,6 +1239,11 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
                 f"Based on {ver_cnt} verified annual salary disclosures, the median compensation is "
                 f"{round(float(sal_data['median'])):,} {sal_cur} "
                 f"(middle 50%: {round(float(sal_data['p25'])):,}–{round(float(sal_data['p75'])):,} {sal_cur})."
+                + (
+                    f" ({ass_cnt} assumed-annual disclosure{'s' if ass_cnt != 1 else ''} excluded from verified percentiles.)"
+                    if ass_cnt > 0
+                    else ""
+                )
             )
         summary = f"{summary.rstrip()} {comp_sentence}"
 
@@ -1255,6 +1265,7 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
                 f"broadened from {location or country.upper()} due to low local posting volume."
             )
 
+        fact_allowed_by_id = {str(f.get("id", "")): set(_extract_numbers(json.dumps(f))) for f in facts}
         insights = []
         for f in facts:
             fid = str(f.get("id", ""))
@@ -1263,7 +1274,8 @@ def write_brief(state: AgentState, *, store: BaseStore | None = None) -> dict:
                 txt = default_txt
             else:
                 txt = narrative_by_id.get(fid, default_txt)
-                if not txt or not _numbers_allowed(txt, allowed_nums):
+                fact_nums = fact_allowed_by_id.get(fid, allowed_nums)
+                if not txt or not _numbers_allowed(txt, fact_nums):
                     if fid in narrative_by_id:
                         msg = f"write_brief: number guard replaced '{fid}' insight with default_text"
                         notes_log.append(msg)

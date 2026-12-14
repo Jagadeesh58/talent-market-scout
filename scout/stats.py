@@ -71,8 +71,9 @@ def compute_outlook(
             "reason": f"Low evidence (n={relevant}): data is too thin to score employer demand reliably{skill_suffix}",
         }
 
-    vol_count = total_available if (total_available is not None and total_available > 0) else relevant
-    volume = 0 if vol_count < 30 else (1 if vol_count < 100 else 2)
+    # Score volume strictly from examined relevant postings, not unverified Adzuna search-match totals.
+    _ = total_available
+    volume = 0 if relevant < 30 else (1 if relevant < 100 else 2)
     # Fetch sorts by date, so freshness is biased by sampling and excluded from difficulty scoring.
     _ = share_14d
     skill_stack = 0 if insufficient_skill_data else (0 if skills_over_35_pct <= 2 else (1 if skills_over_35_pct <= 5 else 2))
@@ -149,9 +150,18 @@ def _pick_evidence(
     used_ids: set[str],
     limit: int = 3,
 ) -> list[dict[str, str]]:
-    """Pick up to `limit` evidence refs from candidates, avoiding ids already used under other insights."""
-    fresh = [p for p in candidates if str(p.get("id", "")) not in used_ids]
-    chosen = fresh[:limit] if fresh else candidates[:limit]
+    """Pick up to `limit` unique evidence refs from candidates, avoiding ids already used under other insights."""
+    unique_candidates: list[dict[str, Any]] = []
+    seen_local: set[str] = set()
+    for p in candidates:
+        pid = str(p.get("id", ""))
+        if pid and pid in seen_local:
+            continue
+        if pid:
+            seen_local.add(pid)
+        unique_candidates.append(p)
+    fresh = [p for p in unique_candidates if str(p.get("id", "")) not in used_ids]
+    chosen = fresh[:limit] if fresh else unique_candidates[:limit]
     for p in chosen:
         pid = str(p.get("id", ""))
         if pid:
@@ -288,13 +298,21 @@ def compute_stats(
         converted_val = convert(float(norm["annual_amount"]), local_cur, target_currency)
         salary_pairs.append((converted_val, p, is_assumed))
 
-    outliers_dropped = 0
-    if len(salary_pairs) >= 5:
-        prelim_med = percentile(sorted(v for v, _, _ in salary_pairs), 0.5)
-        if prelim_med and prelim_med > 0:
-            filtered_pairs = [(v, p, a) for v, p, a in salary_pairs if (prelim_med / 10.0) <= v <= (prelim_med * 10.0)]
-            outliers_dropped = len(salary_pairs) - len(filtered_pairs)
-            salary_pairs = filtered_pairs
+    def _filter_cohort_outliers(
+        pairs: list[tuple[float, dict[str, Any], bool]],
+    ) -> tuple[list[tuple[float, dict[str, Any], bool]], int]:
+        if len(pairs) < 5:
+            return pairs, 0
+        cohort_med = percentile(sorted(v for v, _, _ in pairs), 0.5)
+        if not cohort_med or cohort_med <= 0:
+            return pairs, 0
+        kept = [(v, p, a) for v, p, a in pairs if (cohort_med / 10.0) <= v <= (cohort_med * 10.0)]
+        return kept, len(pairs) - len(kept)
+
+    verified_pairs, v_dropped = _filter_cohort_outliers([item for item in salary_pairs if not item[2]])
+    assumed_pairs, a_dropped = _filter_cohort_outliers([item for item in salary_pairs if item[2]])
+    outliers_dropped = v_dropped + a_dropped
+    salary_pairs = verified_pairs + assumed_pairs
 
     salary_pairs.sort(key=lambda item: item[0])
     converted_vals = [v for v, _, _ in salary_pairs]
@@ -570,7 +588,7 @@ def compute_stats(
             "id": "skills",
             "n_postings": n_rel,
             "agreement": skill_coverage,
-            "confidence": confidence_for(n_rel, skill_coverage),
+            "confidence": "Low" if insufficient_skill_data else confidence_for(n_rel, skill_coverage),
             "data": {
                 "top_skills": formatted_top_skills,
                 "pct_mentioning_skills": round(skill_coverage * 100),

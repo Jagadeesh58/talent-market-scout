@@ -55,4 +55,3 @@ Always run Python from the virtual environment (`-m` runs scripts as modules so 
    ```powershell
    .venv\Scripts\python.exe -m scout.cli --role "Data Analyst" --location Bangalore --approve-plan --out output/live_plan
    ```
-3. **Record your findings** in `docs/QUALITY_PASS.md` by opening 2 evidence links per brief and verifying the numbers match.

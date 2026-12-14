@@ -187,7 +187,7 @@ def test_confidence_thresholds_and_outlook_rules() -> None:
 
 
 def test_market_size_fact_and_outlook_volume() -> None:
-    """total_available populates market_size fact and drives the outlook volume score."""
+    """total_available populates market_size fact while outlook volume is scored from examined relevant postings."""
     postings = [
         {"id": str(i), "title": "Data Analyst", "company": f"Co{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
         for i in range(15)
@@ -198,7 +198,15 @@ def test_market_size_fact_and_outlook_volume() -> None:
     ms_fact = next(f for f in st["facts"] if f["id"] == "market_size")
     assert ms_fact["data"]["total_available"] == 250
     assert "250" in ms_fact["default_text"]
-    assert "volume=2/2" in st["outlook"]["reason"]
+    assert "volume=0/2" in st["outlook"]["reason"]
+
+    postings_120 = [
+        {"id": str(i), "title": "Data Analyst", "company": f"Co{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
+        for i in range(120)
+    ]
+    exts_120 = [{"id": str(i), "relevant": True, "skills": [], "seniority": "mid", "work_mode": "remote"} for i in range(120)]
+    st_120 = compute_stats(postings_120, exts_120, title_variants=["Data Analyst"], total_available=250)
+    assert "volume=2/2" in st_120["outlook"]["reason"]
 
 
 def test_relevance_requires_both_llm_and_title_relevant() -> None:
@@ -305,12 +313,12 @@ def test_outlook_estimated_relevant_market_and_low_evidence_cap() -> None:
     ]
     exts = [{"id": str(i), "relevant": i < 15, "skills": [], "seniority": "senior", "work_mode": "remote"} for i in range(30)]
     st = compute_stats(posts, exts, title_variants=["Data Analyst"], total_available=100)
-    assert "volume=1/2" in st["outlook"]["reason"]
+    assert "volume=0/2" in st["outlook"]["reason"]
 
-    # Low evidence (n=12 < 15) caps Hard to fill -> Competitive with "low evidence (n=12)"
-    capped = compute_outlook(12, 0.9, 6, 0.8, total_available=500, low_evidence=True)
+    # Low evidence (n=35 < 50) caps Hard to fill -> Competitive with "low evidence (n=35)"
+    capped = compute_outlook(35, 0.9, 6, 0.8, total_available=500, low_evidence=True)
     assert capped["label"] == "Competitive"
-    assert "low evidence (n=12)" in capped["reason"].lower()
+    assert "low evidence (n=35)" in capped["reason"].lower()
 
 
 def test_gig_and_ai_trainer_postings_excluded() -> None:
@@ -378,10 +386,10 @@ def test_outlook_prints_capped_only_when_downgraded() -> None:
     assert "capped" not in not_downgraded["reason"].lower()
     assert "low evidence (n=20)" in not_downgraded["reason"].lower()
 
-    downgraded = compute_outlook(20, 0.9, 6, 0.8, total_available=500, low_evidence=True)
+    downgraded = compute_outlook(35, 0.9, 6, 0.8, total_available=500, low_evidence=True)
     assert downgraded["label"] == "Competitive"
     assert "capped" in downgraded["reason"].lower()
-    assert "low evidence (n=20)" in downgraded["reason"].lower()
+    assert "low evidence (n=35)" in downgraded["reason"].lower()
 
 
 def test_skill_stack_uses_skill_bearing_postings_denominator() -> None:
@@ -2414,8 +2422,10 @@ def test_samples_do_not_drift_and_validate_against_schema() -> None:
         model = MarketBrief(**brief)
         assert model.data_source == "live"
         assert stats.get("data_source") == "live"
-        if "provenance" not in stats:
-            warnings.warn(f"{sdir.name}/stats.json has no provenance block (kept pre-P0-6 sample).", UserWarning)
+        assert "provenance" in stats and isinstance(stats["provenance"], dict), (
+            f"{sdir.name}/stats.json is missing required provenance block"
+        )
+        assert model.provenance is not None, f"{sdir.name}/brief.json is missing required provenance block"
         if "keyword_fallback_used" in brief.get("quality_flags", []):
             warnings.warn(f"{sdir.name}/brief.json contains keyword_fallback_used.", UserWarning)
 
@@ -2623,10 +2633,10 @@ def test_outlook_formula_sensitivity_and_shared_caption() -> None:
     from scout.stats import compute_outlook, outlook_caption
     from scout.ui_helpers import plain_outlook_summary
 
-    low = compute_outlook(50, 1.0, 1, 0.10, total_available=20)
-    mid_vol = compute_outlook(50, 1.0, 1, 0.10, total_available=120)
-    mid_sk = compute_outlook(50, 1.0, 6, 0.10, total_available=120)
-    high_all = compute_outlook(50, 1.0, 6, 0.60, total_available=120)
+    low = compute_outlook(20, 1.0, 1, 0.10, total_available=500)
+    mid_vol = compute_outlook(120, 1.0, 1, 0.10, total_available=20)
+    mid_sk = compute_outlook(120, 1.0, 6, 0.10, total_available=20)
+    high_all = compute_outlook(120, 1.0, 6, 0.60, total_available=20)
     assert low["label"] == "Favourable"
     assert mid_vol["label"] == "Competitive"
     assert mid_sk["label"] == "Competitive"
@@ -2688,7 +2698,6 @@ def test_all_scripts_help_direct_and_module(script_name: str) -> None:
 def test_sample_consistency_and_policy_invariants(sample_name: str) -> None:
     """Verify committed sample artifacts obey salary-threshold, market-size, and outlook invariants."""
     import json
-    import warnings
     from pathlib import Path
 
     sample_dir = Path(__file__).resolve().parent.parent / "samples" / sample_name
@@ -2697,18 +2706,16 @@ def test_sample_consistency_and_policy_invariants(sample_name: str) -> None:
 
     assert brief.get("data_source") == "live"
     assert stats.get("data_source") == "live"
-
-    if not stats.get("provenance"):
-        warnings.warn(
-            f"samples/{sample_name}/stats.json predates provenance/P0-6; skipping strict post-P0-6 invariants.",
-            stacklevel=1,
-        )
-        return
+    assert stats.get("provenance"), f"samples/{sample_name}/stats.json missing provenance block"
 
     sal = stats["salary"]
     disclosed = int(sal.get("disclosed_count", 0))
     verified = int(sal.get("verified_count", 0))
     assumed = int(sal.get("assumed_annual_count", 0))
+
+    comp_fact = next(f for f in stats.get("facts", []) if f.get("id") == "compensation")
+    comp_ins = next(i for i in brief.get("insights", []) if i.get("id") == "compensation")
+    assert comp_fact.get("confidence") == comp_ins.get("confidence")
 
     if disclosed < 5:
         for key in ("p25", "median", "p75", "min_val", "max_val"):
@@ -2716,7 +2723,8 @@ def test_sample_consistency_and_policy_invariants(sample_name: str) -> None:
         assert brief["recommendations"].get("salary_band") is None
     elif verified < 5:
         assert sal.get("is_indicative") is True
-        assert sal.get("confidence") == "Low"
+        assert comp_fact.get("confidence") == "Low"
+        assert comp_ins.get("confidence") == "Low"
     else:
         assert sal.get("is_indicative") is False
 
@@ -2734,6 +2742,94 @@ def test_sample_consistency_and_policy_invariants(sample_name: str) -> None:
         assert ms_insights[0]["n_postings"] == expected_n
 
     assert brief["hiring_outlook"]["reason"] == stats["outlook"]["reason"]
+
+
+def test_verified_and_assumed_outliers_filtered_independently() -> None:
+    """Assumed salary cluster cannot cause legitimate verified salaries to be dropped as outliers."""
+    posts = []
+    exts = []
+    # 5 verified salaries around $100k
+    for i in range(5):
+        posts.append({
+            "id": f"v{i}", "title": "Data Analyst", "company": f"V{i}",
+            "created": "2026-12-10T00:00:00Z", "country": "us",
+            "salary_min": 100000 + i * 2000, "salary_max": 100000 + i * 2000, "salary_period": "year",
+        })
+        exts.append({"id": f"v{i}", "relevant": True, "skills": ["SQL"]})
+    # 10 assumed salaries at $2,000,000 (which would make $100k < prelim_med/10 if pooled together!)
+    for i in range(10):
+        posts.append({
+            "id": f"a{i}", "title": "Data Analyst", "company": f"A{i}",
+            "created": "2026-12-10T00:00:00Z", "country": "us",
+            "salary_min": 2000000, "salary_max": 2000000,
+        })
+        exts.append({"id": f"a{i}", "relevant": True, "skills": ["SQL"]})
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"])
+    assert st["salary"]["verified_count"] == 5
+    assert st["salary"]["assumed_annual_count"] == 10
+    assert st["salary"]["outliers_dropped"] == 0
+    assert st["salary"]["median"] == 104000.0
+
+
+def test_skills_confidence_capped_low_when_insufficient_skill_data() -> None:
+    """Even with >=15 relevant postings and >=40% coverage, <10 skill-bearing postings caps skills confidence at Low."""
+    posts = [
+        {"id": str(i), "title": "Data Analyst", "company": f"C{i}", "created": "2026-12-10T00:00:00Z", "country": "us"}
+        for i in range(18)
+    ]
+    exts = [
+        {"id": str(i), "relevant": True, "skills": ["SQL"] if i < 9 else []}
+        for i in range(18)
+    ]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"])
+    skills_fact = next(f for f in st["facts"] if f["id"] == "skills")
+    assert skills_fact["confidence"] == "Low"
+
+
+def test_write_brief_per_fact_number_guard(monkeypatch) -> None:
+    """Number guard validates each insight against its own fact rather than all facts combined."""
+    from scout import nodes as nodes_mod
+    from scout.schemas import BriefNarrative, InsightText
+
+    posts = [
+        {"id": str(i), "title": "Data Analyst", "company": f"Co{i % 3}", "created": "2026-12-10T00:00:00Z", "country": "us"}
+        for i in range(32)
+    ]
+    exts = [{"id": str(i), "relevant": True, "skills": ["SQL"]} for i in range(32)]
+    st = compute_stats(posts, exts, title_variants=["Data Analyst"], total_available=777)
+
+    class _CrossFactChain:
+        def invoke(self, *a, **kw):
+            # 777 belongs to market_size, NOT employers!
+            return BriefNarrative(
+                summary="Adzuna reports about 777 search matches for Data Analyst.",
+                suggested_title="Data Analyst",
+                insights=[
+                    InsightText(id="market_size", text="ignore"),
+                    InsightText(id="demand", text="32 postings of 32 unique listings (100%) were relevant."),
+                    InsightText(id="recency", text="Among the newest 32 listings sampled, median age is 4.0 days and 100% were posted in the last 14 days."),
+                    InsightText(id="employers", text="Top employers hired 777 people."),
+                    InsightText(id="compensation", text="ignore"),
+                    InsightText(id="skills", text="Most-requested skills (100% of postings mention >=1 tool): SQL (32 of 32 postings)."),
+                ],
+            )
+
+    monkeypatch.setattr(nodes_mod, "structured_chain", lambda schema, demo=False: _CrossFactChain())
+    out = nodes_mod.write_brief(
+        {
+            "request": {"role": "Data Analyst", "location": "Austin", "country": "us"},
+            "raw_request": {"role": "Data Analyst", "location": "Austin"},
+            "stats": st,
+            "postings": posts,
+            "qa_log": [],
+            "assumptions": [],
+            "run_notes": [],
+            "use_mock_jobs": True,
+        }
+    )
+    emp_ins = next(i for i in out["brief"]["insights"] if i["id"] == "employers")
+    assert "777" not in emp_ins["text"]
+    assert any("number guard replaced 'employers'" in n for n in out["run_notes"])
 
 
 
