@@ -1,15 +1,15 @@
 {
   "counts": {
     "raw_fetched": 200,
-    "unique": 150,
+    "unique": 151,
     "relevant": 56,
-    "total_available": 4041,
-    "reported_search_matches": 4041,
-    "sampled_unique_postings": 150,
+    "total_available": 4045,
+    "reported_search_matches": 4045,
+    "sampled_unique_postings": 151,
     "relevant_postings": 56
   },
   "recency": {
-    "median_age_days": 0.8,
+    "median_age_days": 0.9,
     "within_7d_share": 1.0,
     "within_14d_share": 1.0,
     "within_30d_share": 1.0
@@ -17,8 +17,8 @@
   "top_employers": [
     {
       "name": "Pinnacle Technical Resources",
-      "count": 9,
-      "share": 0.161
+      "count": 10,
+      "share": 0.179
     },
     {
       "name": "Maximus",
@@ -31,9 +31,9 @@
       "share": 0.089
     },
     {
-      "name": "Oracle",
-      "count": 4,
-      "share": 0.071
+      "name": "SynergisticIT",
+      "count": 3,
+      "share": 0.054
     },
     {
       "name": "JPMorgan Chase Bank, N.A.",
@@ -66,16 +66,16 @@
   "salary": {
     "currency": "USD",
     "period": "annual",
-    "p25": 112000.0,
+    "p25": 109000.0,
     "median": 140000.0,
     "p75": 152000.0,
     "min_val": 90000.0,
     "max_val": 198000.0,
     "raw_with_salary": 56,
     "missing_salary": 0,
-    "disclosed_count": 29,
-    "disclosure_rate": 0.518,
-    "predicted_excluded": 26,
+    "disclosed_count": 32,
+    "disclosure_rate": 0.571,
+    "predicted_excluded": 23,
     "unknown_period_excluded": 0,
     "ambiguous_period_excluded": 0,
     "stipend_excluded": 0,
@@ -88,12 +88,36 @@
     "daily_converted": 0,
     "weekly_converted": 0,
     "monthly_converted": 0,
-    "annual_count": 29,
+    "annual_count": 32,
     "verified_count": 1,
-    "assumed_annual_count": 28,
+    "assumed_annual_count": 31,
     "is_indicative": true
   },
   "skills": [
+    {
+      "skill": "Java",
+      "count": 9,
+      "share": 0.161,
+      "posting_ids": [
+        "6003322207",
+        "6003322144",
+        "6003009992",
+        "6003006375",
+        "6002990143"
+      ]
+    },
+    {
+      "skill": "SQL",
+      "count": 8,
+      "share": 0.143,
+      "posting_ids": [
+        "6003322144",
+        "6002987290",
+        "6002289368",
+        "6000451682",
+        "6000451685"
+      ]
+    },
     {
       "skill": ".NET",
       "count": 8,
@@ -131,30 +155,6 @@
       ]
     },
     {
-      "skill": "Java",
-      "count": 7,
-      "share": 0.125,
-      "posting_ids": [
-        "6003009992",
-        "6003006375",
-        "6002990143",
-        "6002982882",
-        "6002706354"
-      ]
-    },
-    {
-      "skill": "SQL",
-      "count": 7,
-      "share": 0.125,
-      "posting_ids": [
-        "6002987290",
-        "6002289368",
-        "6000451682",
-        "6000451685",
-        "6000451679"
-      ]
-    },
-    {
       "skill": "TypeScript",
       "count": 6,
       "share": 0.107,
@@ -179,18 +179,40 @@
       ]
     },
     {
-      "skill": "Oracle",
+      "skill": "Machine Learning",
       "count": 4,
       "share": 0.071,
       "posting_ids": [
-        "6002718685",
-        "6002718616",
-        "6002718582",
+        "6003322343",
+        "6002983005",
+        "6002974055",
+        "6002176116"
+      ]
+    },
+    {
+      "skill": "Azure",
+      "count": 4,
+      "share": 0.071,
+      "posting_ids": [
+        "6003322207",
+        "6002985144",
+        "6002983005",
+        "6000583274"
+      ]
+    },
+    {
+      "skill": "Spring Boot",
+      "count": 4,
+      "share": 0.071,
+      "posting_ids": [
+        "6003322144",
+        "6002990143",
+        "6002982882",
         "6000301951"
       ]
     },
     {
-      "skill": "Vue.js",
+      "skill": "C#",
       "count": 4,
       "share": 0.071,
       "posting_ids": [
@@ -223,7 +245,7 @@
       ]
     },
     {
-      "skill": "C#",
+      "skill": "Vue.js",
       "count": 4,
       "share": 0.071,
       "posting_ids": [
@@ -234,55 +256,42 @@
       ]
     },
     {
-      "skill": "Agile",
+      "skill": "Microservices",
       "count": 3,
       "share": 0.054,
       "posting_ids": [
-        "6003009992",
-        "6003006375",
-        "6003006326"
-      ]
-    },
-    {
-      "skill": "Spring Boot",
-      "count": 3,
-      "share": 0.054,
-      "posting_ids": [
-        "6002990143",
-        "6002982882",
+        "6003322343",
+        "6000583274",
         "6000301951"
-      ]
-    },
-    {
-      "skill": "Azure",
-      "count": 3,
-      "share": 0.054,
-      "posting_ids": [
-        "6002985144",
-        "6002983005",
-        "6000583274"
       ]
     }
   ],
-  "posts_with_skills": 33,
-  "skill_coverage": 0.589,
+  "posts_with_skills": 34,
+  "skill_coverage": 0.607,
   "skill_diagnostics": {
-    "llm_skills_received": 88,
-    "accepted": 88,
-    "rejected": 0,
-    "rejected_skills": [],
-    "deterministic_found": 26,
+    "llm_skills_received": 136,
+    "accepted": 134,
+    "rejected": 2,
+    "rejected_skills": [
+      "Siemens Building automation system",
+      "Johnson Controls"
+    ],
+    "deterministic_found": 39,
     "duplicates_removed": 0,
-    "empty_extraction_count": 23,
+    "keyword_supplement_count": 11,
+    "empty_extraction_count": 22,
     "extraction_sources": {
+      "fallback": 2,
+      "both": 29,
       "llm": 3,
-      "both": 27,
-      "empty": 23,
-      "fallback": 3
+      "empty": 22
     }
   },
   "traceability": {
     "relevant_posting_ids": [
+      "6003322343",
+      "6003322207",
+      "6003322144",
       "6003097843",
       "6003009992",
       "6003009081",
@@ -306,11 +315,8 @@
       "6002977040",
       "6002975956",
       "6002974055",
-      "6002960732",
       "6002718685",
       "6002718616",
-      "6002718582",
-      "6002718407",
       "6002706354",
       "6002289368",
       "6002286172",
@@ -351,9 +357,12 @@
         "6003009101",
         "6002987290",
         "6002984421",
+        "6003322343",
+        "6003322144",
         "6002990143",
         "6000583274",
         "6002983702",
+        "6003322207",
         "6002988255",
         "6002984633",
         "6000451682",
@@ -376,6 +385,70 @@
       ]
     },
     "skills": {
+      "Machine Learning": [
+        "6003322343",
+        "6002983005",
+        "6002974055",
+        "6002176116"
+      ],
+      "Microservices": [
+        "6003322343",
+        "6000583274",
+        "6000301951"
+      ],
+      "MongoDB": [
+        "6003322207"
+      ],
+      "Kubernetes": [
+        "6003322207",
+        "6002289368"
+      ],
+      "Azure": [
+        "6003322207",
+        "6002985144",
+        "6002983005",
+        "6000583274"
+      ],
+      "Java": [
+        "6003322207",
+        "6003322144",
+        "6003009992",
+        "6003006375",
+        "6002990143",
+        "6002982882",
+        "6002706354",
+        "6001429735",
+        "6000301951"
+      ],
+      "Kafka": [
+        "6003322207",
+        "6001443450"
+      ],
+      "Data Warehousing": [
+        "6003322144"
+      ],
+      "Git": [
+        "6003322144"
+      ],
+      "Spring Boot": [
+        "6003322144",
+        "6002990143",
+        "6002982882",
+        "6000301951"
+      ],
+      "SQL": [
+        "6003322144",
+        "6002987290",
+        "6002289368",
+        "6000451682",
+        "6000451685",
+        "6000451679",
+        "6000451678",
+        "6000301951"
+      ],
+      "REST": [
+        "6003322144"
+      ],
       ".NET": [
         "6003097843",
         "6002983702",
@@ -385,15 +458,6 @@
         "6000451685",
         "6000451679",
         "6000451678"
-      ],
-      "Java": [
-        "6003009992",
-        "6003006375",
-        "6002990143",
-        "6002982882",
-        "6002706354",
-        "6001429735",
-        "6000301951"
       ],
       "Agile": [
         "6003009992",
@@ -442,23 +506,6 @@
       "Angular": [
         "6002990143"
       ],
-      "Spring Boot": [
-        "6002990143",
-        "6002982882",
-        "6000301951"
-      ],
-      "SQL": [
-        "6002987290",
-        "6002289368",
-        "6000451682",
-        "6000451685",
-        "6000451679",
-        "6000451678",
-        "6000301951"
-      ],
-      "HackerRank": [
-        "6002987290"
-      ],
       "Apache Spark": [
         "6002987290"
       ],
@@ -466,30 +513,17 @@
         "6002985144",
         "6000583274"
       ],
-      "Azure": [
-        "6002985144",
-        "6002983005",
-        "6000583274"
-      ],
-      "Siebel": [
-        "6002985144"
-      ],
       "Dynamics 365": [
         "6002985144"
       ],
       "AWS Bedrock": [
         "6002984682"
       ],
-      "Google Cloud": [
-        "6002984421"
-      ],
       "Ab Initio": [
         "6002984421"
       ],
-      "Machine Learning": [
-        "6002983005",
-        "6002974055",
-        "6002176116"
+      "Google Cloud": [
+        "6002984421"
       ],
       "Databricks": [
         "6002983005"
@@ -509,17 +543,13 @@
       "Linux": [
         "6002974055"
       ],
+      "Oracle Cloud Infrastructure (OCI)": [
+        "6002718685"
+      ],
       "Oracle": [
         "6002718685",
         "6002718616",
-        "6002718582",
         "6000301951"
-      ],
-      "OCI": [
-        "6002718685"
-      ],
-      "Data Analytics": [
-        "6002718407"
       ],
       "Go": [
         "6002706354"
@@ -527,16 +557,10 @@
       "Apache Iceberg": [
         "6002289368"
       ],
-      "Kubernetes": [
-        "6002289368"
-      ],
       "Trino": [
         "6002289368"
       ],
       "Node.js": [
-        "6001443450"
-      ],
-      "Kafka": [
         "6001443450"
       ],
       "PostgreSQL": [
@@ -548,11 +572,7 @@
       "Azure Cosmos DB": [
         "6000583274"
       ],
-      "Microservices": [
-        "6000583274",
-        "6000301951"
-      ],
-      "Vue.js": [
+      "C#": [
         "6000451682",
         "6000451685",
         "6000451679",
@@ -570,7 +590,7 @@
         "6000451679",
         "6000451678"
       ],
-      "C#": [
+      "Vue.js": [
         "6000451682",
         "6000451685",
         "6000451679",
@@ -578,6 +598,23 @@
       ]
     },
     "employers": {
+      "SynergisticIT": [
+        "6003322343",
+        "6003322144",
+        "6002987290"
+      ],
+      "Pinnacle Technical Resources": [
+        "6003322207",
+        "6002990213",
+        "6002990143",
+        "6002988255",
+        "6002985144",
+        "6002984682",
+        "6002984633",
+        "6002984421",
+        "6002983702",
+        "6002982882"
+      ],
       "Simplex": [
         "6003097843"
       ],
@@ -599,20 +636,6 @@
       "Peterson Technology Partners": [
         "6002994407"
       ],
-      "Pinnacle Technical Resources": [
-        "6002990213",
-        "6002990143",
-        "6002988255",
-        "6002985144",
-        "6002984682",
-        "6002984633",
-        "6002984421",
-        "6002983702",
-        "6002982882"
-      ],
-      "SynergisticIT": [
-        "6002987290"
-      ],
       "Genesis10": [
         "6002983005"
       ],
@@ -625,14 +648,9 @@
       "Russ Hadick & Associates": [
         "6002974055"
       ],
-      "CACI International, Inc.": [
-        "6002960732"
-      ],
       "Oracle": [
         "6002718685",
-        "6002718616",
-        "6002718582",
-        "6002718407"
+        "6002718616"
       ],
       "Capital One": [
         "6002706354",
@@ -695,44 +713,44 @@
     }
   },
   "work_mode_shares": {
-    "remote": 0.682,
-    "hybrid": 0.273,
-    "onsite": 0.045
+    "remote": 0.68,
+    "hybrid": 0.28,
+    "onsite": 0.04
   },
   "seniority_shares": {
-    "senior": 0.7,
-    "lead": 0.04,
-    "junior": 0.2,
-    "mid": 0.02,
-    "executive": 0.04
+    "junior": 0.208,
+    "senior": 0.642,
+    "lead": 0.038,
+    "mid": 0.075,
+    "executive": 0.038
   },
   "facts": [
     {
       "id": "market_size",
-      "n_postings": 150,
-      "agreement": 0.373,
+      "n_postings": 151,
+      "agreement": 0.371,
       "confidence": "Low",
       "data": {
-        "reported_search_matches": 4041,
-        "sampled_unique_postings": 150,
+        "reported_search_matches": 4045,
+        "sampled_unique_postings": 151,
         "relevant_postings": 56,
-        "total_available": 4041,
-        "sampled": 150,
+        "total_available": 4045,
+        "sampled": 151,
         "widened_to_country": false
       },
-      "default_text": "Adzuna reports about 4,041 search matches (unverified); 150 unique listings were sampled, of which 56 were relevant."
+      "default_text": "Adzuna reports about 4,045 search matches (unverified); 151 unique listings were sampled, of which 56 were relevant."
     },
     {
       "id": "demand",
-      "n_postings": 150,
-      "agreement": 0.373,
+      "n_postings": 151,
+      "agreement": 0.371,
       "confidence": "Low",
       "data": {
         "raw_fetched": 200,
-        "unique": 150,
+        "unique": 151,
         "relevant": 56
       },
-      "default_text": "56 postings of 150 unique listings (37%) were relevant to the role."
+      "default_text": "56 postings of 151 unique listings (37%) were relevant to the role."
     },
     {
       "id": "recency",
@@ -740,11 +758,11 @@
       "agreement": 1.0,
       "confidence": "Medium",
       "data": {
-        "median_age_days": 0.8,
+        "median_age_days": 0.9,
         "within_7d_pct": 100,
         "within_14d_pct": 100
       },
-      "default_text": "Among the newest 56 listings sampled, median age is 0.8 days and 100% were posted in the last 14 days."
+      "default_text": "Among the newest 56 listings sampled, median age is 0.9 days and 100% were posted in the last 14 days."
     },
     {
       "id": "employers",
@@ -755,8 +773,8 @@
         "top_employers": [
           {
             "name": "Pinnacle Technical Resources",
-            "count": 9,
-            "share": 0.161
+            "count": 10,
+            "share": 0.179
           },
           {
             "name": "Maximus",
@@ -769,9 +787,9 @@
             "share": 0.089
           },
           {
-            "name": "Oracle",
-            "count": 4,
-            "share": 0.071
+            "name": "SynergisticIT",
+            "count": 3,
+            "share": 0.054
           },
           {
             "name": "JPMorgan Chase Bank, N.A.",
@@ -784,74 +802,54 @@
     },
     {
       "id": "compensation",
-      "n_postings": 29,
-      "agreement": 0.857,
+      "n_postings": 32,
+      "agreement": 0.846,
       "confidence": "Low",
       "data": {
         "currency": "USD",
-        "p25": 112000,
+        "p25": 109000,
         "median": 140000,
         "p75": 152000,
-        "disclosed_count": 29,
+        "disclosed_count": 32,
         "verified_count": 1,
-        "disclosure_pct": 52,
-        "assumed_annual_count": 28,
+        "disclosure_pct": 57,
+        "assumed_annual_count": 31,
         "unknown_period_excluded": 0,
         "stipend_excluded": 0
       },
-      "default_text": "Disclosed pay (52% of postings) has a median of 140,000 USD (middle 50%: 112,000-152,000 USD). Indicative only \u2014 assumes annual compensation where the source did not establish a pay period. (1 verified, 28 assumed annual without explicit period text.)"
+      "default_text": "Disclosed pay (57% of postings) has a median of 140,000 USD (middle 50%: 109,000-152,000 USD). Indicative only \u2014 assumes annual compensation where the source did not establish a pay period. (1 verified, 31 assumed annual without explicit period text.)"
     },
     {
       "id": "skills",
       "n_postings": 56,
-      "agreement": 0.589,
+      "agreement": 0.607,
       "confidence": "Medium",
       "data": {
         "top_skills": [
+          "Java (9 of 56 postings)",
+          "SQL (8 of 56 postings)",
           ".NET (8 of 56 postings)",
           "Python (8 of 56 postings)",
-          "AWS (8 of 56 postings)",
-          "Java (7 of 56 postings)",
-          "SQL (7 of 56 postings)"
+          "AWS (8 of 56 postings)"
         ],
-        "pct_mentioning_skills": 59,
-        "posts_with_skills": 33,
-        "llm_extraction_count": 30,
-        "deterministic_fallback_count": 3,
-        "empty_extraction_count": 23,
+        "pct_mentioning_skills": 61,
+        "posts_with_skills": 34,
+        "llm_extraction_count": 32,
+        "deterministic_fallback_count": 2,
+        "empty_extraction_count": 22,
         "thin_skill_evidence": false
       },
-      "default_text": "Most-requested skills (59% of postings mention \u22651 tool): .NET (8 of 56 postings), Python (8 of 56 postings), AWS (8 of 56 postings), Java (7 of 56 postings), SQL (7 of 56 postings)."
+      "default_text": "Most-requested skills (61% of postings mention \u22651 tool): Java (9 of 56 postings), SQL (8 of 56 postings), .NET (8 of 56 postings), Python (8 of 56 postings), AWS (8 of 56 postings)."
     }
   ],
   "evidence": {
     "market_size": [],
     "demand": [
       {
-        "id": "6002987290",
-        "title": "Junior Data Scientist/Junior Full-Stack Engineer \u2013 Remote",
-        "company": "SynergisticIT",
-        "url": "https://www.adzuna.com/details/6002987290?utm_medium=api"
-      },
-      {
-        "id": "6002985144",
-        "title": "Senior CRM Software Engineer \u2013 Siebel / Dynamics 365",
-        "company": "Pinnacle Technical Resources",
-        "url": "https://www.adzuna.com/details/6002985144?utm_medium=api"
-      },
-      {
-        "id": "6002984682",
-        "title": "Software Engineer-Other - Advanced",
-        "company": "Pinnacle Technical Resources",
-        "url": "https://www.adzuna.com/details/6002984682?utm_medium=api"
-      }
-    ],
-    "recency": [
-      {
-        "id": "6003009101",
-        "title": "Associate Engineer, Software Engineering",
-        "company": "Maximus",
-        "url": "https://www.adzuna.com/details/6003009101?utm_medium=api"
+        "id": "6003006375",
+        "title": "Software Engineer III - Python/Java/Django",
+        "company": "JPMorgan Chase Bank, N.A.",
+        "url": "https://www.adzuna.com/details/6003006375?utm_medium=api"
       },
       {
         "id": "6003006326",
@@ -864,6 +862,26 @@
         "title": "Full-stack Platform Engineer (Typescript React)",
         "company": "Peterson Technology Partners",
         "url": "https://www.adzuna.com/details/6002994407?utm_medium=api"
+      }
+    ],
+    "recency": [
+      {
+        "id": "6003097843",
+        "title": "Contract Senior .NET Software Developer",
+        "company": "Simplex",
+        "url": "https://www.adzuna.com/land/ad/6003097843?se=UlBo3Z_38RGj6o5JssM-ew&utm_medium=api&v=58FBD72A867B03102ACE4DDD4F5E154265CAA180"
+      },
+      {
+        "id": "6003009992",
+        "title": "Lead Software Engineer - Java - Equities",
+        "company": "JPMorgan Chase Bank, N.A.",
+        "url": "https://www.adzuna.com/details/6003009992?utm_medium=api"
+      },
+      {
+        "id": "6003009101",
+        "title": "Associate Engineer, Software Engineering",
+        "company": "Maximus",
+        "url": "https://www.adzuna.com/details/6003009101?utm_medium=api"
       }
     ],
     "employers": [
@@ -908,22 +926,22 @@
     ],
     "skills": [
       {
-        "id": "6003097843",
-        "title": "Contract Senior .NET Software Developer",
-        "company": "Simplex",
-        "url": "https://www.adzuna.com/land/ad/6003097843?se=XGsU7oH38RGVV7zgD0ZspQ&utm_medium=api&v=58FBD72A867B03102ACE4DDD4F5E154265CAA180"
+        "id": "6003322343",
+        "title": "Junior Software Engineer (Microservices)/Junior Machine Learning Engineer \u2013 Remote",
+        "company": "SynergisticIT",
+        "url": "https://www.adzuna.com/details/6003322343?utm_medium=api"
       },
       {
-        "id": "6003009992",
-        "title": "Lead Software Engineer - Java - Equities",
-        "company": "JPMorgan Chase Bank, N.A.",
-        "url": "https://www.adzuna.com/details/6003009992?utm_medium=api"
+        "id": "6003322207",
+        "title": "Senior Java Software Engineer \u2013 Kafka, MongoDB, Kubernetes & Azure",
+        "company": "Pinnacle Technical Resources",
+        "url": "https://www.adzuna.com/details/6003322207?utm_medium=api"
       },
       {
-        "id": "6003006375",
-        "title": "Software Engineer III - Python/Java/Django",
-        "company": "JPMorgan Chase Bank, N.A.",
-        "url": "https://www.adzuna.com/details/6003006375?utm_medium=api"
+        "id": "6003322144",
+        "title": "Junior Data Warehouse Developer/Junior Software Engineer \u2013 Remote",
+        "company": "SynergisticIT",
+        "url": "https://www.adzuna.com/details/6003322144?utm_medium=api"
       }
     ]
   },
@@ -933,12 +951,12 @@
     "reason": "Score 3/6 (employer-demand proxy, no candidate-supply data; volume=1/2, skill_stack=0/2, seniority=2/2)."
   },
   "data_source": "live",
-  "fetched_at": "2026-12-14 05:48 UTC",
+  "fetched_at": "2026-12-14 09:22 UTC",
   "widened_to_country": false,
   "provenance": {
     "schema_version": "1.0",
     "app_version": "1.1.0",
-    "git_commit": "9a6ec4c",
+    "git_commit": "f6ec516",
     "llm_provider": "google_genai",
     "llm_model": "gemini-3.5-flash-lite",
     "fallback_llm_model": "gemini-3.8-flash",
@@ -988,37 +1006,36 @@
       "country": "us",
       "max_days_old": 30,
       "target_postings": 100,
-      "rationale": "These title variants cover the broad range of software engineering roles commonly posted in Texas, and a 30-day window ensures current, active market data."
+      "rationale": "Using common software engineering title variants captures a broad spectrum of relevant postings across Texas within a standard 30-day freshness window."
     },
     "country": "us",
     "pages_fetched": 4,
-    "fetched_at": "2026-12-14 05:48 UTC",
+    "fetched_at": "2026-12-14 09:22 UTC",
     "data_source": "live"
   },
   "quality_flags": [
-    "keyword_fallback_used",
     "skills_rejected"
   ],
   "run_metrics": {
-    "run_id": "314cebb3-b89f-4ed2-a709-79914f9d4be9",
-    "total_seconds": 63.268,
+    "run_id": "03a1795e-25f2-4e44-b293-cf65af8ff058",
+    "total_seconds": 53.61,
     "per_node_seconds": {
-      "intake": 0.026,
-      "clarify": 14.111,
-      "plan_search": 3.599,
-      "fetch_postings": 24.494,
-      "prepare_analysis": 0.004,
-      "analyse_batch": 17.164,
-      "compute_stats": 0.19,
-      "write_brief": 3.58
+      "intake": 0.028,
+      "clarify": 2.929,
+      "plan_search": 5.16,
+      "fetch_postings": 19.754,
+      "prepare_analysis": 0.005,
+      "analyse_batch": 21.887,
+      "compute_stats": 0.205,
+      "write_brief": 3.507
     },
-    "llm_calls": 10,
+    "llm_calls": 11,
     "llm_errors": 0,
-    "fallbacks": 3,
+    "fallbacks": 0,
     "tokens": {
-      "input": 26573,
-      "output": 9764,
-      "total": 36337
+      "input": 27127,
+      "output": 10048,
+      "total": 37175
     },
     "adzuna_calls": 4
   }

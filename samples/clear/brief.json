@@ -2,31 +2,31 @@
   "role": "Data Analyst",
   "location": "Bangalore",
   "country": "in",
-  "summary": "There are about 202 search matches on Adzuna for the Data Analyst role in Bangalore, based on 122 unique listings sampled and 34 relevant postings analyzed. Market data indicates low confidence due to limited salary disclosure and thin skill evidence. 2 postings disclosed a salary figure, but their annual period could not be independently verified; too few postings disclosed pay (2) for a reliable salary figure.",
+  "summary": "The market for Data Analyst in Bangalore features about 202 search matches on Adzuna from our sampling. Out of 122 unique listings analyzed, 31 were relevant to the role. Note that data availability is thin with low pay disclosure. 2 postings disclosed a salary figure, but their annual period could not be independently verified. Too few postings disclosed pay (2) for a reliable salary figure.",
   "insights": [
     {
       "id": "market_size",
-      "text": "Adzuna reports about 202 search matches (unverified); 122 unique listings were sampled, of which 34 were relevant.",
+      "text": "Adzuna reports about 202 search matches (unverified); 122 unique listings were sampled, of which 31 were relevant.",
       "confidence": "Low",
       "n_postings": 122
     },
     {
       "id": "demand",
-      "text": "34 postings of 122 unique listings (28%) were relevant to the role.",
+      "text": "31 postings of 122 unique listings (25%) were relevant to the role.",
       "confidence": "Low",
       "n_postings": 122
     },
     {
       "id": "recency",
-      "text": "Among the newest 34 listings sampled, median age is 5.6 days and 97% were posted in the last 14 days.",
+      "text": "Among the newest 31 listings sampled, median age is 5.9 days and 100% were posted in the last 14 days.",
       "confidence": "Medium",
-      "n_postings": 34
+      "n_postings": 31
     },
     {
       "id": "employers",
       "text": "Top hiring employers include Amazon, Eurofins GSC IT DC, Target.",
       "confidence": "Medium",
-      "n_postings": 34
+      "n_postings": 31
     },
     {
       "id": "compensation",
@@ -36,9 +36,9 @@
     },
     {
       "id": "skills",
-      "text": "Most-requested skills (26% of postings mention >=1 tool): SQL (4 of 34 postings), Apache Spark (3 of 34 postings), Python (3 of 34 postings), PL/SQL (1 of 34 postings), SAS (1 of 34 postings). Thin skill evidence: only 9 postings mentioned extractable skills.",
+      "text": "Most-requested skills (26% of postings mention >=1 tool): SQL (4 of 31 postings), Python (3 of 31 postings), Apache Spark (3 of 31 postings), SAS (1 of 31 postings), PL/SQL (1 of 31 postings). Thin skill evidence: only 8 postings mentioned extractable skills.",
       "confidence": "Low",
-      "n_postings": 34
+      "n_postings": 31
     }
   ],
   "recommendations": {
@@ -46,41 +46,47 @@
     "salary_band": null,
     "top_skills": [],
     "directional_skills": [
-      "SQL (4/34)",
-      "Apache Spark (3/34)",
-      "Python (3/34)"
+      "SQL (4/31)",
+      "Python (3/31)",
+      "Apache Spark (3/31)"
     ]
   },
   "hiring_outlook": {
     "label": "Competitive",
-    "reason": "Score 3/6 \u2014 low evidence (n=34) (employer-demand proxy, no candidate-supply data; volume=1/2, skill_stack=0/2 (insufficient skill data), seniority=2/2)."
+    "reason": "Score 3/6 \u2014 low evidence (n=31) (employer-demand proxy, no candidate-supply data; volume=1/2, skill_stack=0/2 (insufficient skill data), seniority=2/2)."
   },
   "run_notes": {
     "questions_asked": [],
     "answers_given": [],
-    "postings_fetched": 159,
+    "postings_fetched": 161,
     "postings_analysed": 122,
     "total_available": 202,
     "retries_used": 0,
     "assumptions": [
-      "Seniority not specified; searching across all levels.",
-      "Currency not specified; using local currency."
+      "Location is Bangalore, India.",
+      "Role is Data Analyst with no specific seniority or salary currency required."
     ],
     "logs": [
       "intake: clear=True",
-      "plan_search: 3 variants, target=100",
-      "37 duplicates collapsed; largest: Cisco, Data Engineer (4)",
-      "fetch_postings: pages used=[1, 2, 1, 1, 5], pages_used=[1, 2, 1, 1, 5], fetched=159, unique=122, deduped=37, title_relevant=47, api_failed=False",
+      "plan_search: 4 variants, target=100",
+      "39 duplicates collapsed; largest: Cisco, Data Engineer (4)",
+      "fetch_postings: pages used=[1, 2, 1, 1, 1], pages_used=[1, 2, 1, 1, 1], fetched=161, unique=122, deduped=39, title_relevant=46, api_failed=False",
       "prepare_analysis: prepared 122 postings for batch analysis",
-      "analyse_batch 1/3: ok=50, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=11, skills_rejected=0",
-      "analyse_batch 2/3: ok=50, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=17, skills_rejected=0",
-      "analyse_batch 3/3: ok=22, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=5, skills_rejected=1",
-      "compute_stats: relevant=34, disclosed_pay=2, outlook=Competitive"
+      "analyse_batch 1/3: ok=50, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=10, skills_rejected=0",
+      "analyse_batch 2/3: ok=50, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=12, skills_rejected=2",
+      "analyse_batch 3/3: ok=22, dropped_hallucinated=0, filled_fallback=0, supplemented_fallback=6, skills_rejected=0",
+      "compute_stats: relevant=31, disclosed_pay=2, outlook=Competitive"
     ]
   },
   "evidence": {
     "market_size": [],
     "demand": [
+      {
+        "id": "6000814523",
+        "title": "Sr. Data Analyst",
+        "company": "Stanley Black and Decker",
+        "url": "https://www.adzuna.in/details/6000814523?utm_medium=api"
+      },
       {
         "id": "6000805333",
         "title": "Clinical Data Analyst II",
@@ -92,12 +98,6 @@
         "title": "Data Analyst",
         "company": "Insight Global",
         "url": "https://www.adzuna.in/details/6000804540?utm_medium=api"
-      },
-      {
-        "id": "5996926719",
-        "title": "Lead, Digital Governance and IT Data Analyst",
-        "company": "Schneider Electric",
-        "url": "https://www.adzuna.in/details/5996926719?utm_medium=api"
       }
     ],
     "recency": [
@@ -134,10 +134,10 @@
         "url": "https://www.adzuna.in/details/5990725079?utm_medium=api"
       },
       {
-        "id": "5988869393",
-        "title": "Senior Data Analyst",
+        "id": "5988869388",
+        "title": "BI/Data Analyst - Power Platform",
         "company": "Eurofins GSC IT DC",
-        "url": "https://www.adzuna.in/details/5988869393?utm_medium=api"
+        "url": "https://www.adzuna.in/details/5988869388?utm_medium=api"
       }
     ],
     "compensation": [
@@ -176,10 +176,9 @@
     ]
   },
   "data_source": "live",
-  "fetched_at": "2026-12-14 05:56 UTC",
+  "fetched_at": "2026-12-14 09:21 UTC",
   "widened_to_country": false,
   "quality_flags": [
-    "keyword_fallback_used",
     "skills_rejected",
     "pay_data_sparse",
     "low_skill_coverage"
@@ -187,7 +186,7 @@
   "provenance": {
     "schema_version": "1.0",
     "app_version": "1.1.0",
-    "git_commit": "9a6ec4c",
+    "git_commit": "f6ec516",
     "llm_provider": "google_genai",
     "llm_model": "gemini-3.5-flash-lite",
     "fallback_llm_model": "gemini-3.8-flash",
@@ -230,17 +229,18 @@
       "title_variants": [
         "Data Analyst",
         "Business Data Analyst",
+        "Junior Data Analyst",
         "Data Analytics Specialist"
       ],
       "location": "Bangalore",
       "country": "in",
       "max_days_old": 30,
       "target_postings": 100,
-      "rationale": "Bangalore is a major tech hub with high volume for data roles, so these standard variants and a 30-day window will capture a comprehensive and fresh dataset."
+      "rationale": "Bangalore is a major tech hub with high hiring volume for Data Analysts, and a 30-day window captures active, relevant listings across these common job title variations."
     },
     "country": "in",
     "pages_fetched": 5,
-    "fetched_at": "2026-12-14 05:56 UTC",
+    "fetched_at": "2026-12-14 09:21 UTC",
     "data_source": "live"
   }
 }
